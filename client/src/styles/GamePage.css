@@ -10,7 +10,6 @@
   user-select: none;
 }
 
-/* Barra superior compacta */
 .game-topbar {
   position: relative;
   z-index: 20;
@@ -101,7 +100,6 @@
   color: var(--text-secondary);
 }
 
-/* HUD Superior Izquierda: Mazo de Tiempo */
 .hud-time-deck {
   position: absolute;
   top: 3.45rem;
@@ -138,7 +136,6 @@
   color: var(--text-primary);
 }
 
-/* HUD Dados de Turno: transición entre esquina superior derecha y centro */
 .hud-dice-dock {
   position: absolute;
   z-index: 25;
@@ -209,7 +206,6 @@
   cursor: pointer;
 }
 
-/* HUD Derecha debajo de los dados: Baraja de Intriga */
 .hud-intrigue-dock {
   position: absolute;
   top: 8.6rem;
@@ -252,7 +248,6 @@
   color: var(--accent-gold);
 }
 
-/* Área central del Tablero */
 .board-viewport {
   flex: 1;
   position: relative;
@@ -271,16 +266,26 @@
 .board-canvas {
   position: relative;
   width: min(86vw, 72dvh);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--accent-gold);
-  background-color: var(--bg-wine-deep);
+  border-radius: 0;
+  border: 0;
+  background-color: var(--board-table-bg);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   transform-origin: center center;
   transition: transform 0.08s ease-out;
 }
 
-/* Cuadrícula base de pasillos */
+.board-reference-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
 .board-grid {
   position: absolute;
   inset: 0;
@@ -290,38 +295,45 @@
 
 .board-cell {
   position: relative;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  background-color: var(--paper-bg);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  cursor: default;
+  cursor: grab;
+}
+
+.board-viewport:active .board-cell:disabled {
+  cursor: grabbing;
+}
+
+.board-cell:nth-child(2n) {
+  background: transparent;
 }
 
 .board-cell--hidden {
   visibility: hidden;
 }
 
-.board-cell--blocked {
-  background-color: var(--bg-wine-deep);
-  border-color: var(--border-subtle);
-  box-shadow: none;
+.board-cell--intrigue {
+  background: transparent;
+  color: var(--tile-intrigue-ink);
 }
 
-.board-cell--intrigue {
-  background-color: var(--paper-surface);
-  color: var(--color-intrigue);
+.board-cell--intrigue .board-cell-icon {
+  color: var(--tile-intrigue-ink);
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85));
 }
 
 .board-cell--door {
-  background-color: var(--paper-surface);
-  box-shadow: inset 0 0 0 2px var(--accent-gold);
+  background: transparent;
+  box-shadow: none;
 }
 
 .board-cell--reachable {
-  background-color: rgba(16, 185, 129, 0.45);
+  background-color: var(--board-reachable-bg);
   border-color: var(--color-success);
   cursor: pointer;
   animation: pulseCell 1.2s infinite alternate;
@@ -348,14 +360,12 @@
   border: 1px solid var(--text-ink-dark);
 }
 
-/* Habitaciones arquitectónicas con mobiliario cenital */
 .board-room-box {
+  display: none;
   position: absolute;
   z-index: 2;
-  border: 3px solid #292524;
-  box-shadow:
-    inset 0 0 0 1.5px var(--accent-gold),
-    0 3px 10px rgba(0, 0, 0, 0.45);
+  border: 4px solid var(--room-wall-border);
+  box-shadow: var(--room-wall-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,18 +373,11 @@
   pointer-events: none;
 }
 
-.room-svg-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .board-room-door-gap {
   position: absolute;
-  background-color: var(--paper-surface);
-  border: 1px solid var(--accent-gold);
+  background-color: var(--tile-door-bg);
+  border: none;
+  box-shadow: none;
   z-index: 3;
 }
 
@@ -385,62 +388,71 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  max-width: 96%;
+  width: auto;
+  max-width: 100%;
+  padding: 0 0.15rem;
+  pointer-events: none;
 }
 
-/* Placa ovalada clásica con el nombre de la sala */
 .board-room-plaque {
-  padding: 0.18rem 0.52rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 98%;
+  padding: 0.15rem 0.45rem;
   border-radius: var(--radius-full);
-  border: 1.5px solid var(--accent-gold);
-  background-color: rgba(15, 10, 12, 0.88);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-  max-width: 100%;
+  border: 1px solid var(--room-plaque-border);
+  background: var(--room-plaque-bg);
+  box-shadow: var(--room-plaque-shadow);
 }
 
 .board-room-name {
-  display: block;
+  display: inline-block;
   font-family: var(--font-heading);
-  font-size: clamp(0.45rem, 0.82vw, 0.62rem);
+  font-size: clamp(0.28rem, 0.5vw, 0.43rem);
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
-  color: var(--text-primary);
+  color: var(--room-plaque-text);
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
 .board-room-passage {
-  margin-top: 0.22rem;
-  padding: 0.08rem 0.36rem;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 96%;
+  margin-top: 0.14rem;
+  padding: 0.06rem 0.28rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-gold);
-  background-color: rgba(15, 10, 12, 0.88);
+  background-color: var(--room-passage-bg);
   font-family: var(--font-evidence);
-  font-size: clamp(0.42rem, 0.7vw, 0.52rem);
+  font-size: clamp(0.22rem, 0.38vw, 0.32rem);
   font-weight: 700;
   color: var(--accent-gold);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Piscina Central */
 .board-room-box--pool {
-  border-color: #1e293b;
+  border-color: var(--room-pool-border);
+  box-shadow: var(--room-pool-shadow);
 }
 
 .board-pool-logo {
   font-family: var(--font-display);
-  font-size: clamp(0.7rem, 1.3vw, 1rem);
+  font-size: clamp(0.68rem, 1.25vw, 0.96rem);
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: #ffffff;
-  text-shadow:
-    0 2px 4px rgba(3, 105, 161, 0.95),
-    0 0 10px rgba(0, 0, 0, 0.55);
+  color: var(--text-on-accent);
+  text-shadow: var(--pool-logo-shadow);
 }
 
-/* Fichas de los 8 sospechosos */
 .board-token {
   position: absolute;
   padding: 2px;
@@ -452,25 +464,22 @@
 }
 
 .board-token-piece {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: var(--radius-full);
   border: 2px solid var(--text-ink-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-heading);
-  font-size: 0.48rem;
-  font-weight: 800;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  background-image: var(--token-piece-sheen);
+  box-shadow: var(--token-piece-shadow);
 }
 
 .board-token--mine .board-token-piece {
   border-color: var(--text-primary);
-  box-shadow: 0 0 0 2px var(--accent-primary);
+  box-shadow:
+    0 0 0 2px var(--accent-primary),
+    var(--token-piece-shadow);
 }
 
-/* HUD Inferior: Bloc (Izq) • Rumores (Centro) • Chat (Der) */
 .hud-bottom-dock {
   position: relative;
   z-index: 20;
@@ -534,7 +543,6 @@
   letter-spacing: 0.08em;
 }
 
-/* Drawers / Paneles desplegables del HUD */
 .game-drawer {
   position: fixed;
   bottom: 4.5rem;
@@ -586,7 +594,6 @@
   cursor: pointer;
 }
 
-/* Bloc de notas manual */
 .notes-scroll {
   overflow-y: auto;
   padding: 0.85rem 1.1rem;
@@ -612,7 +619,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.28rem 0.35rem;
-  border-bottom: 1px dashed rgba(30, 41, 59, 0.22);
+  border-bottom: 1px dashed var(--paper-divider);
   font-size: 0.84rem;
   color: var(--paper-ink);
   text-align: left;
@@ -632,7 +639,6 @@
   font-size: 0.8rem;
 }
 
-/* Cartas en mano (Rumores e Intriga) */
 .hand-cards-grid {
   padding: 1rem;
   display: grid;
@@ -695,7 +701,6 @@
   cursor: not-allowed;
 }
 
-/* Chat */
 .chat-messages {
   flex: 1;
   overflow-y: auto;
@@ -740,7 +745,6 @@
   cursor: pointer;
 }
 
-/* Responsivo móvil */
 @media (max-width: 640px) {
   .game-status-text {
     font-size: 0.72rem;

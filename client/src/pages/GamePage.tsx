@@ -1,5 +1,10 @@
-import { useState, useMemo, useRef } from 'react';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import {
+  useParams,
+  useLocation,
+  useNavigate,
+  useSearchParams
+} from 'react-router-dom';
 import {
   Clock,
   Sparkles,
@@ -11,14 +16,12 @@ import {
   ArrowLeft,
   Send,
   X,
-  Footprints,
-  HelpCircle
+  Footprints
 } from 'lucide-react';
 import { CHARACTERS, MAP_OPTIONS } from '../types/game';
 import { getBoardByMapId } from '../data/boards';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
 import { Dice3D } from '../components/Dice3D';
-import { RoomFurniture } from '../components/RoomFurniture';
 import '../styles/GamePage.css';
 
 interface GameLocationState {
@@ -79,35 +82,76 @@ const INITIAL_INTRIGUE_CARDS = [
   }
 ];
 
+function createId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
 function keyOf(x: number, y: number): string {
   return `${x},${y}`;
+}
+
+function pointInPolygon(
+  x: number,
+  y: number,
+  polygon: { x: number; y: number }[]
+): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    const crosses =
+      (a.y > y) !== (b.y > y) &&
+      x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function formatRoomName(room: {
+  id: string;
+  name: string;
+  theme?: string;
+}): string {
+  if (
+    room.theme === 'guest' ||
+    room.id === 'guest' ||
+    /casa de invitados|casa de hu[eé]spedes/i.test(room.name)
+  ) {
+    return 'Habitación de Huéspedes';
+  }
+  return room.name;
 }
 
 export function GamePage() {
   const { roomCode = 'SALA' } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { identity } = usePlayerIdentity();
 
   const navState = (location.state as GameLocationState | null) ?? {};
-  const mapId = navState.mapId ?? 'mansion';
+  const mapId = searchParams.get('map') ?? navState.mapId ?? 'mansion';
   const board = useMemo(() => getBoardByMapId(mapId), [mapId]);
   const mapMeta = MAP_OPTIONS.find((m) => m.id === mapId) ?? MAP_OPTIONS[0];
 
   const myCharId = navState.myCharacterId ?? 'scarlett';
   const myChar = CHARACTERS.find((c) => c.id === myCharId) ?? CHARACTERS[0];
 
-  // 8 fichas siempre presentes en el tablero
   const [tokens, setTokens] = useState<TokenState[]>(() =>
     board.startPositions.map((sp) => ({
       charId: sp.charId,
       x: sp.x,
       y: sp.y,
-      inRoomId: null
+      inRoomId:
+        board.rooms.find((room) =>
+          pointInPolygon(sp.x + 0.5, sp.y + 0.5, room.shape)
+        )?.id ?? null
     }))
   );
 
-  // Estado de turno y dados
   const [turnPhase, setTurnPhase] = useState<
     'READY_TO_ROLL' | 'ROLLING' | 'MOVING' | 'TURN_DONE'
   >('READY_TO_ROLL');
@@ -118,7 +162,6 @@ export function GamePage() {
   const [stepsRemaining, setStepsRemaining] = useState<number>(0);
   const [timeCardsCount] = useState<number>(0);
 
-  // Zoom & Pan del tablero
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const dragRef = useRef<{
@@ -129,15 +172,14 @@ export function GamePage() {
     origY: number;
   }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0 });
 
-  // Paneles desplegables del HUD
+  const dynamicStyleRef = useRef<HTMLStyleElement | null>(null);
+
   const [activeDrawer, setActiveDrawer] = useState<
     'none' | 'notes' | 'rumors' | 'intrigue' | 'chat'
   >('none');
 
-  // Bloc de notas 100% manual (estados: '' | 'X' | '?' | '!')
   const [notesState, setNotesState] = useState<Record<string, string>>({});
 
-  // Chat y bitácora de eventos públicos
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'm1',
@@ -148,18 +190,19 @@ export function GamePage() {
   ]);
   const [chatInput, setChatInput] = useState('');
 
-  // Precalcular mapas rápidos de celdas del tablero
   const gridMeta = useMemo(() => {
     const insideRoom = new Set<string>();
-    const blockedSet = new Set<string>();
     const intrigueSet = new Set<string>();
     const doorToRoom = new Map<string, string>();
     const startMap = new Map<string, string>();
+    const walkableSet = new Set<string>();
 
     board.rooms.forEach((room) => {
-      for (let rx = room.x; rx < room.x + room.w; rx++) {
-        for (let ry = room.y; ry < room.y + room.h; ry++) {
-          insideRoom.add(keyOf(rx, ry));
+      for (let ry = 0; ry < board.rows; ry++) {
+        for (let rx = 0; rx < board.cols; rx++) {
+          if (pointInPolygon(rx + 0.5, ry + 0.5, room.shape)) {
+            insideRoom.add(keyOf(rx, ry));
+          }
         }
       }
       room.doors.forEach((d) => {
@@ -167,25 +210,61 @@ export function GamePage() {
       });
     });
 
-    for (let px = board.pool.x; px < board.pool.x + board.pool.w; px++) {
-      for (let py = board.pool.y; py < board.pool.y + board.pool.h; py++) {
-        insideRoom.add(keyOf(px, py));
+    for (let py = 0; py < board.rows; py++) {
+      for (let px = 0; px < board.cols; px++) {
+        if (pointInPolygon(px + 0.5, py + 0.5, board.pool.shape)) {
+          insideRoom.add(keyOf(px, py));
+        }
       }
     }
     board.pool.doors.forEach((d) => {
       doorToRoom.set(keyOf(d.x, d.y), board.pool.id);
     });
 
-    board.blockedTiles.forEach((b) => blockedSet.add(keyOf(b.x, b.y)));
-    board.intrigueTiles.forEach((t) => intrigueSet.add(keyOf(t.x, t.y)));
-    board.startPositions.forEach((s) => startMap.set(keyOf(s.x, s.y), s.charId));
+    board.walkableRows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === '#') walkableSet.add(keyOf(x, y));
+      }
+    });
+    board.rooms.forEach((room) =>
+      room.doors.forEach((door) => walkableSet.add(keyOf(door.x, door.y)))
+    );
+    board.pool.doors.forEach((door) => walkableSet.add(keyOf(door.x, door.y)));
+    board.intrigueTiles.forEach((t) => {
+      intrigueSet.add(keyOf(t.x, t.y));
+      walkableSet.add(keyOf(t.x, t.y));
+    });
+    board.startPositions.forEach((s) => {
+      startMap.set(keyOf(s.x, s.y), s.charId);
+      walkableSet.add(keyOf(s.x, s.y));
+    });
 
-    return { insideRoom, blockedSet, intrigueSet, doorToRoom, startMap };
+    return { insideRoom, intrigueSet, doorToRoom, startMap, walkableSet };
   }, [board]);
+
+  const dynamicBoardCss = useMemo(() => {
+    const rules: string[] = [
+      `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate(${pan.x}px, ${pan.y}px) scale(${zoom}); }`,
+      `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`
+    ];
+
+    tokens.forEach((tok) => {
+      rules.push(
+        `.board-token--${tok.charId} { left: ${(tok.x / board.cols) * 100}%; top: ${(tok.y / board.rows) * 100}%; width: ${(1 / board.cols) * 100}%; height: ${(1 / board.rows) * 100}%; }`
+      );
+    });
+
+    return rules.join('\n');
+  }, [board, pan.x, pan.y, zoom, tokens]);
+
+  useEffect(() => {
+    if (dynamicStyleRef.current) {
+      dynamicStyleRef.current.textContent = dynamicBoardCss;
+    }
+  }, [dynamicBoardCss]);
 
   const myToken = tokens.find((t) => t.charId === myCharId) ?? tokens[0];
 
-  // Cálculo de casillas alcanzables por BFS respetando reglas del GDD
   const reachableTiles = useMemo(() => {
     if (turnPhase !== 'MOVING' || stepsRemaining <= 0 || !myToken) {
       return new Set<string>();
@@ -249,7 +328,7 @@ export function GamePage() {
 
         const nk = keyOf(nx, ny);
         if (gridMeta.insideRoom.has(nk)) continue;
-        if (gridMeta.blockedSet.has(nk)) continue;
+        if (!gridMeta.walkableSet.has(nk)) continue;
         if (occupiedHallway.has(nk)) continue;
 
         const nextDist = curr.dist + 1;
@@ -280,7 +359,7 @@ export function GamePage() {
       setMessages((prev) => [
         ...prev,
         {
-          id: crypto.randomUUID(),
+          id: createId(),
           sender: 'Mesa',
           text: `${identity?.name ?? myChar.name} sacó ${total} pasos${gotIntrigue ? ' y símbolo ? de Intriga' : ''
             }.`,
@@ -313,7 +392,7 @@ export function GamePage() {
         setMessages((prev) => [
           ...prev,
           {
-            id: crypto.randomUUID(),
+            id: createId(),
             sender: 'Mesa',
             text: `¡${myChar.name} entró a la Piscina! Debe formular su acusación final.`,
             system: true
@@ -324,6 +403,7 @@ export function GamePage() {
 
       const room = board.rooms.find((r) => r.id === targetRoomId);
       if (room) {
+        const roomLabel = formatRoomName(room);
         const occupants = tokens.filter((t) => t.inRoomId === room.id);
         const cx = room.x + Math.floor(room.w / 2);
         const cy = room.y + Math.floor(room.h / 2);
@@ -339,12 +419,12 @@ export function GamePage() {
         setMessages((prev) => [
           ...prev,
           {
-            id: crypto.randomUUID(),
+            id: createId(),
             sender: 'Mesa',
             text:
               occupants.length > 0
-                ? `${myChar.name} entró a ${room.name} (habitación ocupada: no inicia rumor).`
-                : `${myChar.name} entró a ${room.name} y puede iniciar un rumor.`,
+                ? `${myChar.name} entró a ${roomLabel} (habitación ocupada: no inicia rumor).`
+                : `${myChar.name} entró a ${roomLabel} y puede iniciar un rumor.`,
             system: true
           }
         ]);
@@ -364,7 +444,7 @@ export function GamePage() {
       setMessages((prev) => [
         ...prev,
         {
-          id: crypto.randomUUID(),
+          id: createId(),
           sender: 'Mesa',
           text: `${myChar.name} se detuvo en una casilla de Intriga (?) y roba una carta.`,
           system: true
@@ -395,9 +475,9 @@ export function GamePage() {
     setMessages((prev) => [
       ...prev,
       {
-        id: crypto.randomUUID(),
+        id: createId(),
         sender: 'Mesa',
-        text: `${myChar.name} usó el pasadizo secreto hacia ${destRoom.name}.`,
+        text: `${myChar.name} usó el pasadizo secreto hacia ${formatRoomName(destRoom)}.`,
         system: true
       }
     ]);
@@ -425,7 +505,7 @@ export function GamePage() {
     setMessages((prev) => [
       ...prev,
       {
-        id: crypto.randomUUID(),
+        id: createId(),
         sender: identity?.name ?? myChar.name,
         text: clean
       }
@@ -433,8 +513,11 @@ export function GamePage() {
     setChatInput('');
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const btn = (e.target as HTMLElement).closest('button');
+    if (btn && !btn.disabled) return;
+
+    e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       dragging: true,
       startX: e.clientX,
@@ -444,7 +527,7 @@ export function GamePage() {
     };
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (!dragRef.current.dragging) return;
     setPan({
       x: dragRef.current.origX + (e.clientX - dragRef.current.startX),
@@ -452,8 +535,19 @@ export function GamePage() {
     });
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    if (
+      dragRef.current.dragging &&
+      e.currentTarget.hasPointerCapture(e.pointerId)
+    ) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
     dragRef.current.dragging = false;
+  };
+
+  const handleWheelZoom = (e: React.WheelEvent<HTMLElement>) => {
+    const step = e.deltaY < 0 ? 0.12 : -0.12;
+    setZoom((z) => Math.min(2.2, Math.max(0.75, +(z + step).toFixed(2))));
   };
 
   const currentRoomObj = myToken?.inRoomId
@@ -464,8 +558,7 @@ export function GamePage() {
     turnPhase === 'READY_TO_ROLL' || turnPhase === 'ROLLING';
 
   return (
-    <main className="game-page">
-      {/* Barra superior compacta de sala y estado */}
+    <main className="game-page" translate="no">
       <header className="game-topbar">
         <button
           type="button"
@@ -480,15 +573,17 @@ export function GamePage() {
         <div className="game-status-pill">
           <span className={`game-status-dot char-bg--${myChar.id}`} />
           <span className="game-status-text">
-            {turnPhase === 'READY_TO_ROLL' &&
-              `Tu turno (${myChar.name}) • Toca los dados`}
-            {turnPhase === 'ROLLING' && 'Lanzando dados...'}
-            {turnPhase === 'MOVING' && (
-              <>
-                <Footprints size={14} /> {stepsRemaining} pasos disponibles
-              </>
+            {turnPhase === 'READY_TO_ROLL' && (
+              <span>Tu turno ({myChar.name}) • Toca los dados</span>
             )}
-            {turnPhase === 'TURN_DONE' && 'Movimiento finalizado'}
+            {turnPhase === 'ROLLING' && <span>Lanzando dados...</span>}
+            {turnPhase === 'MOVING' && (
+              <span className="game-status-text">
+                <Footprints size={14} />
+                <span>{stepsRemaining} pasos disponibles</span>
+              </span>
+            )}
+            {turnPhase === 'TURN_DONE' && <span>Movimiento finalizado</span>}
           </span>
           {turnPhase === 'TURN_DONE' && (
             <button
@@ -505,7 +600,9 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))}
+            onClick={() =>
+              setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))
+            }
             aria-label="Alejar tablero"
           >
             <ZoomOut size={15} />
@@ -514,7 +611,9 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))}
+            onClick={() =>
+              setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))
+            }
             aria-label="Acercar tablero"
           >
             <ZoomIn size={15} />
@@ -533,7 +632,6 @@ export function GamePage() {
         </div>
       </header>
 
-      {/* HUD ESQUINA SUPERIOR IZQUIERDA: Mazo de Tiempo */}
       <aside className="hud-time-deck" aria-label="Mazo de Tiempo">
         <div className="hud-time-card">
           <Clock size={18} className="hud-time-icon" />
@@ -542,7 +640,6 @@ export function GamePage() {
         </div>
       </aside>
 
-      {/* HUD ESQUINA SUPERIOR DERECHA / CENTRO: Dados de Turno */}
       <div
         className={`hud-dice-dock ${isDiceCentered ? 'hud-dice-dock--center' : 'hud-dice-dock--corner'
           }`}
@@ -583,7 +680,6 @@ export function GamePage() {
         )}
       </div>
 
-      {/* HUD DERECHA DEBAJO DE DADOS: Baraja de Intriga Colapsada */}
       <aside className="hud-intrigue-dock">
         <button
           type="button"
@@ -599,34 +695,28 @@ export function GamePage() {
         </button>
       </aside>
 
-      {/* ÁREA CENTRAL: Tablero Interactivo */}
       <section
         className="board-viewport"
+        onWheel={handleWheelZoom}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onPointerCancel={handlePointerUp}
       >
-        <div
-          className="board-canvas"
-          style={{
-            aspectRatio: `${board.cols} / ${board.rows}`,
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`
-          }}
-        >
-          {/* 1. Cuadrícula base de pasillos */}
-          <div
-            className="board-grid"
-            style={{
-              gridTemplateColumns: `repeat(${board.cols}, 1fr)`,
-              gridTemplateRows: `repeat(${board.rows}, 1fr)`
-            }}
-          >
+        <style ref={dynamicStyleRef} />
+
+        <div className="board-canvas board-canvas--dynamic">
+          <img
+            className="board-reference-image"
+            src="/maps/mansion-board.png"
+            alt="Plano original de la Mansión Cluedo"
+            draggable={false}
+          />
+          <div className="board-grid board-grid--dynamic">
             {Array.from({ length: board.rows }, (_, y) =>
               Array.from({ length: board.cols }, (_, x) => {
                 const k = keyOf(x, y);
                 const isInside = gridMeta.insideRoom.has(k);
-                const isBlocked = gridMeta.blockedSet.has(k);
                 const isIntrigue = gridMeta.intrigueSet.has(k);
                 const isDoor = gridMeta.doorToRoom.has(k);
                 const startCharId = gridMeta.startMap.get(k);
@@ -641,7 +731,6 @@ export function GamePage() {
                     className={[
                       'board-cell',
                       isInside ? 'board-cell--hidden' : '',
-                      isBlocked ? 'board-cell--blocked' : '',
                       isIntrigue ? 'board-cell--intrigue' : '',
                       isDoor ? 'board-cell--door' : '',
                       isReachable ? 'board-cell--reachable' : ''
@@ -650,9 +739,6 @@ export function GamePage() {
                       .join(' ')}
                     aria-label={`Casilla ${x}, ${y}`}
                   >
-                    {isIntrigue && !isInside && (
-                      <HelpCircle className="board-cell-icon" />
-                    )}
                     {startCharId && !isInside && (
                       <span
                         className={`board-start-dot char-bg--${startCharId}`}
@@ -664,121 +750,6 @@ export function GamePage() {
             )}
           </div>
 
-          {/* 2. Habitaciones arquitectónicas con mobiliario cenital */}
-          {board.rooms.map((room) => {
-            const targetRoom = room.secretPassageTo
-              ? board.rooms.find((r) => r.id === room.secretPassageTo)
-              : null;
-
-            return (
-              <div
-                key={room.id}
-                className="board-room-box"
-                style={{
-                  left: `${(room.x / board.cols) * 100}%`,
-                  top: `${(room.y / board.rows) * 100}%`,
-                  width: `${(room.w / board.cols) * 100}%`,
-                  height: `${(room.h / board.rows) * 100}%`
-                }}
-              >
-                <RoomFurniture theme={room.theme} />
-
-                {/* Aberturas reales de puertas en el muro de la habitación */}
-                {room.doors.map((door, idx) => {
-                  const relX = door.x - room.x;
-                  const relY = door.y - room.y;
-                  const style: React.CSSProperties = {};
-                  if (door.side === 'top') {
-                    style.top = '-3px';
-                    style.left = `${(relX / room.w) * 100}%`;
-                    style.width = `${(1 / room.w) * 100}%`;
-                    style.height = '6px';
-                  } else if (door.side === 'bottom') {
-                    style.bottom = '-3px';
-                    style.left = `${(relX / room.w) * 100}%`;
-                    style.width = `${(1 / room.w) * 100}%`;
-                    style.height = '6px';
-                  } else if (door.side === 'left') {
-                    style.left = '-3px';
-                    style.top = `${(relY / room.h) * 100}%`;
-                    style.height = `${(1 / room.h) * 100}%`;
-                    style.width = '6px';
-                  } else if (door.side === 'right') {
-                    style.right = '-3px';
-                    style.top = `${(relY / room.h) * 100}%`;
-                    style.height = `${(1 / room.h) * 100}%`;
-                    style.width = '6px';
-                  }
-
-                  return (
-                    <span
-                      key={idx}
-                      className="board-room-door-gap"
-                      style={style}
-                    />
-                  );
-                })}
-
-                <div className="board-room-content">
-                  <div className="board-room-plaque">
-                    <span className="board-room-name">{room.name}</span>
-                  </div>
-                  {targetRoom && (
-                    <span className="board-room-passage">
-                      ⇄ {targetRoom.name}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* 3. Piscina Central */}
-          <div
-            className="board-room-box board-room-box--pool"
-            style={{
-              left: `${(board.pool.x / board.cols) * 100}%`,
-              top: `${(board.pool.y / board.rows) * 100}%`,
-              width: `${(board.pool.w / board.cols) * 100}%`,
-              height: `${(board.pool.h / board.rows) * 100}%`
-            }}
-          >
-            <RoomFurniture theme="pool" />
-            {board.pool.doors.map((door, idx) => {
-              const relX = door.x - board.pool.x;
-              const relY = door.y - board.pool.y;
-              const style: React.CSSProperties = {};
-              if (door.side === 'top') {
-                style.top = '-3px';
-                style.left = `${(relX / board.pool.w) * 100}%`;
-                style.width = `${(1 / board.pool.w) * 100}%`;
-                style.height = '6px';
-              } else if (door.side === 'bottom') {
-                style.bottom = '-3px';
-                style.left = `${(relX / board.pool.w) * 100}%`;
-                style.width = `${(1 / board.pool.w) * 100}%`;
-                style.height = '6px';
-              } else if (door.side === 'left') {
-                style.left = '-3px';
-                style.top = `${(relY / board.pool.h) * 100}%`;
-                style.height = `${(1 / board.pool.h) * 100}%`;
-                style.width = '6px';
-              } else if (door.side === 'right') {
-                style.right = '-3px';
-                style.top = `${(relY / board.pool.h) * 100}%`;
-                style.height = `${(1 / board.pool.h) * 100}%`;
-                style.width = '6px';
-              }
-              return (
-                <span key={idx} className="board-room-door-gap" style={style} />
-              );
-            })}
-            <div className="board-room-content">
-              <span className="board-pool-logo">CLUEDO</span>
-            </div>
-          </div>
-
-          {/* 4. Las 8 Fichas de Sospechosos */}
           {tokens.map((tok) => {
             const char = CHARACTERS.find((c) => c.id === tok.charId);
             if (!char) return null;
@@ -787,25 +758,20 @@ export function GamePage() {
             return (
               <div
                 key={tok.charId}
-                className={`board-token ${isMine ? 'board-token--mine' : ''}`}
-                style={{
-                  left: `${(tok.x / board.cols) * 100}%`,
-                  top: `${(tok.y / board.rows) * 100}%`,
-                  width: `${(1 / board.cols) * 100}%`,
-                  height: `${(1 / board.rows) * 100}%`
-                }}
+                className={`board-token board-token--${tok.charId} ${isMine ? 'board-token--mine' : ''
+                  }`}
                 title={char.name}
               >
-                <span className={`board-token-piece char-bg--${char.id}`}>
-                  {char.name.slice(0, 2).toUpperCase()}
-                </span>
+                <span
+                  className={`board-token-piece char-bg--${char.id}`}
+                  aria-label={char.name}
+                />
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* BARRA INFERIOR HUD: Bloc (Izq) • Baraja de Rumores (Centro) • Chat (Der) */}
       <footer className="hud-bottom-dock">
         <button
           type="button"
@@ -846,7 +812,6 @@ export function GamePage() {
         </button>
       </footer>
 
-      {/* PANEL DESPLEGABLE: BLOC DE NOTAS 100% MANUAL */}
       {activeDrawer === 'notes' && (
         <div className="game-drawer game-drawer--paper">
           <div className="game-drawer-header">
@@ -915,7 +880,7 @@ export function GamePage() {
                     className="notes-row"
                     onClick={() => cycleNoteCell(k)}
                   >
-                    <span>{r.name}</span>
+                    <span>{formatRoomName(r)}</span>
                     <span className="notes-mark">{notesState[k] ?? ''}</span>
                   </button>
                 );
@@ -925,7 +890,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* PANEL DESPLEGABLE: BARAJA DE RUMORES (PISTAS EN MANO) */}
       {activeDrawer === 'rumors' && (
         <div className="game-drawer">
           <div className="game-drawer-header">
@@ -954,7 +918,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* PANEL DESPLEGABLE: BARAJA DE INTRIGA */}
       {activeDrawer === 'intrigue' && (
         <div className="game-drawer">
           <div className="game-drawer-header">
@@ -994,7 +957,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* PANEL DESPLEGABLE: CHAT DE SALA */}
       {activeDrawer === 'chat' && (
         <div className="game-drawer game-drawer--chat">
           <div className="game-drawer-header">

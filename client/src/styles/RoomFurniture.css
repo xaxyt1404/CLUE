@@ -1,0 +1,859 @@
+.room-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rf-shadow {
+  filter: var(--rf-shadow-filter);
+}
+
+.rf-grain {
+  filter: var(--rf-grain-filter);
+  opacity: 0.14;
+}
+
+.rf-grain--rug {
+  filter: var(--rf-grain-filter);
+  opacity: 0.18;
+}
+
+.rf-grain--circle {
+  filter: var(--rf-grain-filter);
+  opacity: 0.2;
+}
+
+.rf-vignette {
+  fill: var(--rf-vignette-fill);
+}
+
+/* Degradados y patrones compartidos */
+.rf-stop-vignette-0 {
+  stop-color: var(--rf-black);
+  stop-opacity: 0;
+}
+
+.rf-stop-vignette-1 {
+  stop-color: var(--rf-black);
+  stop-opacity: 0.38;
+}
+
+.rf-stop-water-0 {
+  stop-color: var(--rf-water-light);
+}
+
+.rf-stop-water-1 {
+  stop-color: var(--rf-water-mid);
+}
+
+.rf-stop-water-2 {
+  stop-color: var(--rf-water-dark);
+}
+
+.rf-stop-steel-0 {
+  stop-color: var(--rf-steel-light);
+}
+
+.rf-stop-steel-1 {
+  stop-color: var(--rf-steel-dark);
+}
+
+.rf-stop-glass-0 {
+  stop-color: var(--rf-glass-light);
+}
+
+.rf-stop-glass-1 {
+  stop-color: var(--rf-glass-dark);
+}
+
+.rf-stop-globe-0 {
+  stop-color: var(--rf-globe-light);
+}
+
+.rf-stop-globe-1 {
+  stop-color: var(--rf-globe-dark);
+}
+
+.rf-pat-cream-bg {
+  fill: var(--rf-cream-grout);
+}
+
+.rf-pat-cream-tile {
+  fill: var(--rf-cream-tile);
+}
+
+.rf-pat-cream-line {
+  fill: none;
+  stroke: var(--rf-white);
+  stroke-opacity: 0.5;
+  stroke-width: 0.5;
+}
+
+.rf-pat-spa-bg {
+  fill: var(--rf-spa-grout);
+}
+
+.rf-pat-spa-tile {
+  fill: var(--rf-spa-tile);
+}
+
+.rf-pat-slate-bg {
+  fill: var(--rf-slate-grout);
+}
+
+.rf-pat-slate-tile {
+  fill: var(--rf-slate-tile);
+}
+
+.rf-pat-terra-bg {
+  fill: var(--rf-terra-grout);
+}
+
+.rf-pat-terra-tile {
+  fill: var(--rf-terra-tile);
+}
+
+.rf-pat-terra-sheen {
+  fill: var(--rf-white);
+  opacity: 0.08;
+}
+
+.rf-pat-brick-bg {
+  fill: var(--rf-brick-base);
+}
+
+.rf-pat-brick-mortar {
+  stroke: var(--rf-brick-mortar);
+  stroke-width: 0.9;
+}
+
+.rf-pat-brick-hi {
+  fill: var(--rf-brick-highlight);
+  opacity: 0.5;
+}
+
+.rf-pat-planks-a {
+  fill: var(--rf-plank-a);
+}
+
+.rf-pat-planks-b {
+  fill: var(--rf-plank-b);
+}
+
+.rf-pat-planks-seam {
+  stroke: var(--rf-plank-seam);
+  stroke-width: 0.8;
+}
+
+.rf-pat-planks-grain {
+  stroke: var(--rf-plank-grain);
+  stroke-width: 0.4;
+  opacity: 0.65;
+}
+
+.rf-pat-parquet-a {
+  fill: var(--rf-parquet-a);
+}
+
+.rf-pat-parquet-b {
+  fill: var(--rf-parquet-b);
+  opacity: 0.7;
+}
+
+.rf-pat-parquet-line {
+  stroke: var(--rf-parquet-line);
+  stroke-width: 0.6;
+}
+
+.rf-pat-carpet-bg {
+  fill: var(--rf-carpet-base);
+}
+
+.rf-pat-carpet-dot {
+  fill: var(--rf-carpet-dot);
+}
+
+/* Pisos */
+.rf-floor--cream {
+  fill: var(--rf-pat-cream);
+}
+
+.rf-floor--spa {
+  fill: var(--rf-pat-spa);
+}
+
+.rf-floor--slate {
+  fill: var(--rf-pat-slate);
+}
+
+.rf-floor--terra {
+  fill: var(--rf-pat-terra);
+}
+
+.rf-floor--brick {
+  fill: var(--rf-pat-brick);
+}
+
+.rf-floor--planks {
+  fill: var(--rf-pat-planks);
+}
+
+.rf-floor--parquet {
+  fill: var(--rf-pat-parquet);
+}
+
+.rf-floor--carpet {
+  fill: var(--rf-pat-carpet);
+}
+
+/* Piezas reutilizables */
+.rf-chair-seat {
+  stroke: var(--rf-ink-soft);
+  stroke-width: 0.6;
+}
+
+.rf-chair-seat--cream {
+  fill: var(--rf-chair-cream);
+}
+
+.rf-chair-seat--ivory {
+  fill: var(--rf-chair-ivory);
+}
+
+.rf-chair-back {
+  fill: var(--rf-black);
+  opacity: 0.28;
+}
+
+.rf-chair-cushion {
+  fill: var(--rf-white);
+  opacity: 0.25;
+}
+
+.rf-plant-pot {
+  fill: var(--rf-pot-fill);
+  stroke: var(--rf-pot-stroke);
+  stroke-width: 0.6;
+}
+
+.rf-plant-leaf-dark {
+  fill: var(--rf-leaf-dark);
+  stroke: var(--rf-leaf-stroke);
+  stroke-width: 0.4;
+}
+
+.rf-plant-leaf-light {
+  fill: var(--rf-leaf-light);
+  stroke: var(--rf-leaf-stroke);
+  stroke-width: 0.4;
+}
+
+.rf-plant-core {
+  fill: var(--rf-leaf-center);
+}
+
+.rf-sofa-frame {
+  stroke: var(--rf-ink-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-sofa-cushion {
+  stroke: var(--rf-white);
+  stroke-opacity: 0.3;
+  stroke-width: 0.6;
+}
+
+.rf-sofa--burgundy {
+  fill: var(--rf-sofa-burgundy);
+}
+
+.rf-sofa--espresso {
+  fill: var(--rf-sofa-espresso);
+}
+
+.rf-sofa--walnut {
+  fill: var(--rf-sofa-walnut);
+}
+
+.rf-sofa--crimson {
+  fill: var(--rf-sofa-crimson);
+}
+
+.rf-sofa-back {
+  fill: var(--rf-black);
+  opacity: 0.28;
+}
+
+.rf-lounger-body {
+  stroke-width: 1;
+}
+
+.rf-lounger-body--cyan {
+  fill: var(--rf-lounger-cyan);
+  stroke: var(--rf-lounger-cyan-stroke);
+}
+
+.rf-lounger-body--royal {
+  fill: var(--rf-lounger-royal);
+  stroke: var(--rf-lounger-cyan-stroke);
+}
+
+.rf-lounger-pillow {
+  fill: var(--rf-lounger-pillow);
+}
+
+.rf-lounger-line {
+  stroke: var(--rf-white);
+  stroke-opacity: 0.4;
+  stroke-width: 0.6;
+}
+
+.rf-rug-base {
+  stroke-width: 1.6;
+}
+
+.rf-rug-inner {
+  fill: none;
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+
+.rf-rug--olive {
+  fill: var(--rf-rug-olive);
+  stroke: var(--rf-rug-olive-trim);
+}
+
+.rf-rug-trim--olive {
+  stroke: var(--rf-rug-olive-trim);
+}
+
+.rf-rug--wine {
+  fill: var(--rf-rug-wine);
+  stroke: var(--rf-rug-wine-trim);
+}
+
+.rf-rug-trim--wine {
+  stroke: var(--rf-rug-wine-trim);
+}
+
+.rf-rug--teal {
+  fill: var(--rf-rug-teal);
+  stroke: var(--accent-gold);
+}
+
+.rf-rug-trim--teal {
+  stroke: var(--accent-gold);
+}
+
+.rf-plate-outer {
+  fill: var(--rf-porcelain);
+  stroke: var(--rf-porcelain-rim);
+  stroke-width: 0.5;
+}
+
+.rf-plate-inner {
+  fill: none;
+  stroke: var(--rf-porcelain-inner);
+  stroke-width: 0.4;
+}
+
+/* SPA */
+.rf-jacuzzi-shell {
+  fill: var(--rf-jacuzzi-shell);
+  stroke: var(--rf-jacuzzi-stroke);
+  stroke-width: 1.5;
+}
+
+.rf-jacuzzi-water {
+  fill: var(--rf-water-fill);
+  stroke: var(--rf-water-rim);
+  stroke-width: 1;
+}
+
+.rf-spa-ripple {
+  fill: none;
+  stroke: var(--rf-white);
+  stroke-width: 0.8;
+}
+
+.rf-spa-ripple--1 {
+  stroke-opacity: 0.4;
+}
+
+.rf-spa-ripple--2 {
+  stroke-opacity: 0.3;
+}
+
+.rf-spa-ripple--3 {
+  stroke-opacity: 0.2;
+}
+
+.rf-massage-base {
+  fill: var(--rf-massage-base);
+  stroke: var(--rf-massage-stroke);
+  stroke-width: 1.2;
+}
+
+.rf-massage-top {
+  fill: var(--rf-massage-top);
+}
+
+.rf-massage-head {
+  fill: var(--rf-massage-head);
+}
+
+.rf-massage-band {
+  fill: var(--rf-white);
+  opacity: 0.75;
+}
+
+.rf-cart-frame {
+  fill: var(--rf-wood-cart);
+  stroke: var(--rf-wood-cart-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-towel-top {
+  fill: var(--rf-towel-light);
+}
+
+.rf-towel-bottom {
+  fill: var(--rf-towel-mid);
+}
+
+.rf-candle-core {
+  fill: var(--rf-candle-glow);
+}
+
+.rf-candle-halo {
+  fill: var(--rf-candle-glow);
+  opacity: 0.25;
+}
+
+/* TEATRO */
+.rf-theater-stage {
+  fill: var(--rf-stage-dark);
+}
+
+.rf-theater-screen {
+  fill: var(--rf-screen-glow);
+}
+
+.rf-theater-beam {
+  fill: var(--rf-beam-light);
+  opacity: 0.13;
+}
+
+.rf-theater-aisle {
+  fill: var(--rf-aisle-red);
+}
+
+.rf-theater-trim {
+  stroke: var(--accent-gold);
+  stroke-width: 1.2;
+}
+
+.rf-seat-back {
+  fill: var(--rf-seat-fill);
+  stroke: var(--rf-seat-stroke);
+  stroke-width: 1;
+}
+
+.rf-seat-front {
+  fill: var(--rf-seat-front);
+}
+
+.rf-seat-cushion {
+  fill: var(--rf-seat-cushion);
+}
+
+/* SALÓN (LOUNGE) */
+.rf-lounge-rug-outer {
+  fill: var(--rf-rug-sand);
+  stroke: var(--rf-rug-sand-trim);
+  stroke-width: 2;
+}
+
+.rf-lounge-rug-ring {
+  fill: none;
+  stroke: var(--rf-rug-sand-trim);
+  stroke-width: 0.9;
+}
+
+.rf-lounge-rug-inner {
+  fill: var(--rf-rug-sand-center);
+  opacity: 0.6;
+}
+
+.rf-egg-shell {
+  fill: var(--rf-egg-shell);
+  stroke: var(--rf-egg-stroke);
+  stroke-width: 1.2;
+}
+
+.rf-egg-seat {
+  fill: var(--rf-egg-seat);
+}
+
+.rf-egg-glint {
+  fill: var(--rf-white);
+  opacity: 0.35;
+}
+
+.rf-coffee-wood {
+  fill: var(--rf-wood-cart);
+  stroke: var(--rf-wood-bed-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-coffee-glass {
+  fill: var(--rf-glass-fill);
+  opacity: 0.7;
+}
+
+.rf-cabinet-wood {
+  fill: var(--rf-wood-cabinet);
+  stroke: var(--rf-wood-cabinet-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-gold-ornament {
+  fill: var(--accent-gold);
+}
+
+.rf-mirror-pane {
+  fill: var(--rf-mirror-pane);
+}
+
+/* OBSERVATORIO */
+.rf-bay-window {
+  fill: var(--rf-glass-fill);
+  stroke: var(--rf-glass-stroke);
+  stroke-width: 2;
+}
+
+.rf-bay-light {
+  fill: var(--rf-white);
+  opacity: 0.13;
+}
+
+.rf-scope-tube {
+  stroke: var(--rf-scope-body);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.rf-scope-highlight {
+  stroke: var(--rf-scope-trim);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rf-scope-base {
+  fill: var(--rf-scope-brass);
+  stroke: var(--rf-scope-brass-stroke);
+  stroke-width: 1;
+}
+
+.rf-scope-lens {
+  fill: var(--rf-scope-lens);
+}
+
+.rf-globe-sphere {
+  fill: var(--rf-globe-fill);
+  stroke: var(--rf-globe-stroke);
+  stroke-width: 1.4;
+}
+
+.rf-globe-meridian {
+  fill: none;
+  stroke: var(--rf-candle-glow);
+  stroke-opacity: 0.5;
+  stroke-width: 0.6;
+}
+
+.rf-bookshelf-frame {
+  fill: var(--rf-wood-shelf);
+  stroke: var(--rf-wood-shelf-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-book--0 {
+  fill: var(--rf-book-0);
+}
+
+.rf-book--1 {
+  fill: var(--rf-book-1);
+}
+
+.rf-book--2 {
+  fill: var(--rf-book-2);
+}
+
+.rf-book--3 {
+  fill: var(--rf-book-3);
+}
+
+.rf-book--4 {
+  fill: var(--rf-book-4);
+}
+
+.rf-desk-mahogany {
+  fill: var(--rf-desk-mahogany);
+  stroke: var(--rf-desk-stroke);
+  stroke-width: 1.4;
+}
+
+.rf-desk-sheen {
+  fill: none;
+  stroke: var(--rf-white);
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+}
+
+.rf-desk-paper {
+  fill: var(--rf-towel-light);
+}
+
+/* PATIO */
+.rf-patio-step {
+  fill: var(--rf-patio-deck-tint);
+  opacity: 0.42;
+  stroke: var(--rf-patio-deck-stroke);
+  stroke-width: 1;
+}
+
+.rf-patio-table-rim {
+  fill: var(--rf-wood-table);
+  stroke: var(--rf-candle-glow);
+  stroke-width: 1.3;
+}
+
+.rf-patio-table-top {
+  fill: var(--rf-wood-table-top);
+}
+
+.rf-patio-table-hub {
+  fill: var(--rf-candle-glow);
+  opacity: 0.85;
+}
+
+.rf-planter-box {
+  fill: var(--rf-wood-planter);
+  stroke: var(--rf-wood-planter-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-planter-hedge {
+  fill: var(--rf-hedge-green);
+}
+
+/* HALL */
+.rf-hall-medallion {
+  fill: var(--rf-rug-olive-mid);
+  stroke: var(--rf-rug-olive-trim);
+  stroke-width: 0.8;
+}
+
+.rf-hall-medallion-core {
+  fill: var(--rf-rug-olive-center);
+  opacity: 0.7;
+}
+
+.rf-hall-window-frame {
+  fill: var(--rf-window-frame);
+  stroke: var(--rf-window-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-hall-window-pane {
+  fill: var(--rf-window-pane);
+  opacity: 0.5;
+}
+
+.rf-side-table {
+  fill: var(--rf-wood-side);
+  stroke: var(--rf-wood-bed-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-lamp-shade {
+  fill: var(--rf-candle-glow);
+  stroke: var(--rf-lamp-stroke);
+  stroke-width: 0.6;
+}
+
+/* COCINA */
+.rf-stool-seat {
+  fill: var(--rf-stool-fill);
+  stroke: var(--rf-stool-stroke);
+  stroke-width: 0.7;
+}
+
+.rf-stool-cap {
+  fill: var(--rf-stool-cap);
+}
+
+.rf-island-top {
+  fill: var(--rf-island-top);
+  stroke: var(--rf-island-stroke);
+  stroke-width: 1.6;
+}
+
+.rf-island-inlay {
+  fill: var(--rf-island-inlay);
+  opacity: 0.8;
+}
+
+.rf-island-board {
+  fill: var(--rf-island-board);
+}
+
+.rf-counter-body {
+  fill: var(--rf-counter-top);
+  stroke: var(--rf-counter-stroke);
+  stroke-width: 1.4;
+}
+
+.rf-counter-lip {
+  fill: var(--rf-white);
+  opacity: 0.6;
+}
+
+.rf-stove-body {
+  fill: var(--rf-stove-body);
+  stroke: var(--rf-stove-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-burner-core {
+  fill: var(--rf-burner-core);
+}
+
+.rf-burner-ring {
+  fill: none;
+  stroke: var(--rf-burner-ring);
+  stroke-width: 0.6;
+}
+
+.rf-sink-basin {
+  fill: var(--rf-steel-fill);
+  stroke: var(--rf-sink-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-faucet {
+  fill: var(--rf-faucet);
+}
+
+.rf-fridge-body {
+  fill: var(--rf-steel-fill);
+  stroke: var(--rf-steel-stroke);
+  stroke-width: 1;
+}
+
+.rf-fridge-seam {
+  stroke: var(--rf-steel-stroke);
+  stroke-width: 0.8;
+}
+
+/* COMEDOR */
+.rf-banquet-frame {
+  fill: var(--rf-wood-cart);
+  stroke: var(--rf-wood-cabinet-stroke);
+  stroke-width: 1.6;
+}
+
+.rf-banquet-cloth {
+  fill: var(--rf-banquet-cloth);
+}
+
+.rf-banquet-seam {
+  stroke: var(--rf-banquet-seam);
+  stroke-width: 0.7;
+}
+
+.rf-glass-cup {
+  fill: var(--rf-glass-cup);
+  stroke: var(--rf-glass-cup-rim);
+  stroke-width: 0.4;
+}
+
+.rf-candelabra {
+  fill: var(--accent-gold);
+  stroke: var(--rf-candelabra-stroke);
+  stroke-width: 0.6;
+}
+
+.rf-flame {
+  fill: var(--rf-flame);
+}
+
+.rf-centerpiece {
+  fill: var(--rf-centerpiece);
+  stroke: var(--rf-centerpiece-stroke);
+  stroke-width: 0.6;
+}
+
+/* HABITACIÓN DE INVITADOS */
+.rf-tv-stand {
+  fill: var(--rf-wood-tv);
+  stroke: var(--rf-wood-tv-stroke);
+  stroke-width: 0.8;
+}
+
+.rf-tv-screen {
+  fill: var(--rf-tv-screen);
+}
+
+.rf-bed-frame {
+  fill: var(--rf-wood-bed);
+  stroke: var(--rf-wood-bed-stroke);
+  stroke-width: 1.4;
+}
+
+.rf-bed-sheet {
+  fill: var(--rf-bed-sheet);
+}
+
+.rf-bed-blanket {
+  fill: var(--rf-bed-blanket);
+}
+
+.rf-bed-fold {
+  stroke: var(--rf-white);
+  stroke-opacity: 0.4;
+  stroke-width: 0.8;
+}
+
+.rf-pillow {
+  fill: var(--rf-white);
+  stroke: var(--rf-pillow-stroke);
+  stroke-width: 0.6;
+}
+
+/* PISCINA */
+.rf-pool-coping {
+  fill: var(--rf-pool-coping);
+  stroke: var(--rf-pool-stroke);
+  stroke-width: 1.2;
+}
+
+.rf-pool-water {
+  fill: var(--rf-water-fill);
+}
+
+.rf-pool-ripple {
+  fill: none;
+  stroke: var(--rf-white);
+  stroke-opacity: 0.4;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.rf-pool-ladder {
+  stroke: var(--rf-ladder);
+  stroke-width: 1.2;
+}

@@ -39,9 +39,17 @@
   --paper-bg: #f8fafc;
   --paper-surface: #f1f5f9;
   --paper-ink: #1e293b;
+  --paper-divider: rgba(30, 41, 59, 0.22);
   --dice-bg: #ffffff;
+  --dice-highlight: #fffdf8;
+  --dice-shade: #d8cfc0;
+  --dice-border: rgba(120, 105, 85, 0.45);
   --dice-pip: #0f172a;
+  --dice-pip-highlight: #3d2b24;
   --dice-intrigue-pip: #ea580c;
+  --dice-shadow-inner-light: inset 0 2px 4px rgba(255, 255, 255, 0.85);
+  --dice-shadow-inner-dark: inset 0 -2px 5px rgba(45, 32, 20, 0.25);
+  --dice-pip-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
 
   /* Colores Semánticos */
   --color-danger: #f43f5e;
@@ -90,6 +98,7 @@
   --radius-lg: 6px;
   --radius-full: 9999px;
   --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+  --shadow-modal: 0 28px 60px rgba(0, 0, 0, 0.85);
   --shadow-accent: 0 8px 22px -4px rgba(249, 115, 22, 0.35);
   --transition-fast: 150ms ease;
 
@@ -100,27 +109,12 @@
   --lobby-gap: clamp(0.75rem, 0.45rem + 1.1vw, 1.5rem);
   --lobby-pad: clamp(0.75rem, 0.3rem + 1.8vw, 2rem);
 
-  /* Dados y Bloc de Notas (Papel y Tinta) */
-  --paper-bg: #f8fafc;
-  --paper-surface: #f1f5f9;
-  --paper-ink: #1e293b;
-  --dice-bg: #ffffff;
-  --dice-highlight: #fffdf8;
-  --dice-shade: #d8cfc0;
-  --dice-border: rgba(120, 105, 85, 0.45);
-  --dice-pip: #0f172a;
-  --dice-pip-highlight: #3d2b24;
-  --dice-intrigue-pip: #ea580c;
-  --dice-shadow-inner-light: inset 0 2px 4px rgba(255, 255, 255, 0.85);
-  --dice-shadow-inner-dark: inset 0 -2px 5px rgba(45, 32, 20, 0.25);
-  --dice-pip-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
-
   /* Tablero, Celdas, Piscina y Sombras de Mesa */
   --board-grid-border: rgba(212, 175, 55, 0.14);
   --board-grid-coord: rgba(245, 239, 230, 0.25);
   --board-hallway-bg: rgba(245, 239, 230, 0.05);
   --board-door-bg: rgba(212, 175, 55, 0.22);
-  --board-reachable-bg: rgba(46, 125, 82, 0.38);
+  --board-reachable-bg: rgba(16, 185, 129, 0.45);
   --board-reachable-hover: rgba(46, 125, 82, 0.62);
   --board-pool-bg: linear-gradient(
     135deg,
@@ -132,11 +126,223 @@
   --backdrop-dice-focus: 0 0 0 9999px rgba(8, 3, 5, 0.55);
   --backdrop-drawer: rgba(8, 3, 5, 0.72);
 
-  /* Baldosas Originales del Tablero (Piedra Crema / Arena) */
+  /* Realismo del Tablero y Baldosas (Piedra Crema / Arena y Muros) */
+  --board-table-bg: #6f604a;
+  --board-table-border: #2a1a10;
   --tile-stone-bg: #d6c5a9;
   --tile-stone-alt: #cbb898;
   --tile-stone-border: #7a6a53;
+  --tile-stone-border-alpha: rgba(88, 72, 52, 0.55);
   --tile-stone-grout: inset 0 0 0 1px rgba(62, 50, 36, 0.35);
+  --tile-stone-sheen:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.1)),
+    radial-gradient(
+      circle at 30% 25%,
+      rgba(255, 255, 255, 0.18),
+      transparent 60%
+    );
+  --tile-stone-shadow:
+    var(--tile-stone-grout), inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 rgba(60, 45, 30, 0.25);
   --tile-intrigue-bg: #c4ab86;
   --tile-intrigue-ink: #2b2116;
+  --tile-door-bg: #e6d8ba;
+  --tile-door-shadow: inset 0 0 0 2px rgba(122, 106, 83, 0.7);
+
+  /* Muros, Placas y Fichas 3D */
+  --room-wall-border: #3b2a1e;
+  --room-wall-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 16px rgba(0, 0, 0, 0.55), 5px 7px 12px rgba(0, 0, 0, 0.55);
+  --room-pool-border: #cfd6de;
+  --room-pool-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.35), 4px 6px 12px rgba(0, 0, 0, 0.5);
+  --room-plaque-border: rgba(255, 255, 255, 0.35);
+  --room-plaque-bg: linear-gradient(#1a1a1a, #000000);
+  --room-plaque-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+  --room-plaque-text: #ffffff;
+  --room-passage-bg: rgba(15, 10, 12, 0.88);
+  --pool-logo-shadow:
+    0 2px 4px rgba(3, 105, 161, 0.95), 0 0 10px rgba(0, 0, 0, 0.55);
+  --token-piece-sheen: radial-gradient(
+    circle at 35% 28%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.18) 38%,
+    transparent 62%
+  );
+  --token-piece-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.65), inset 0 -3px 4px rgba(0, 0, 0, 0.38);
+
+  /* Mobiliario Cenital SVG (RoomFurniture) */
+  --rf-shadow-filter: url(#rf-shadow);
+  --rf-grain-filter: url(#rf-grain);
+  --rf-vignette-fill: url(#rf-vignette);
+  --rf-water-fill: url(#rf-water);
+  --rf-steel-fill: url(#rf-steel);
+  --rf-glass-fill: url(#rf-glass);
+  --rf-globe-fill: url(#rf-globe);
+  --rf-pat-cream: url(#rf-cream);
+  --rf-pat-spa: url(#rf-spa);
+  --rf-pat-slate: url(#rf-slate);
+  --rf-pat-terra: url(#rf-terra);
+  --rf-pat-brick: url(#rf-brick);
+  --rf-pat-planks: url(#rf-planks);
+  --rf-pat-parquet: url(#rf-parquet);
+  --rf-pat-carpet: url(#rf-carpet);
+
+  --rf-black: #000000;
+  --rf-white: #ffffff;
+  --rf-ink-stroke: rgba(0, 0, 0, 0.53);
+  --rf-ink-soft: rgba(0, 0, 0, 0.4);
+  --rf-water-light: #8fe3ff;
+  --rf-water-mid: #1fa5df;
+  --rf-water-dark: #0a6fa8;
+  --rf-water-rim: #0b6fa8;
+  --rf-steel-light: #e5e7eb;
+  --rf-steel-dark: #9ca3af;
+  --rf-steel-stroke: #4b5563;
+  --rf-glass-light: #f0f9ff;
+  --rf-glass-dark: #93c5fd;
+  --rf-glass-stroke: #475569;
+  --rf-globe-light: #f59e0b;
+  --rf-globe-dark: #7c2d12;
+  --rf-globe-stroke: #431407;
+
+  /* Texturas de piso SVG */
+  --rf-cream-grout: #cdbf9f;
+  --rf-cream-tile: #eee4cd;
+  --rf-spa-grout: #a9bfc4;
+  --rf-spa-tile: #d4e2e3;
+  --rf-slate-grout: #7f9eab;
+  --rf-slate-tile: #bcd5df;
+  --rf-terra-grout: #a8683f;
+  --rf-terra-tile: #e4aa7a;
+  --rf-brick-base: #c9733f;
+  --rf-brick-mortar: #87461f;
+  --rf-brick-highlight: #e08a52;
+  --rf-plank-a: #a8693a;
+  --rf-plank-b: #97592e;
+  --rf-plank-seam: #4f2a12;
+  --rf-plank-grain: #d09a64;
+  --rf-parquet-a: #e0a444;
+  --rf-parquet-b: #c58a2c;
+  --rf-parquet-line: #7d4f14;
+  --rf-carpet-base: #3b1118;
+  --rf-carpet-dot: #5c1c26;
+
+  /* Muebles, telas y accesorios SVG */
+  --rf-chair-cream: #f3e9d2;
+  --rf-chair-ivory: #fdf3d7;
+  --rf-pot-fill: #6b3f22;
+  --rf-pot-stroke: #2e1a0d;
+  --rf-leaf-dark: #1f7a3a;
+  --rf-leaf-light: #35a352;
+  --rf-leaf-stroke: #0f4d22;
+  --rf-leaf-center: #7fd68a;
+  --rf-sofa-burgundy: #7f1d1d;
+  --rf-sofa-espresso: #4a2208;
+  --rf-sofa-walnut: #3f2312;
+  --rf-sofa-crimson: #8c1a1a;
+  --rf-lounger-cyan: #06b6d4;
+  --rf-lounger-cyan-stroke: #0c4a5a;
+  --rf-lounger-royal: #1d4ed8;
+  --rf-lounger-pillow: #ecfeff;
+  --rf-porcelain: #fafaf9;
+  --rf-porcelain-rim: #a8a29e;
+  --rf-porcelain-inner: #d6d3d1;
+  --rf-jacuzzi-shell: #f5f7f9;
+  --rf-jacuzzi-stroke: #8c9aa8;
+  --rf-massage-base: #0f6fb0;
+  --rf-massage-stroke: #0a3a5c;
+  --rf-massage-top: #2a8fd0;
+  --rf-massage-head: #f1f8fd;
+  --rf-wood-cart: #7a4a24;
+  --rf-wood-cart-stroke: #3b2310;
+  --rf-wood-cabinet: #5c2d16;
+  --rf-wood-cabinet-stroke: #2b1408;
+  --rf-wood-shelf: #4a2410;
+  --rf-wood-shelf-stroke: #241005;
+  --rf-wood-table: #6b3a12;
+  --rf-wood-table-top: #8a5222;
+  --rf-wood-side: #6b3410;
+  --rf-wood-planter: #5a3a22;
+  --rf-wood-planter-stroke: #2a180b;
+  --rf-wood-bed: #5c3317;
+  --rf-wood-bed-stroke: #2a1608;
+  --rf-wood-tv: #2a1a10;
+  --rf-wood-tv-stroke: #0e0804;
+  --rf-towel-light: #f8fafc;
+  --rf-towel-mid: #e2e8f0;
+  --rf-candle-glow: #fde68a;
+  --rf-stage-dark: #1b0b0e;
+  --rf-screen-glow: #d9f2ff;
+  --rf-beam-light: #7dd3fc;
+  --rf-aisle-red: #8e1a1a;
+  --rf-seat-fill: #a61b1b;
+  --rf-seat-stroke: #3a0808;
+  --rf-seat-front: #6e1010;
+  --rf-seat-cushion: #d83a3a;
+  --rf-rug-sand: #cdb48c;
+  --rf-rug-sand-trim: #8d7048;
+  --rf-rug-sand-center: #b99a6a;
+  --rf-rug-olive: #5f7a2c;
+  --rf-rug-olive-mid: #7d9a3a;
+  --rf-rug-olive-center: #c9d98a;
+  --rf-rug-olive-trim: #f3e08a;
+  --rf-rug-wine: #5a1b14;
+  --rf-rug-wine-trim: #e8b64a;
+  --rf-rug-teal: #0f8f86;
+  --rf-egg-shell: #f8fafc;
+  --rf-egg-stroke: #64748b;
+  --rf-egg-seat: #c8202a;
+  --rf-mirror-tint: #7aa7c9;
+  --rf-scope-body: #1e293b;
+  --rf-scope-trim: #64748b;
+  --rf-scope-brass: #b45309;
+  --rf-scope-brass-stroke: #451a03;
+  --rf-scope-lens: #fbbf24;
+  --rf-book-0: #7f1d1d;
+  --rf-book-1: #1e3a8a;
+  --rf-book-2: #14532d;
+  --rf-book-3: #78350f;
+  --rf-book-4: #6b21a8;
+  --rf-desk-mahogany: #7f1d1d;
+  --rf-desk-stroke: #3f0a0a;
+  --rf-patio-deck-tint: #f3d9b5;
+  --rf-patio-deck-stroke: #5c3317;
+  --rf-hedge-green: #1d6b34;
+  --rf-window-frame: #1e293b;
+  --rf-window-stroke: #0b1220;
+  --rf-window-pane: #60a5fa;
+  --rf-lamp-stroke: #a16207;
+  --rf-stool-fill: #3b3f46;
+  --rf-stool-stroke: #111827;
+  --rf-stool-cap: #6b7280;
+  --rf-island-top: #fef3c7;
+  --rf-island-stroke: #7c3a0e;
+  --rf-island-inlay: #f5e0a6;
+  --rf-island-board: #b45309;
+  --rf-counter-top: #eceff3;
+  --rf-counter-stroke: #5b6b7c;
+  --rf-stove-body: #2b323c;
+  --rf-stove-stroke: #0b0f14;
+  --rf-burner-core: #111827;
+  --rf-burner-ring: #9ca3af;
+  --rf-sink-stroke: #64748b;
+  --rf-faucet: #475569;
+  --rf-banquet-cloth: #f5efd8;
+  --rf-banquet-seam: #c9b27a;
+  --rf-glass-cup: #e0f2fe;
+  --rf-glass-cup-rim: #7dd3fc;
+  --rf-candelabra-stroke: #7a5b0a;
+  --rf-flame: #fff7d6;
+  --rf-centerpiece: #b91c1c;
+  --rf-centerpiece-stroke: #450a0a;
+  --rf-tv-screen: #0b1220;
+  --rf-bed-sheet: #e6d3c0;
+  --rf-bed-blanket: #b0795b;
+  --rf-pillow-stroke: #cbd5e1;
+  --rf-pool-coping: #f8fafc;
+  --rf-pool-stroke: #94a3b8;
+  --rf-ladder: #cbd5e1;
 }

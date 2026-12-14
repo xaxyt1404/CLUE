@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import '../styles/RoomFurniture.css';
+
 interface RoomFurnitureProps {
   theme:
   | 'spa'
@@ -12,538 +15,623 @@ interface RoomFurnitureProps {
   | 'pool';
 }
 
+/* ------------------------------------------------------------------ */
+/* Defs compartidos: texturas de piso, sombras, grano y viñeta         */
+/* ------------------------------------------------------------------ */
+function Defs() {
+  return (
+    <defs>
+      <filter id="rf-shadow" x="-30%" y="-30%" width="170%" height="170%">
+        <feDropShadow dx="1.2" dy="2.2" stdDeviation="1.5" floodColor="#000" floodOpacity="0.5" />
+      </filter>
+      <filter id="rf-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" />
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0" />
+      </filter>
+      <radialGradient id="rf-vignette" cx="50%" cy="50%" r="75%">
+        <stop offset="55%" className="rf-stop-vignette-0" />
+        <stop offset="100%" className="rf-stop-vignette-1" />
+      </radialGradient>
+      <radialGradient id="rf-water" cx="45%" cy="40%" r="70%">
+        <stop offset="0%" className="rf-stop-water-0" />
+        <stop offset="60%" className="rf-stop-water-1" />
+        <stop offset="100%" className="rf-stop-water-2" />
+      </radialGradient>
+      <linearGradient id="rf-steel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" className="rf-stop-steel-0" />
+        <stop offset="100%" className="rf-stop-steel-1" />
+      </linearGradient>
+      <linearGradient id="rf-glass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" className="rf-stop-glass-0" />
+        <stop offset="100%" className="rf-stop-glass-1" />
+      </linearGradient>
+      <radialGradient id="rf-globe" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" className="rf-stop-globe-0" />
+        <stop offset="100%" className="rf-stop-globe-1" />
+      </radialGradient>
+
+      {/* Losa crema */}
+      <pattern id="rf-cream" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" className="rf-pat-cream-bg" />
+        <rect x=".5" y=".5" width="11" height="11" className="rf-pat-cream-tile" />
+        <path d="M.5 .5H11.5V11.5" className="rf-pat-cream-line" />
+      </pattern>
+      {/* Mosaico azulado spa */}
+      <pattern id="rf-spa" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" className="rf-pat-spa-bg" />
+        <rect x=".4" y=".4" width="7.2" height="7.2" className="rf-pat-spa-tile" />
+      </pattern>
+      {/* Pizarra azul observatorio */}
+      <pattern id="rf-slate" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" className="rf-pat-slate-bg" />
+        <rect x=".6" y=".6" width="12.8" height="12.8" className="rf-pat-slate-tile" />
+      </pattern>
+      {/* Terracota cocina */}
+      <pattern id="rf-terra" width="14" height="14" patternUnits="userSpaceOnUse">
+        <rect width="14" height="14" className="rf-pat-terra-bg" />
+        <rect x=".6" y=".6" width="12.8" height="12.8" className="rf-pat-terra-tile" />
+        <rect x=".6" y=".6" width="12.8" height="5" className="rf-pat-terra-sheen" />
+      </pattern>
+      {/* Ladrillo comedor */}
+      <pattern id="rf-brick" width="24" height="12" patternUnits="userSpaceOnUse">
+        <rect width="24" height="12" className="rf-pat-brick-bg" />
+        <path d="M0 6H24M0 12H24M8 0V6M20 6V12" className="rf-pat-brick-mortar" />
+        <rect x="1" y="1" width="6" height="4" className="rf-pat-brick-hi" />
+        <rect x="13" y="7" width="6" height="4" className="rf-pat-brick-hi" />
+      </pattern>
+      {/* Tablones de deck */}
+      <pattern id="rf-planks" width="48" height="16" patternUnits="userSpaceOnUse">
+        <rect width="48" height="8" className="rf-pat-planks-a" />
+        <rect y="8" width="48" height="8" className="rf-pat-planks-b" />
+        <path d="M0 8H48M0 16H48M20 0V8M34 8V16" className="rf-pat-planks-seam" />
+        <path d="M3 3H15M26 5H40M8 12H22M30 11H44" className="rf-pat-planks-grain" />
+      </pattern>
+      {/* Parquet dorado */}
+      <pattern id="rf-parquet" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" className="rf-pat-parquet-a" />
+        <rect x="8" width="8" height="8" className="rf-pat-parquet-b" />
+        <rect y="8" width="8" height="8" className="rf-pat-parquet-b" />
+        <path
+          d="M0 4H8M0 8H8M8 12H16M8 16H16M8 0V8M12 0V8M0 8V16M4 8V16M16 0V8M8 8V16"
+          className="rf-pat-parquet-line"
+        />
+      </pattern>
+      {/* Alfombra roja del teatro */}
+      <pattern id="rf-carpet" width="5" height="5" patternUnits="userSpaceOnUse">
+        <rect width="5" height="5" className="rf-pat-carpet-bg" />
+        <circle cx="1.2" cy="1.2" r=".7" className="rf-pat-carpet-dot" />
+        <circle cx="3.7" cy="3.7" r=".7" className="rf-pat-carpet-dot" />
+      </pattern>
+    </defs>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Piezas reutilizables                                                */
+/* ------------------------------------------------------------------ */
+function Floor({
+  pattern,
+  w,
+  h
+}: {
+  pattern: 'cream' | 'spa' | 'slate' | 'terra' | 'brick' | 'planks' | 'parquet' | 'carpet';
+  w: number;
+  h: number;
+}) {
+  return (
+    <>
+      <rect width={w} height={h} className={`rf-floor--${pattern}`} />
+      <rect width={w} height={h} className="rf-grain" />
+      <rect width={w} height={h} className="rf-vignette" />
+    </>
+  );
+}
+
+function Svg({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+  return (
+    <svg
+      className="room-svg-layer"
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <Defs />
+      {children}
+    </svg>
+  );
+}
+
+function Chair({
+  x,
+  y,
+  r = 0,
+  variant = 'cream'
+}: {
+  x: number;
+  y: number;
+  r?: number;
+  variant?: 'cream' | 'ivory';
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r})`} className="rf-shadow">
+      <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" className={`rf-chair-seat rf-chair-seat--${variant}`} />
+      <rect x="-4.5" y="-5.4" width="9" height="2.8" rx="1.3" className="rf-chair-back" />
+      <rect x="-3" y="-1.5" width="6" height="4.5" rx="1.2" className="rf-chair-cushion" />
+    </g>
+  );
+}
+
+function Plant({ x, y, r = 7 }: { x: number; y: number; r?: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} className="rf-shadow">
+      <circle r={r * 0.62} className="rf-plant-pot" />
+      {[0, 55, 110, 165, 220, 275, 330].map((a, i) => (
+        <ellipse
+          key={a}
+          cy={-r * 0.5}
+          rx={r * 0.3}
+          ry={r * 0.62}
+          transform={`rotate(${a})`}
+          className={i % 2 ? 'rf-plant-leaf-dark' : 'rf-plant-leaf-light'}
+        />
+      ))}
+      <circle r={r * 0.2} className="rf-plant-core" />
+    </g>
+  );
+}
+
+function Sofa({
+  x,
+  y,
+  w,
+  h,
+  variant = 'burgundy',
+  r = 0,
+  n = 3
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  variant?: 'burgundy' | 'espresso' | 'walnut' | 'crimson';
+  r?: number;
+  n?: number;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r})`} className="rf-shadow">
+      <rect width={w} height={h} rx="3" className={`rf-sofa-frame rf-sofa--${variant}`} />
+      <rect x="1" y="1" width={w - 2} height={h * 0.3} rx="2" className="rf-sofa-back" />
+      {Array.from({ length: n }, (_, i) => (
+        <rect
+          key={i}
+          x={2 + i * ((w - 4) / n) + 0.4}
+          y={h * 0.34}
+          width={(w - 4) / n - 0.8}
+          height={h * 0.58}
+          rx="1.6"
+          className={`rf-sofa-cushion rf-sofa--${variant}`}
+        />
+      ))}
+    </g>
+  );
+}
+
+function Lounger({
+  x,
+  y,
+  w = 36,
+  h = 12,
+  variant = 'cyan'
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  variant?: 'cyan' | 'royal';
+}) {
+  return (
+    <g className="rf-shadow">
+      <rect x={x} y={y} width={w} height={h} rx="2.5" className={`rf-lounger-body rf-lounger-body--${variant}`} />
+      <rect x={x + 1.5} y={y + 1.5} width={w * 0.24} height={h - 3} rx="1.5" className="rf-lounger-pillow" />
+      <path d={`M${x + w * 0.3} ${y + 2}H${x + w - 2}`} className="rf-lounger-line" />
+    </g>
+  );
+}
+
+function Rug({
+  x,
+  y,
+  w,
+  h,
+  variant,
+  rx = 3
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  variant: 'olive' | 'wine' | 'teal';
+  rx?: number;
+}) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={rx} className={`rf-rug-base rf-rug--${variant}`} />
+      <rect
+        x={x + 4}
+        y={y + 4}
+        width={w - 8}
+        height={h - 8}
+        rx={rx}
+        className={`rf-rug-inner rf-rug-trim--${variant}`}
+      />
+      <rect x={x} y={y} width={w} height={h} rx={rx} className="rf-grain--rug" />
+    </g>
+  );
+}
+
+function Plate({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r="3.1" className="rf-plate-outer" />
+      <circle cx={x} cy={y} r="1.7" className="rf-plate-inner" />
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 export function RoomFurniture({ theme }: RoomFurnitureProps) {
   switch (theme) {
     case 'spa':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 100 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso mosaico claro */}
-          <rect width="100" height="120" fill="#dcd6c8" />
-          {/* Jacuzzi octogonal superior izquierdo */}
+        <Svg w={100} h={120}>
+          <Floor pattern="spa" w={100} h={120} />
+          {/* Jacuzzi */}
           <polygon
             points="16,6 44,6 54,16 54,42 44,52 16,52 6,42 6,16"
-            fill="#f8fafc"
-            stroke="#94a3b8"
-            strokeWidth="2"
+            className="rf-jacuzzi-shell rf-shadow"
           />
           <polygon
             points="19,11 41,11 48,18 48,40 41,47 19,47 12,40 12,18"
-            fill="#38bdf8"
-            stroke="#0284c7"
-            strokeWidth="1.5"
+            className="rf-jacuzzi-water"
           />
-          <circle cx="30" cy="29" r="9" fill="#7dd3fc" opacity="0.55" />
-          {/* Planta esquina */}
-          <circle cx="84" cy="14" r="7" fill="#15803d" />
-          <circle cx="82" cy="12" r="4" fill="#22c55e" />
-          {/* Camilla de masaje azul inferior */}
-          <rect
-            x="12"
-            y="84"
-            width="46"
-            height="22"
-            rx="4"
-            fill="#0284c7"
-            stroke="#0f172a"
-            strokeWidth="1.5"
-          />
-          <rect x="46" y="87" width="8" height="16" rx="2" fill="#e0f2fe" />
-          {/* Mesa auxiliar con toallas */}
-          <rect
-            x="68"
-            y="86"
-            width="20"
-            height="18"
-            rx="2"
-            fill="#78350f"
-          />
-          <circle cx="78" cy="95" r="4" fill="#f8fafc" />
-        </svg>
+          {[
+            { r: 4, cls: 'rf-spa-ripple rf-spa-ripple--1' },
+            { r: 8, cls: 'rf-spa-ripple rf-spa-ripple--2' },
+            { r: 12, cls: 'rf-spa-ripple rf-spa-ripple--3' }
+          ].map(({ r, cls }) => (
+            <circle key={r} cx="30" cy="29" r={r} className={cls} />
+          ))}
+          {/* Camilla de masaje */}
+          <g className="rf-shadow">
+            <rect x="12" y="84" width="46" height="22" rx="4" className="rf-massage-base" />
+            <rect x="14" y="86" width="42" height="18" rx="3" className="rf-massage-top" />
+            <rect x="46" y="87" width="9" height="16" rx="3" className="rf-massage-head" />
+            <rect x="26" y="86" width="5" height="18" className="rf-massage-band" />
+          </g>
+          {/* Carrito con toallas y velas */}
+          <g className="rf-shadow">
+            <rect x="68" y="86" width="20" height="18" rx="2" className="rf-cart-frame" />
+            <rect x="70" y="88" width="16" height="6" rx="1" className="rf-towel-top" />
+            <rect x="70" y="95" width="16" height="6" rx="1" className="rf-towel-bottom" />
+          </g>
+          <circle cx="62" cy="70" r="2" className="rf-candle-core" />
+          <circle cx="62" cy="70" r="4.5" className="rf-candle-halo" />
+          <Plant x={84} y={16} r={8} />
+          <Plant x={90} y={60} r={6} />
+        </Svg>
       );
 
     case 'theater':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 100 140"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Alfombra oscura de sala de cine */}
-          <rect width="100" height="140" fill="#231215" />
-          {/* Pantalla iluminada arriba */}
-          <rect x="14" y="4" width="72" height="8" rx="2" fill="#bae6fd" />
-          <polygon
-            points="14,12 86,12 96,42 4,42"
-            fill="#38bdf8"
-            opacity="0.14"
-          />
-          {/* Pasillo central rojo */}
-          <rect x="42" y="24" width="16" height="112" fill="#991b1b" />
-          {/* 4 Filas de butacas rojas izquierda y derecha */}
-          {[34, 58, 82, 106].map((rowY) => (
-            <g key={rowY}>
-              {/* Izquierda */}
-              <rect
-                x="8"
-                y={rowY}
-                width="13"
-                height="14"
-                rx="2"
-                fill="#dc2626"
-                stroke="#450a0a"
-                strokeWidth="1.5"
-              />
-              <rect
-                x="24"
-                y={rowY}
-                width="13"
-                height="14"
-                rx="2"
-                fill="#dc2626"
-                stroke="#450a0a"
-                strokeWidth="1.5"
-              />
-              {/* Derecha */}
-              <rect
-                x="63"
-                y={rowY}
-                width="13"
-                height="14"
-                rx="2"
-                fill="#dc2626"
-                stroke="#450a0a"
-                strokeWidth="1.5"
-              />
-              <rect
-                x="79"
-                y={rowY}
-                width="13"
-                height="14"
-                rx="2"
-                fill="#dc2626"
-                stroke="#450a0a"
-                strokeWidth="1.5"
-              />
+        <Svg w={100} h={140}>
+          <Floor pattern="carpet" w={100} h={140} />
+          {/* Escenario y pantalla */}
+          <rect x="6" y="0" width="88" height="14" className="rf-theater-stage" />
+          <rect x="14" y="3" width="72" height="7" rx="1.5" className="rf-theater-screen" />
+          <polygon points="14,10 86,10 98,56 2,56" className="rf-theater-beam" />
+          {/* Pasillo con alfombra y filetes dorados */}
+          <rect x="42" y="22" width="16" height="116" className="rf-theater-aisle" />
+          <path d="M42 22V138M58 22V138" className="rf-theater-trim" />
+          {[34, 58, 82, 106].flatMap((ry) =>
+            [8, 24, 63, 79].map((sx) => (
+              <g key={`${ry}-${sx}`} className="rf-shadow">
+                <rect x={sx} y={ry} width="13" height="14" rx="2.5" className="rf-seat-back" />
+                <rect x={sx} y={ry + 9.5} width="13" height="4.5" rx="2" className="rf-seat-front" />
+                <rect x={sx + 2} y={ry + 2} width="9" height="6.5" rx="2" className="rf-seat-cushion" />
+              </g>
+            ))
+          )}
+          {/* Luces de pasillo */}
+          {[30, 54, 78, 102, 126].map((ly) => (
+            <g key={ly}>
+              <circle cx="40" cy={ly} r="1.2" className="rf-candle-core" />
+              <circle cx="60" cy={ly} r="1.2" className="rf-candle-core" />
             </g>
           ))}
-        </svg>
+        </Svg>
       );
 
     case 'lounge':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 120 140"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso crema cálido */}
-          <rect width="120" height="140" fill="#efe6d5" />
-          {/* Alfombra circular central */}
-          <circle
-            cx="60"
-            cy="68"
-            r="34"
-            fill="#d6c3a5"
-            stroke="#b0946b"
-            strokeWidth="2"
-          />
-          {/* Sillón huevo moderno arriba izquierda */}
-          <circle
-            cx="22"
-            cy="34"
-            r="11"
-            fill="#f8fafc"
-            stroke="#64748b"
-            strokeWidth="1.5"
-          />
-          <circle cx="24" cy="34" r="6" fill="#dc2626" />
-          {/* Sofá en L marrón abajo derecha */}
-          <path
-            d="M44,96 H104 V62 H88 V82 H44 Z"
-            fill="#451a03"
-            stroke="#1c0a00"
-            strokeWidth="2"
-          />
-          {/* Mesita de centro */}
-          <rect
-            x="52"
-            y="60"
-            width="26"
-            height="14"
-            rx="2"
-            fill="#78350f"
-          />
-          {/* Mueble superior derecho */}
-          <rect x="74" y="8" width="34" height="12" rx="2" fill="#5c2d16" />
-        </svg>
+        <Svg w={120} h={140}>
+          <Floor pattern="cream" w={120} h={140} />
+          {/* Alfombra circular */}
+          <circle cx="60" cy="68" r="36" className="rf-lounge-rug-outer" />
+          <circle cx="60" cy="68" r="28" className="rf-lounge-rug-ring" />
+          <circle cx="60" cy="68" r="20" className="rf-lounge-rug-inner" />
+          <circle cx="60" cy="68" r="36" className="rf-grain--circle" />
+          {/* Sillón huevo */}
+          <g className="rf-shadow">
+            <circle cx="22" cy="34" r="12" className="rf-egg-shell" />
+            <circle cx="24" cy="34" r="7" className="rf-egg-seat" />
+            <circle cx="22" cy="31" r="3" className="rf-egg-glint" />
+          </g>
+          {/* Sofá en L */}
+          <Sofa x={44} y={88} w={62} h={18} variant="espresso" n={3} />
+          <Sofa x={106} y={52} w={34} h={18} variant="espresso" r={90} n={2} />
+          {/* Mesa de centro */}
+          <g className="rf-shadow">
+            <rect x="50" y="58" width="28" height="15" rx="2" className="rf-coffee-wood" />
+            <rect x="52" y="60" width="24" height="11" rx="1.5" className="rf-coffee-glass" />
+          </g>
+          {/* Aparador */}
+          <g className="rf-shadow">
+            <rect x="74" y="8" width="34" height="12" rx="2" className="rf-cabinet-wood" />
+            <circle cx="84" cy="14" r="3" className="rf-gold-ornament" />
+            <rect x="92" y="10" width="12" height="8" rx="1" className="rf-mirror-pane" />
+          </g>
+          <Plant x={12} y={124} r={8} />
+        </Svg>
       );
 
     case 'observatory':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 120 150"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso azul pizarra claro */}
-          <rect width="120" height="150" fill="#b8d4de" />
-          {/* Ventanal curvo superior derecho */}
-          <path
-            d="M52,6 Q112,8 114,66 L94,66 Q92,26 52,24 Z"
-            fill="#e0f2fe"
-            stroke="#475569"
-            strokeWidth="2"
-          />
-          {/* Telescopio apuntando al ventanal */}
-          <line
-            x1="74"
-            y1="44"
-            x2="96"
-            y2="24"
-            stroke="#1e293b"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <circle cx="72" cy="46" r="5" fill="#d97706" />
+        <Svg w={120} h={150}>
+          <Floor pattern="slate" w={120} h={150} />
+          {/* Ventanal curvo con luz */}
+          <path d="M52,6 Q112,8 114,66 L94,66 Q92,26 52,24 Z" className="rf-bay-window" />
+          <path d="M52,24 Q92,26 94,66 L60,100 L30,50 Z" className="rf-bay-light" />
+          {/* Telescopio */}
+          <g className="rf-shadow">
+            <line x1="72" y1="48" x2="98" y2="22" className="rf-scope-tube" />
+            <line x1="72" y1="48" x2="98" y2="22" className="rf-scope-highlight" />
+            <circle cx="70" cy="50" r="6" className="rf-scope-base" />
+            <circle cx="70" cy="50" r="2.5" className="rf-scope-lens" />
+          </g>
           {/* Globo terráqueo */}
-          <circle
-            cx="38"
-            cy="34"
-            r="11"
-            fill="#c2410c"
-            stroke="#7c2d12"
-            strokeWidth="2"
-          />
-          {/* Estantería izquierda */}
-          <rect x="6" y="28" width="12" height="58" fill="#5c2d16" />
-          {/* Escritorio curvo rojo/caoba inferior derecho */}
-          <path
-            d="M66,92 Q96,94 102,132 L82,136 Q78,108 58,106 Z"
-            fill="#7f1d1d"
-            stroke="#450a0a"
-            strokeWidth="2"
-          />
+          <g className="rf-shadow">
+            <circle cx="38" cy="34" r="11" className="rf-globe-sphere" />
+            <ellipse cx="38" cy="34" rx="11" ry="4" className="rf-globe-meridian" />
+            <path d="M38 23V45" className="rf-globe-meridian" />
+          </g>
+          {/* Estantería con libros */}
+          <g className="rf-shadow">
+            <rect x="4" y="26" width="14" height="62" className="rf-bookshelf-frame" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <rect key={i} x="6" y={28 + i * 5} width="10" height="3.6" className={`rf-book--${i % 5}`} />
+            ))}
+          </g>
+          {/* Escritorio caoba */}
+          <g className="rf-shadow">
+            <path d="M66,92 Q96,94 102,132 L82,136 Q78,108 58,106 Z" className="rf-desk-mahogany" />
+            <path d="M68,95 Q92,97 97,128" className="rf-desk-sheen" />
+            <rect
+              x="78"
+              y="106"
+              width="9"
+              height="6"
+              rx="1"
+              className="rf-desk-paper"
+              transform="rotate(20 82 109)"
+            />
+          </g>
           {/* Sillón de lectura */}
-          <rect x="26" y="76" width="22" height="20" rx="4" fill="#3f2312" />
-        </svg>
+          <Sofa x={26} y={76} w={22} h={20} variant="walnut" n={1} />
+          <Plant x={14} y={132} r={8} />
+        </Svg>
       );
 
     case 'patio':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 130 130"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Deck de madera cálida */}
-          <rect width="130" height="130" fill="#854d27" />
-          {[16, 32, 48, 64, 80, 96, 112].map((x) => (
-            <line
-              key={x}
-              x1={x}
-              y1="0"
-              x2={x}
-              y2="130"
-              stroke="#5c3317"
-              strokeWidth="1"
-            />
+        <Svg w={130} h={130}>
+          <Floor pattern="planks" w={130} h={130} />
+          {/* Zona escalonada clara */}
+          <rect x="86" y="14" width="38" height="102" className="rf-floor--planks" />
+          <rect x="86" y="14" width="38" height="102" className="rf-patio-step" />
+          {/* Mesa redonda con 4 sillas */}
+          <Chair x={44} y={17} r={0} variant="ivory" />
+          <Chair x={44} y={55} r={180} variant="ivory" />
+          <Chair x={25} y={36} r={-90} variant="ivory" />
+          <Chair x={63} y={36} r={90} variant="ivory" />
+          <g className="rf-shadow">
+            <circle cx="44" cy="36" r="13" className="rf-patio-table-rim" />
+            <circle cx="44" cy="36" r="9" className="rf-patio-table-top" />
+            <circle cx="44" cy="36" r="3" className="rf-patio-table-hub" />
+          </g>
+          {/* Camastros */}
+          <Lounger x={16} y={82} />
+          <Lounger x={16} y={102} />
+          {/* Jardineras */}
+          {[18, 100].map((py) => (
+            <g key={py} className="rf-shadow">
+              <rect x="94" y={py} width="22" height="12" rx="2" className="rf-planter-box" />
+              <rect x="96" y={py + 2} width="18" height="8" rx="1.5" className="rf-planter-hedge" />
+            </g>
           ))}
-          {/* Zona escalonada derecha más clara */}
-          <rect x="86" y="14" width="38" height="102" fill="#c89d74" />
-          {/* Planta esquina superior izquierda */}
-          <circle cx="16" cy="16" r="10" fill="#15803d" />
-          <circle cx="14" cy="14" r="5" fill="#4ade80" />
-          {/* Mesa redonda exterior con 4 sillas */}
-          <circle
-            cx="44"
-            cy="36"
-            r="13"
-            fill="#713f12"
-            stroke="#fde68a"
-            strokeWidth="1.5"
-          />
-          <rect x="39" y="17" width="10" height="5" rx="1" fill="#451a03" />
-          <rect x="39" y="50" width="10" height="5" rx="1" fill="#451a03" />
-          <rect x="25" y="31" width="5" height="10" rx="1" fill="#451a03" />
-          <rect x="58" y="31" width="5" height="10" rx="1" fill="#451a03" />
-          {/* Dos camastros turquesa abajo izquierda */}
-          <rect
-            x="16"
-            y="82"
-            width="36"
-            height="12"
-            rx="2"
-            fill="#06b6d4"
-            stroke="#164e63"
-            strokeWidth="1.5"
-          />
-          <rect x="18" y="84" width="8" height="8" rx="1" fill="#ecfeff" />
-          <rect
-            x="16"
-            y="102"
-            width="36"
-            height="12"
-            rx="2"
-            fill="#06b6d4"
-            stroke="#164e63"
-            strokeWidth="1.5"
-          />
-          <rect x="18" y="104" width="8" height="8" rx="1" fill="#ecfeff" />
-          {/* Jardineras verdes a la derecha */}
-          <rect x="94" y="18" width="22" height="12" rx="2" fill="#166534" />
-          <rect x="94" y="100" width="22" height="12" rx="2" fill="#166534" />
-        </svg>
-      );
-
-    case 'pool':
-      return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 180 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Terraza de losa clara alrededor de la piscina */}
-          <rect width="180" height="120" fill="#cbd5e1" />
-          {/* Plantas en las 4 esquinas */}
-          <circle cx="14" cy="14" r="8" fill="#15803d" />
-          <circle cx="166" cy="14" r="8" fill="#15803d" />
-          <circle cx="14" cy="106" r="8" fill="#15803d" />
-          <circle cx="166" cy="106" r="8" fill="#15803d" />
-          {/* Silueta orgánica de la piscina */}
-          <path
-            d="M28,60 C28,28 66,24 90,36 C114,48 152,26 152,60 C152,94 114,72 90,84 C66,96 28,92 28,60 Z"
-            fill="#0ea5e9"
-            stroke="#f8fafc"
-            strokeWidth="4"
-          />
-          <path
-            d="M36,60 C36,36 68,32 90,42 C112,52 144,34 144,60 C144,86 112,68 90,78 C68,88 36,84 36,60 Z"
-            fill="#38bdf8"
-            opacity="0.65"
-          />
-          {/* Tumbonas en el borde inferior */}
-          <rect x="64" y="98" width="12" height="16" rx="2" fill="#1d4ed8" />
-          <rect x="104" y="98" width="12" height="16" rx="2" fill="#1d4ed8" />
-        </svg>
+          <Plant x={16} y={16} r={10} />
+        </Svg>
       );
 
     case 'hall':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 150 130"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso parquet dorado */}
-          <rect width="150" height="130" fill="#d99b38" />
-          {/* Alfombra verde oliva central */}
-          <rect
-            x="28"
-            y="42"
-            width="86"
-            height="46"
-            rx="4"
-            fill="#657b32"
-            stroke="#fef08a"
-            strokeWidth="2"
-          />
-          <rect
-            x="35"
-            y="49"
-            width="72"
-            height="32"
-            rx="2"
-            fill="none"
-            stroke="#3f4d1f"
-            strokeWidth="1.5"
-          />
-          {/* Consola y vitral en pared derecha */}
-          <rect x="134" y="34" width="10" height="62" rx="2" fill="#1e293b" />
-          {/* Mesas auxiliares en esquinas */}
-          <rect x="10" y="10" width="16" height="14" rx="2" fill="#78350f" />
-          <rect x="10" y="106" width="16" height="14" rx="2" fill="#78350f" />
-        </svg>
+        <Svg w={150} h={130}>
+          <Floor pattern="parquet" w={150} h={130} />
+          <Rug x={28} y={40} w={86} h={50} variant="olive" />
+          <ellipse cx="71" cy="65" rx="22" ry="11" className="rf-hall-medallion" />
+          <ellipse cx="71" cy="65" rx="10" ry="5" className="rf-hall-medallion-core" />
+          {/* Consola y vitral */}
+          <g className="rf-shadow">
+            <rect x="134" y="34" width="10" height="62" rx="2" className="rf-hall-window-frame" />
+            <rect x="136" y="38" width="6" height="54" className="rf-hall-window-pane" />
+          </g>
+          {/* Mesas auxiliares con lámpara */}
+          {[10, 106].map((ty) => (
+            <g key={ty} className="rf-shadow">
+              <rect x="10" y={ty} width="16" height="14" rx="2" className="rf-side-table" />
+              <circle cx="18" cy={ty + 7} r="3.8" className="rf-lamp-shade" />
+            </g>
+          ))}
+          <Plant x={128} y={14} r={8} />
+          <Plant x={128} y={116} r={8} />
+        </Svg>
       );
 
     case 'kitchen':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 130 140"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso baldosa terracota */}
-          <rect width="130" height="140" fill="#e5b38a" />
-          {/* Isla central de cocina */}
-          <rect
-            x="38"
-            y="38"
-            width="44"
-            height="24"
-            rx="3"
-            fill="#fef3c7"
-            stroke="#92400e"
-            strokeWidth="2"
-          />
-          <rect x="48" y="44" width="12" height="12" fill="#d97706" />
-          {/* Encimera inferior completa con estufa y fregadero */}
-          <rect
-            x="8"
-            y="108"
-            width="114"
-            height="24"
-            fill="#f8fafc"
-            stroke="#64748b"
-            strokeWidth="1.5"
-          />
-          {/* Estufa de 4 quemadores */}
-          <rect x="46" y="110" width="26" height="20" fill="#334155" />
-          <circle cx="53" cy="116" r="3" fill="#94a3b8" />
-          <circle cx="65" cy="116" r="3" fill="#94a3b8" />
-          <circle cx="53" cy="124" r="3" fill="#94a3b8" />
-          <circle cx="65" cy="124" r="3" fill="#94a3b8" />
-          {/* Fregadero doble */}
-          <rect x="82" y="112" width="14" height="14" rx="2" fill="#bae6fd" />
-          <rect x="100" y="112" width="14" height="14" rx="2" fill="#bae6fd" />
-        </svg>
+        <Svg w={130} h={140}>
+          <Floor pattern="terra" w={130} h={140} />
+          {/* Isla con taburetes */}
+          {[44, 60, 76].map((sx) => (
+            <g key={sx} className="rf-shadow">
+              <circle cx={sx} cy="70" r="4.3" className="rf-stool-seat" />
+              <circle cx={sx} cy="70" r="2" className="rf-stool-cap" />
+            </g>
+          ))}
+          <g className="rf-shadow">
+            <rect x="36" y="36" width="48" height="28" rx="3" className="rf-island-top" />
+            <rect x="40" y="40" width="40" height="20" rx="2" className="rf-island-inlay" />
+            <rect x="50" y="44" width="12" height="12" className="rf-island-board" />
+          </g>
+          {/* Encimera inferior */}
+          <g className="rf-shadow">
+            <rect x="8" y="106" width="114" height="26" className="rf-counter-body" />
+            <rect x="8" y="106" width="114" height="5" className="rf-counter-lip" />
+            {/* Estufa */}
+            <rect x="46" y="110" width="26" height="20" className="rf-stove-body" />
+            {[
+              [53, 116],
+              [65, 116],
+              [53, 124],
+              [65, 124]
+            ].map(([cx, cy]) => (
+              <g key={`${cx}${cy}`}>
+                <circle cx={cx} cy={cy} r="3.6" className="rf-burner-core" />
+                <circle cx={cx} cy={cy} r="2.2" className="rf-burner-ring" />
+              </g>
+            ))}
+            {/* Fregadero doble */}
+            <rect x="82" y="112" width="14" height="14" rx="2" className="rf-sink-basin" />
+            <rect x="100" y="112" width="14" height="14" rx="2" className="rf-sink-basin" />
+            <circle cx="98" cy="109" r="1.4" className="rf-faucet" />
+          </g>
+          {/* Refrigerador */}
+          <g className="rf-shadow">
+            <rect x="92" y="8" width="28" height="26" rx="2" className="rf-fridge-body" />
+            <path d="M92 21H120" className="rf-fridge-seam" />
+          </g>
+          <Plant x={14} y={20} r={7} />
+        </Svg>
       );
 
     case 'dining':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 130 180"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Duela de madera */}
-          <rect width="130" height="180" fill="#c26d38" />
-          {/* Alfombra oscura bajo la mesa */}
-          <rect
-            x="32"
-            y="44"
-            width="66"
-            height="122"
-            rx="4"
-            fill="#5c1d16"
-            stroke="#fbbf24"
-            strokeWidth="1.5"
-          />
-          {/* Sillas laterales (4 izquierda, 4 derecha, 1 cabecera) */}
-          {[58, 84, 110, 136].map((cy) => (
+        <Svg w={130} h={180}>
+          <Floor pattern="brick" w={130} h={180} />
+          <Rug x={30} y={42} w={70} h={126} variant="wine" />
+          {/* Sillas */}
+          {[64, 90, 116, 142].map((cy) => (
             <g key={cy}>
-              <rect
-                x="22"
-                y={cy}
-                width="12"
-                height="13"
-                rx="2"
-                fill="#fef3c7"
-                stroke="#78350f"
-                strokeWidth="1.5"
-              />
-              <rect
-                x="96"
-                y={cy}
-                width="12"
-                height="13"
-                rx="2"
-                fill="#fef3c7"
-                stroke="#78350f"
-                strokeWidth="1.5"
-              />
+              <Chair x={27} y={cy} r={-90} />
+              <Chair x={103} y={cy} r={90} />
             </g>
           ))}
-          <rect
-            x="58"
-            y="34"
-            width="14"
-            height="11"
-            rx="2"
-            fill="#fef3c7"
-            stroke="#78350f"
-            strokeWidth="1.5"
-          />
+          <Chair x={65} y={36} r={0} />
+          <Chair x={65} y={172} r={180} />
           {/* Mesa larga de banquete */}
-          <rect
-            x="40"
-            y="50"
-            width="50"
-            height="110"
-            rx="4"
-            fill="#fef9c3"
-            stroke="#78350f"
-            strokeWidth="2.5"
-          />
-          {/* Platos y centros de mesa */}
-          <circle cx="65" cy="76" r="5" fill="#dc2626" />
-          <circle cx="65" cy="108" r="6" fill="#d97706" />
-          <circle cx="65" cy="140" r="5" fill="#dc2626" />
-        </svg>
+          <g className="rf-shadow">
+            <rect x="40" y="50" width="50" height="112" rx="4" className="rf-banquet-frame" />
+            <rect x="43" y="53" width="44" height="106" rx="3" className="rf-banquet-cloth" />
+            <path d="M43 53V159M87 53V159" className="rf-banquet-seam" />
+          </g>
+          {/* Servicio */}
+          {[68, 92, 116, 140].map((py) => (
+            <g key={py}>
+              <Plate x={50} y={py} />
+              <Plate x={80} y={py} />
+              <circle cx="46" cy={py + 4} r="1.2" className="rf-glass-cup" />
+              <circle cx="84" cy={py + 4} r="1.2" className="rf-glass-cup" />
+            </g>
+          ))}
+          {/* Candelabro y centros */}
+          <g className="rf-shadow">
+            <rect x="60" y="100" width="10" height="16" rx="2" className="rf-candelabra" />
+            {[102, 108, 114].map((cy) => (
+              <circle key={cy} cx="65" cy={cy} r="1.6" className="rf-flame" />
+            ))}
+            <circle cx="65" cy="78" r="5" className="rf-centerpiece" />
+            <circle cx="65" cy="138" r="5" className="rf-centerpiece" />
+          </g>
+          <Plant x={14} y={14} r={8} />
+        </Svg>
       );
 
     case 'guest':
       return (
-        <svg
-          className="room-svg-layer"
-          viewBox="0 0 150 150"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Piso crema */}
-          <rect width="150" height="150" fill="#e7dcc8" />
-          {/* Sofá rojo superior */}
-          <rect
-            x="46"
-            y="24"
-            width="58"
-            height="20"
-            rx="4"
-            fill="#991b1b"
-            stroke="#450a0a"
-            strokeWidth="2"
-          />
-          {/* Alfombra decorativa central */}
-          <rect
-            x="42"
-            y="66"
-            width="52"
-            height="26"
-            rx="3"
-            fill="#0d9488"
-            opacity="0.7"
-          />
-          {/* Cama matrimonial abajo a la derecha */}
-          <rect
-            x="76"
-            y="102"
-            width="64"
-            height="42"
-            rx="3"
-            fill="#d6b49c"
-            stroke="#5c3317"
-            strokeWidth="2"
-          />
-          {/* Almohadas */}
-          <rect x="122" y="107" width="12" height="14" rx="2" fill="#f8fafc" />
-          <rect x="122" y="125" width="12" height="14" rx="2" fill="#f8fafc" />
-          {/* Edredón */}
-          <rect x="78" y="104" width="38" height="38" fill="#b48a72" />
+        <Svg w={150} h={150}>
+          <Floor pattern="cream" w={150} h={150} />
+          <Rug x={40} y={64} w={58} h={32} variant="teal" />
+          <Sofa x={46} y={22} w={58} h={22} variant="crimson" n={3} />
+          {/* Mueble TV */}
+          <g className="rf-shadow">
+            <rect x="52" y="6" width="46" height="9" rx="1.5" className="rf-tv-stand" />
+            <rect x="60" y="8" width="30" height="4.5" rx="1" className="rf-tv-screen" />
+          </g>
+          {/* Cama */}
+          <g className="rf-shadow">
+            <rect x="76" y="102" width="66" height="44" rx="3" className="rf-bed-frame" />
+            <rect x="79" y="105" width="60" height="38" rx="2" className="rf-bed-sheet" />
+            <rect x="79" y="116" width="46" height="27" rx="2" className="rf-bed-blanket" />
+            <path d="M79 116H125" className="rf-bed-fold" />
+            <rect x="124" y="107" width="13" height="14" rx="3" className="rf-pillow" />
+            <rect x="124" y="126" width="13" height="14" rx="3" className="rf-pillow" />
+          </g>
           {/* Buró con lámpara */}
-          <rect x="56" y="124" width="14" height="16" rx="2" fill="#5c2d16" />
-        </svg>
+          <g className="rf-shadow">
+            <rect x="56" y="124" width="14" height="16" rx="2" className="rf-cabinet-wood" />
+            <circle cx="63" cy="132" r="4" className="rf-lamp-shade" />
+          </g>
+          <Plant x={14} y={134} r={8} />
+        </Svg>
+      );
+
+    case 'pool':
+      return (
+        <Svg w={180} h={120}>
+          <Floor pattern="cream" w={180} h={120} />
+          {/* Borde (coping) y agua */}
+          <path
+            d="M28,60 C28,28 66,24 90,36 C114,48 152,26 152,60 C152,94 114,72 90,84 C66,96 28,92 28,60 Z"
+            className="rf-pool-coping rf-shadow"
+          />
+          <path
+            d="M33,60 C33,32 67,29 90,40 C113,51 147,31 147,60 C147,89 113,69 90,80 C67,91 33,88 33,60 Z"
+            className="rf-pool-water"
+          />
+          {/* Reflejos de agua */}
+          <path
+            d="M44 52Q56 46 68 52T92 52M96 62Q110 56 122 62T140 60M50 70Q62 64 74 70"
+            className="rf-pool-ripple"
+          />
+          {/* Escalera */}
+          <path d="M142 52V66M146 52V66" className="rf-pool-ladder" />
+          {/* Tumbonas con toalla */}
+          <Lounger x={58} y={98} w={22} h={11} variant="royal" />
+          <Lounger x={100} y={98} w={22} h={11} variant="royal" />
+          <Plant x={14} y={14} r={9} />
+          <Plant x={166} y={14} r={9} />
+          <Plant x={14} y={106} r={9} />
+          <Plant x={166} y={106} r={9} />
+        </Svg>
       );
   }
 }
