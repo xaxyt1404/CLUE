@@ -1,0 +1,142 @@
+:root {
+  /* Atmósfera Vinotinto (Caja del Juego) y Superficies */
+  --bg-app: #14070b;
+  --bg-wine-deep: #260911;
+  --bg-wine-card: #1b0a10;
+  --bg-surface: #170b10;
+  --bg-surface-elevated: #27121a;
+  --bg-input: #0d0407;
+  --bg-overlay: rgba(10, 3, 6, 0.88);
+  --accent-glow: radial-gradient(
+    circle at top,
+    rgba(136, 19, 55, 0.38),
+    transparent 62%
+  );
+
+  /* Sobre Confidencial (Escándalo - Naranja Vibrante) y Filetes Dorados */
+  --accent-primary: #f97316;
+  --accent-primary-hover: #ea580c;
+  --accent-fold: #c2410c;
+  --accent-primary-soft: rgba(249, 115, 22, 0.14);
+  --accent-primary-border: rgba(249, 115, 22, 0.45);
+  --accent-gold: #d4af37;
+  --accent-gold-border: rgba(212, 175, 55, 0.35);
+
+  /* Cartas Boca Abajo (Rumor e Intriga - Difuminado Monocromático Azulado) */
+  --card-back-dark: #0d1117;
+  --card-back-mid: #475569;
+  --card-back-slate: #64748b;
+  --card-back-ice: #cbd5e1;
+  --card-back-light: #f8fafc;
+  --card-back-gradient: linear-gradient(
+    145deg,
+    var(--card-back-dark) 0%,
+    var(--card-back-mid) 55%,
+    var(--card-back-ice) 100%
+  );
+
+  /* Dados y Bloc de Notas (Papel y Tinta) */
+  --paper-bg: #f8fafc;
+  --paper-surface: #f1f5f9;
+  --paper-ink: #1e293b;
+  --dice-bg: #ffffff;
+  --dice-pip: #0f172a;
+  --dice-intrigue-pip: #ea580c;
+
+  /* Colores Semánticos */
+  --color-danger: #f43f5e;
+  --color-success: #10b981;
+  --color-success-soft: rgba(16, 185, 129, 0.14);
+  --color-success-border: rgba(16, 185, 129, 0.4);
+  --color-intrigue: #a855f7;
+  --color-time: #e11d48;
+
+  /* Textos (Papel Envejecido / Crema Hueso) */
+  --text-primary: #e8dcc0;
+  --text-secondary: #cbbba0;
+  --text-muted: #968670;
+  --text-on-accent: #ffffff;
+  --text-ink-dark: #0f172a;
+
+  /* Bordes */
+  --border-subtle: #381822;
+  --border-default: #522332;
+  --border-focus: #f97316;
+
+  /* Colores de los 8 Sospechosos */
+  --char-scarlett: #dc2626;
+  --char-mustard: #f59e0b;
+  --char-white: #e2e8f0;
+  --char-green: #059669;
+  --char-peacock: #2563eb;
+  --char-plum: #9333ea;
+  --char-rose: #ec4899;
+  --char-brunette: #92400e;
+
+  /* Tipografías de Misterio Clásico */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-heading: "Cinzel", "Times New Roman", serif;
+  --font-body: "EB Garamond", Georgia, serif;
+  --font-evidence: "Special Elite", "Courier New", monospace;
+
+  /* Escala Fluida Responsiva */
+  --text-base-fluid: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --title-hero-fluid: clamp(1.75rem, 1.4rem + 2vw, 2.55rem);
+  --title-modal-fluid: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+
+  /* Radios tipo Placa Antigua (Esquinas Sutiles) y Sombras */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-full: 9999px;
+  --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+  --shadow-accent: 0 8px 22px -4px rgba(249, 115, 22, 0.35);
+  --transition-fast: 150ms ease;
+
+  /* Layout del Lobby (medidas fluidas y anchos de columna) */
+  --lobby-max-width: 90rem;
+  --lobby-col-guests: 16rem;
+  --lobby-col-scenarios: 20rem;
+  --lobby-gap: clamp(0.75rem, 0.45rem + 1.1vw, 1.5rem);
+  --lobby-pad: clamp(0.75rem, 0.3rem + 1.8vw, 2rem);
+
+  /* Dados y Bloc de Notas (Papel y Tinta) */
+  --paper-bg: #f8fafc;
+  --paper-surface: #f1f5f9;
+  --paper-ink: #1e293b;
+  --dice-bg: #ffffff;
+  --dice-highlight: #fffdf8;
+  --dice-shade: #d8cfc0;
+  --dice-border: rgba(120, 105, 85, 0.45);
+  --dice-pip: #0f172a;
+  --dice-pip-highlight: #3d2b24;
+  --dice-intrigue-pip: #ea580c;
+  --dice-shadow-inner-light: inset 0 2px 4px rgba(255, 255, 255, 0.85);
+  --dice-shadow-inner-dark: inset 0 -2px 5px rgba(45, 32, 20, 0.25);
+  --dice-pip-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+
+  /* Tablero, Celdas, Piscina y Sombras de Mesa */
+  --board-grid-border: rgba(212, 175, 55, 0.14);
+  --board-grid-coord: rgba(245, 239, 230, 0.25);
+  --board-hallway-bg: rgba(245, 239, 230, 0.05);
+  --board-door-bg: rgba(212, 175, 55, 0.22);
+  --board-reachable-bg: rgba(46, 125, 82, 0.38);
+  --board-reachable-hover: rgba(46, 125, 82, 0.62);
+  --board-pool-bg: linear-gradient(
+    135deg,
+    rgba(16, 62, 82, 0.92),
+    rgba(11, 38, 54, 0.96)
+  );
+  --shadow-room-inset: inset 0 0 18px rgba(0, 0, 0, 0.45);
+  --shadow-token: 0 3px 8px rgba(0, 0, 0, 0.75);
+  --backdrop-dice-focus: 0 0 0 9999px rgba(8, 3, 5, 0.55);
+  --backdrop-drawer: rgba(8, 3, 5, 0.72);
+
+  /* Baldosas Originales del Tablero (Piedra Crema / Arena) */
+  --tile-stone-bg: #d6c5a9;
+  --tile-stone-alt: #cbb898;
+  --tile-stone-border: #7a6a53;
+  --tile-stone-grout: inset 0 0 0 1px rgba(62, 50, 36, 0.35);
+  --tile-intrigue-bg: #c4ab86;
+  --tile-intrigue-ink: #2b2116;
+}
