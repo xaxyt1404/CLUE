@@ -19,10 +19,11 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
-import { CHARACTERS, MAP_OPTIONS, type CharacterInfo } from '../types/game';
+import { CHARACTERS, MAP_OPTIONS } from '../types/game';
 import { RulesModal } from '../components/RulesModal';
 import { QrInviteModal } from '../components/QrInviteModal';
 import { MapPreviewModal } from '../components/MapPreviewModal';
+import { CharacterBioModal } from '../components/CharacterBioModal';
 import { Dice3D } from '../components/Dice3D';
 import { SuspectCard } from '../components/SuspectCard';
 import '../styles/LobbyPage.css';
@@ -65,8 +66,8 @@ export function LobbyPage() {
     }
   ]);
 
-  const [inspectedCharId, setInspectedCharId] = useState<string>('scarlett');
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
+  const [bioModalCharId, setBioModalCharId] = useState<string | null>(null);
   const [previewMapId, setPreviewMapId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -75,7 +76,8 @@ export function LobbyPage() {
 
   const rollTimersRef = useRef<number[]>([]);
 
-  const hasOpenModal = Boolean(previewMapId) || qrOpen || rulesOpen || isRollingOrder;
+  const hasOpenModal =
+    Boolean(bioModalCharId) || Boolean(previewMapId) || qrOpen || rulesOpen || isRollingOrder;
 
   useEffect(() => {
     if (!hasOpenModal) return;
@@ -105,11 +107,6 @@ export function LobbyPage() {
     };
   }, []);
 
-  const inspectedChar: CharacterInfo = useMemo(
-    () => CHARACTERS.find((c) => c.id === inspectedCharId) ?? CHARACTERS[0],
-    [inspectedCharId]
-  );
-
   const me = players.find((p) => p.id === currentUserId);
 
   const handleCopyCode = async () => {
@@ -118,9 +115,7 @@ export function LobbyPage() {
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleSelectOrInspectCharacter = (charId: string) => {
-    setInspectedCharId(charId);
-
+  const handleSelectCharacter = (charId: string) => {
     if (me?.isReady) return;
 
     const takenByOther = players.some((p) => p.characterId === charId && p.id !== currentUserId);
@@ -308,7 +303,14 @@ export function LobbyPage() {
     );
   }
 
-  const inspectedOwner = players.find((p) => p.characterId === inspectedChar.id);
+  const bioModalCharacter = useMemo(
+    () => CHARACTERS.find((c) => c.id === bioModalCharId) ?? null,
+    [bioModalCharId]
+  );
+
+  const bioModalOwner = bioModalCharId
+    ? players.find((p) => p.characterId === bioModalCharId)
+    : undefined;
 
   return (
     <div className="lobby-page">
@@ -425,7 +427,7 @@ export function LobbyPage() {
           </button>
         </section>
 
-        {/* Cartas de Sospechosos + expediente */}
+        {/* Cartas de Sospechosos */}
         <section className="lobby-panel lobby-panel--suspects">
           <div className="lobby-panel-header">
             <h2 className="lobby-panel-title">
@@ -446,52 +448,21 @@ export function LobbyPage() {
             {CHARACTERS.map((char) => {
               const owner = players.find((p) => p.characterId === char.id);
               const isMine = owner?.id === currentUserId;
-              const isInspected = inspectedChar.id === char.id;
 
               return (
                 <SuspectCard
                   key={char.id}
                   character={char}
                   isMine={isMine}
-                  isInspected={isInspected}
                   ownerName={owner ? owner.name : null}
                   isFlipped={Boolean(flippedCards[char.id])}
-                  onSelect={() => handleSelectOrInspectCharacter(char.id)}
+                  isReadyLocked={Boolean(me?.isReady)}
+                  onSelect={() => handleSelectCharacter(char.id)}
                   onToggleFlip={() => handleToggleCardFlip(char.id)}
+                  onOpenBio={() => setBioModalCharId(char.id)}
                 />
               );
             })}
-          </div>
-
-          {/* Ficha de Biografía y Poder Único */}
-          <div className="lobby-dossier">
-            <div className="lobby-dossier-top">
-              <h3 className={`lobby-dossier-name char-text--${inspectedChar.id}`}>
-                {inspectedChar.name}
-              </h3>
-              <span
-                className={`lobby-dossier-badge ${inspectedOwner?.id === currentUserId ? 'lobby-dossier-badge--mine' : ''
-                  }`}
-              >
-                {inspectedOwner
-                  ? inspectedOwner.id === currentUserId
-                    ? 'Elegido por ti'
-                    : `Elegido por ${inspectedOwner.name}`
-                  : 'Disponible'}
-              </span>
-            </div>
-            <p className="lobby-dossier-role">{inspectedChar.role}</p>
-            <div className="lobby-dossier-body">
-              <p className="lobby-dossier-bio">{inspectedChar.bio}</p>
-
-              <div className="lobby-power-box">
-                <div className="lobby-power-label">
-                  <Sparkles size={13} />
-                  <span>Poder Único (1 vez por partida): {inspectedChar.powerName}</span>
-                </div>
-                <p className="lobby-power-desc">{inspectedChar.powerDescription}</p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -684,6 +655,14 @@ export function LobbyPage() {
           </div>
         </div>
       )}
+
+      <CharacterBioModal
+        character={bioModalCharacter}
+        ownerName={bioModalOwner?.name ?? null}
+        isMine={bioModalOwner?.id === currentUserId}
+        onClose={() => setBioModalCharId(null)}
+        onSelectCharacter={me?.isReady ? undefined : handleSelectCharacter}
+      />
 
       <MapPreviewModal
         initialMapId={previewMapId}

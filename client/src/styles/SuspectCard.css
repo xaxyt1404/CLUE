@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 0.45rem;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .pcard-slot--taken {
@@ -135,14 +136,6 @@
   color: var(--pcard-paper-muted);
 }
 
-.pcard-quote-trait {
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: clamp(0.5rem, 0.42rem + 0.24vw, 0.64rem);
-  line-height: 1.1;
-  color: var(--pcard-paper-muted);
-}
-
 /* Corte diagonal del retrato (derecha en frente, izquierda en reverso) */
 .pcard-portrait-wedge {
   position: absolute;
@@ -186,14 +179,15 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 0.35rem;
   z-index: 2;
 }
 
 .pcard-power-slip {
   width: 95%;
-  padding: 0.48rem 0.58rem;
+  padding: 0.45rem 0.55rem;
   box-shadow: var(--pcard-paper-shadow);
-  transform: rotate(5deg);
+  transform: rotate(4deg);
   text-align: center;
 }
 
@@ -201,8 +195,22 @@
   font-family: var(--font-body);
   font-style: italic;
   font-weight: 600;
-  font-size: clamp(0.6rem, 2.1cqi, 0.88rem);
-  line-height: 1.2;
+  font-size: clamp(0.58rem, 2cqi, 0.84rem);
+  line-height: 1.18;
+}
+
+.pcard-reminder-slip {
+  width: 88%;
+  padding: 0.28rem 0.45rem;
+  background-color: var(--pcard-paper-slip);
+  color: var(--pcard-paper-muted);
+  box-shadow: var(--pcard-paper-shadow);
+  transform: rotate(-3deg);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: clamp(0.5rem, 1.5cqi, 0.68rem);
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 /* ==================== PALETAS POR PERSONAJE ==================== */
@@ -478,41 +486,68 @@
   stroke-width: 2.2;
 }
 
-/* ==================== BOTÓN INFERIOR DE SELECCIÓN ==================== */
-.pcard-select-btn {
+/* ==================== ACCIONES INFERIORES DE LA CARTA ==================== */
+.pcard-bottom-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
   width: 100%;
-  display: flex;
+  margin-top: 0.1rem;
+}
+
+.pcard-choose-btn,
+.pcard-bio-btn {
+  min-width: 0;
+  padding: 0.52rem 0.4rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.38rem;
-  padding: 0.48rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  gap: 0.3rem;
+  text-align: center;
+  line-height: 1.15;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.pcard-select-btn--mine {
-  border-color: var(--accent-gold);
+.pcard-choose-btn {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--accent-gold-border);
+  color: var(--text-primary);
+}
+
+.pcard-choose-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.pcard-choose-btn--mine {
   background-color: var(--accent-primary);
+  border-color: var(--accent-gold);
   color: var(--text-on-accent);
 }
 
-.pcard-select-btn--taken {
-  border-color: var(--border-subtle);
+.pcard-bio-btn {
   background-color: var(--bg-input);
-  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-gold);
+}
+
+@media (max-width: 480px) {
+  .pcard-bottom-actions {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
 }
 
 @media (pointer: coarse) {
-  .pcard-select-btn {
+  .pcard-choose-btn,
+  .pcard-bio-btn {
     min-height: 2.4rem;
   }
 }

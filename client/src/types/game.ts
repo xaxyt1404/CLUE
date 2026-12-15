@@ -156,3 +156,76 @@ export const MAP_OPTIONS: MapOption[] = [
     poolLocation: 'Piscina en la cubierta de popa'
   }
 ];
+
+export const WEAPONS = [
+  'Candelabro',
+  'Cuchillo',
+  'Cuerda',
+  'Pistola',
+  'Bate de béisbol',
+  'Mancuerna',
+  'Trofeo',
+  'Hacha',
+  'Veneno',
+] as const;
+
+export type WeaponName = (typeof WEAPONS)[number];
+
+export interface IntrigueCard {
+  id: string;
+  type: 'TIME' | 'ACTION';
+  title: string;
+  timing: string;
+  description: string;
+}
+
+export const INTRIGUE_ACTION_TEMPLATES: Omit<IntrigueCard, 'id'>[] = [
+  {
+    type: 'ACTION',
+    title: 'Toma otro turno',
+    timing: 'Al terminar tu movimiento o rumor',
+    description: 'Obtienes un turno adicional completo inmediatamente.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Mueve cualquier jugador al inicio',
+    timing: 'En cualquier momento (fuera de rumor/acusación)',
+    description: 'Devuelve la ficha de cualquier sospechoso a su casilla inicial.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Suma +6 a tus dados',
+    timing: 'En tu turno, justo al detenerse los dados',
+    description: 'Añade 6 pasos extra a tu movimiento de este turno.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Muévete a cualquier habitación',
+    timing: 'En tu turno, justo al detenerse los dados',
+    description: 'Traslada tu ficha directamente a cualquier sala del tablero.',
+  },
+  {
+    type: 'ACTION',
+    title: 'El rumor queda sin respuesta',
+    timing: 'Mientras un rival elige los elementos del rumor',
+    description: 'Anula el rumor actual antes de que se muestren pistas.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Puedes ver la carta',
+    timing: 'Durante la resolución de un rumor ajeno',
+    description: 'Observa en secreto la carta que un jugador muestra a otro.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Jugador a tu derecha muestra carta',
+    timing: 'En cualquier momento (fuera de rumor/acusación)',
+    description: 'El siguiente jugador en el orden circular debe mostrarte una pista.',
+  },
+  {
+    type: 'ACTION',
+    title: 'Quédate en la habitación e inicia rumor',
+    timing: 'En tu turno, dentro de cualquier sala',
+    description: 'Permite formular un rumor incluso si hay otro sospechoso dentro.',
+  },
+];

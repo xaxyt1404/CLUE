@@ -97,8 +97,8 @@
 }
 
 .die3d-intrigue-svg {
-  width: 82%;
-  height: 82%;
+  width: 88%;
+  height: 88%;
   fill: var(--dice-intrigue-pip);
   filter: drop-shadow(0 1px 0 var(--dice-highlight));
 }

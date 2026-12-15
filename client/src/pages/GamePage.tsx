@@ -20,7 +20,13 @@ import {
   Crosshair,
   Maximize2
 } from 'lucide-react';
-import { CHARACTERS, MAP_OPTIONS } from '../types/game';
+import {
+  CHARACTERS,
+  MAP_OPTIONS,
+  WEAPONS,
+  INTRIGUE_ACTION_TEMPLATES,
+  type IntrigueCard
+} from '../types/game';
 import { getBoardByMapId, type BoardDoor } from '../data/boards';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
 import { Dice3D } from '../components/Dice3D';
@@ -52,37 +58,10 @@ interface ChatMessage {
   system?: boolean;
 }
 
-const WEAPON_LIST = [
-  'Candelabro',
-  'Cuchillo',
-  'Cuerda',
-  'Llave Inglesa',
-  'Pistola',
-  'Tubería de Plomo',
-  'Veneno',
-  'Trofeo',
-  'Hacha'
-];
-
 const INITIAL_CLUE_CARDS = [
   { id: 'c1', category: 'Sospechoso', name: 'Coronel Mostaza' },
   { id: 'c2', category: 'Arma', name: 'Candelabro' },
   { id: 'c3', category: 'Habitación', name: 'Teatro' }
-];
-
-const INITIAL_INTRIGUE_CARDS = [
-  {
-    id: 'i1',
-    title: 'Suma +6 al número de tus dados',
-    timing: 'Justo al detenerse tus dados',
-    playable: false
-  },
-  {
-    id: 'i2',
-    title: 'Mueve cualquier jugador al inicio',
-    timing: 'Fuera de rumores o acusaciones',
-    playable: true
-  }
 ];
 
 function createId(): string {
@@ -90,6 +69,12 @@ function createId(): string {
     return crypto.randomUUID();
   }
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function rollFairDie(): number {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return (array[0] % 6) + 1;
 }
 
 function keyOf(x: number, y: number): string {
@@ -179,6 +164,20 @@ function getDefaultFollowZoom(): number {
   return window.innerWidth < 768 ? 1.95 : 1.55;
 }
 
+function getSharedTileOffset(
+  index: number,
+  total: number
+): { dx: number; dy: number; scale: number } {
+  if (total <= 1) return { dx: 0, dy: 0, scale: 1 };
+  const angle = (index / total) * Math.PI * 2 - Math.PI / 4;
+  const radius = total === 2 ? 22 : 26;
+  return {
+    dx: Math.round(Math.cos(angle) * radius),
+    dy: Math.round(Math.sin(angle) * radius),
+    scale: total >= 4 ? 0.72 : 0.8
+  };
+}
+
 export function GamePage() {
   const { roomCode = 'SALA' } = useParams();
   const location = useLocation();
@@ -204,15 +203,71 @@ export function GamePage() {
   );
 
   const [turnPhase, setTurnPhase] = useState<
-    'READY_TO_ROLL' | 'ROLLING' | 'MOVING' | 'TURN_DONE'
+    'READY_TO_ROLL' | 'ROLLING' | 'SHOWING_RESULT' | 'MOVING' | 'TURN_DONE'
   >('READY_TO_ROLL');
+  const [rollCount, setRollCount] = useState<number>(0);
   const [diceValues, setDiceValues] = useState<[number | null, number | null]>([
     null,
     null
   ]);
   const [stepsRemaining, setStepsRemaining] = useState<number>(0);
-  const [timeCardsCount] = useState<number>(0);
 
+  // Sobre confidencial sellado al iniciar partida
+  const [confidentialEnvelope] = useState(() => {
+    const suspect = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)].id;
+    const weapon = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
+    const room = board.rooms[Math.floor(Math.random() * board.rooms.length)].id;
+    return { suspect, weapon, room };
+  });
+
+  // Mazo barajado de 26 cartas (8 de Tiempo + 18 de Acción)
+  const [intrigueDeck, setIntrigueDeck] = useState<IntrigueCard[]>(() => {
+    const timeCards: IntrigueCard[] = Array.from({ length: 8 }, (_, i) => ({
+      id: `time-${i + 1}`,
+      type: 'TIME',
+      title: 'Carta de Tiempo',
+      timing: 'Automática al robarse',
+      description: 'Avanza el reloj global. Quien robe la 8.ª carta queda eliminado.'
+    }));
+
+    const actionCards: IntrigueCard[] = [];
+    INTRIGUE_ACTION_TEMPLATES.forEach((tpl, idx) => {
+      const copies = idx === 0 ? 4 : 2;
+      for (let c = 0; c < copies; c++) {
+        actionCards.push({ ...tpl, id: `act-${idx}-${c}` });
+      }
+    });
+
+    return [...timeCards, ...actionCards].sort(() => Math.random() - 0.5);
+  });
+
+  const [timeRevealed, setTimeRevealed] = useState<number>(0);
+  const [myIntrigueHand, setMyIntrigueHand] = useState<IntrigueCard[]>([]);
+  const [isEliminated, setIsEliminated] = useState(false);
+
+  // Modales de juego
+  const [rumorModalRoomId, setRumorModalRoomId] = useState<string | null>(null);
+  const [rumorSuspect, setRumorSuspect] = useState<string>(CHARACTERS[0].id);
+  const [rumorWeapon, setRumorWeapon] = useState<string>(WEAPONS[0]);
+  const [rumorResponseState, setRumorResponseState] = useState<{
+    active: boolean;
+    resultText: string | null;
+  } | null>(null);
+
+  const [poolAccusationOpen, setPoolAccusationOpen] = useState(false);
+  const [accuseSuspect, setAccuseSuspect] = useState<string>(CHARACTERS[0].id);
+  const [accuseWeapon, setAccuseWeapon] = useState<string>(WEAPONS[0]);
+  const [accuseRoom, setAccuseRoom] = useState<string>(board.rooms[0].id);
+  const [matchOutcome, setMatchOutcome] = useState<'WON' | 'ELIMINATED' | null>(
+    null
+  );
+
+  const [intrigueFanOpen, setIntrigueFanOpen] = useState(false);
+  const [revealedDrawnCard, setRevealedDrawnCard] = useState<IntrigueCard | null>(
+    null
+  );
+
+  // Cámara y zoom
   const [cameraMode, setCameraMode] = useState<'follow' | 'overview'>('follow');
   const [zoom, setZoom] = useState<number>(() => getDefaultFollowZoom());
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -255,6 +310,40 @@ export function GamePage() {
 
   const myToken = tokens.find((t) => t.charId === myCharId) ?? tokens[0];
 
+  const triggerIntrigueDraw = useCallback(() => {
+    if (intrigueDeck.length === 0 || isEliminated) return;
+    setRevealedDrawnCard(null);
+    setIntrigueFanOpen(true);
+  }, [intrigueDeck.length, isEliminated]);
+
+  const handlePickFanCard = () => {
+    if (intrigueDeck.length === 0) return;
+    const [drawn, ...rest] = intrigueDeck;
+    setIntrigueDeck(rest);
+    setRevealedDrawnCard(drawn);
+
+    if (drawn.type === 'TIME') {
+      const nextTime = timeRevealed + 1;
+      setTimeRevealed(nextTime);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: `⏳ ¡Carta de Tiempo revelada (${nextTime}/8)!`,
+          system: true
+        }
+      ]);
+      if (nextTime >= 8) {
+        setIsEliminated(true);
+        setMyIntrigueHand([]);
+        setMatchOutcome('ELIMINATED');
+      }
+    } else {
+      setMyIntrigueHand((prev) => [...prev, drawn]);
+    }
+  };
+
   const focusOnCoords = useCallback(
     (tileX: number, tileY: number, customZoom?: number) => {
       const canvasEl = boardCanvasRef.current;
@@ -289,8 +378,16 @@ export function GamePage() {
     const insideRoom = new Set<string>();
     const blockedSet = new Set<string>();
     const intrigueSet = new Set<string>();
-    const doorToRoom = new Map<string, string>();
+    const doorToRooms = new Map<string, string[]>();
     const startMap = new Map<string, string>();
+
+    const registerDoor = (x: number, y: number, roomId: string) => {
+      const k = keyOf(x, y);
+      const existing = doorToRooms.get(k) ?? [];
+      if (!existing.includes(roomId)) {
+        doorToRooms.set(k, [...existing, roomId]);
+      }
+    };
 
     (board.rooms ?? []).forEach((room) => {
       getBoxRects(room).forEach((rect) => {
@@ -301,7 +398,7 @@ export function GamePage() {
         }
       });
       (room.doors ?? []).forEach((d) => {
-        doorToRoom.set(keyOf(d.x, d.y), room.id);
+        registerDoor(d.x, d.y, room.id);
       });
     });
 
@@ -313,7 +410,7 @@ export function GamePage() {
       }
     });
     (board.pool.doors ?? []).forEach((d) => {
-      doorToRoom.set(keyOf(d.x, d.y), board.pool.id);
+      registerDoor(d.x, d.y, board.pool.id);
     });
 
     (board.blockedTiles ?? []).forEach((b) => blockedSet.add(keyOf(b.x, b.y)));
@@ -322,8 +419,19 @@ export function GamePage() {
       startMap.set(keyOf(s.x, s.y), s.charId)
     );
 
-    return { insideRoom, blockedSet, intrigueSet, doorToRoom, startMap };
+    return { insideRoom, blockedSet, intrigueSet, doorToRooms, startMap };
   }, [board]);
+
+  const tokenGrouping = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    tokens.forEach((t) => {
+      const posKey = t.inRoomId ? `room:${t.inRoomId}` : keyOf(t.x, t.y);
+      const list = groups.get(posKey) ?? [];
+      list.push(t.charId);
+      groups.set(posKey, list);
+    });
+    return groups;
+  }, [tokens]);
 
   const dynamicBoardCss = useMemo(() => {
     const poolPoly = getBoxPolygon(board.pool);
@@ -364,13 +472,18 @@ export function GamePage() {
     });
 
     tokens.forEach((tok) => {
+      const posKey = tok.inRoomId ? `room:${tok.inRoomId}` : keyOf(tok.x, tok.y);
+      const peers = tokenGrouping.get(posKey) ?? [tok.charId];
+      const idx = peers.indexOf(tok.charId);
+      const { dx, dy, scale } = getSharedTileOffset(idx, peers.length);
+
       rules.push(
-        `.board-token--${tok.charId} { left: ${(tok.x / board.cols) * 100}%; top: ${(tok.y / board.rows) * 100}%; width: ${(1 / board.cols) * 100}%; height: ${(1 / board.rows) * 100}%; }`
+        `.board-token--${tok.charId} { left: ${(tok.x / board.cols) * 100}%; top: ${(tok.y / board.rows) * 100}%; width: ${(1 / board.cols) * 100}%; height: ${(1 / board.rows) * 100}%; transform: translate(${dx}%, ${dy}%) scale(${scale}); }`
       );
     });
 
     return rules.join('\n');
-  }, [board, pan.x, pan.y, zoom, tokens, cameraMode, isDragging]);
+  }, [board, pan.x, pan.y, zoom, tokens, tokenGrouping, cameraMode, isDragging]);
 
   useEffect(() => {
     if (dynamicStyleRef.current) {
@@ -378,32 +491,74 @@ export function GamePage() {
     }
   }, [dynamicBoardCss]);
 
+  // Motor BFS de movimiento:
+  // 1. Solo vertical/horizontal (prohibidas diagonales).
+  // 2. Fichas comparten casillas del pasillo sin bloquearse.
+  // 3. Entrar a una habitación consume 1 paso adicional respecto a su puerta.
+  // 4. Solo se sacrifican pasos sobrantes en casillas (?) o habitaciones VACÍAS para iniciar rumor.
+  // 5. Habitaciones con >= 2 puertas pueden cruzarse como atajo (1 paso entrar + 1 paso salir por otra puerta).
+  // 6. Pasadizos secretos consumen 1 paso (1 paso cruzar + 1 paso salir si sigues caminando).
   const reachableTiles = useMemo(() => {
-    if (turnPhase !== 'MOVING' || stepsRemaining <= 0 || !myToken) {
+    if (
+      turnPhase !== 'MOVING' ||
+      stepsRemaining <= 0 ||
+      !myToken ||
+      isEliminated
+    ) {
       return new Set<string>();
     }
 
-    const occupiedHallway = new Set<string>();
-    tokens.forEach((t) => {
-      if (t.charId !== myCharId && !t.inRoomId) {
-        occupiedHallway.add(keyOf(t.x, t.y));
-      }
-    });
-
     const validTargets = new Set<string>();
     const visited = new Map<string, number>();
-    const queue: { x: number; y: number; dist: number }[] = [];
+    const queue: { x: number; y: number; dist: number; fromRoomId?: string }[] =
+      [];
 
     if (myToken.inRoomId) {
       if (myToken.inRoomId === board.pool.id) return validTargets;
       const currentRoom = board.rooms.find((r) => r.id === myToken.inRoomId);
+
+      // Salida normal por puertas de la habitación actual (consume 1 paso)
       (currentRoom?.doors ?? []).forEach((door) => {
         const k = keyOf(door.x, door.y);
-        if (!occupiedHallway.has(k)) {
-          visited.set(k, 1);
-          queue.push({ x: door.x, y: door.y, dist: 1 });
-        }
+        visited.set(k, 1);
+        queue.push({
+          x: door.x,
+          y: door.y,
+          dist: 1,
+          fromRoomId: currentRoom?.id
+        });
       });
+
+      // Uso de pasadizo secreto (consume 1 paso para llegar a la sala destino)
+      if (currentRoom?.secretPassageTo && stepsRemaining >= 1) {
+        const destRoom = board.rooms.find(
+          (r) => r.id === currentRoom.secretPassageTo
+        );
+        if (destRoom) {
+          const occupants = tokens.filter(
+            (t) => t.inRoomId === destRoom.id && t.charId !== myCharId
+          );
+          const isOccupied = occupants.length > 0;
+          if (!isOccupied || stepsRemaining === 1) {
+            validTargets.add(`room:${destRoom.id}`);
+          }
+
+          if (stepsRemaining >= 2) {
+            (destRoom.doors ?? []).forEach((door) => {
+              const dk = keyOf(door.x, door.y);
+              if (!visited.has(dk) || visited.get(dk)! > 2) {
+                visited.set(dk, 2);
+                queue.push({
+                  x: door.x,
+                  y: door.y,
+                  dist: 2,
+                  fromRoomId: destRoom.id
+                });
+              }
+            });
+          }
+        }
+      }
     } else {
       visited.set(keyOf(myToken.x, myToken.y), 0);
       queue.push({ x: myToken.x, y: myToken.y, dist: 0 });
@@ -422,14 +577,54 @@ export function GamePage() {
 
       if (curr.dist > 0) {
         const isIntrigue = gridMeta.intrigueSet.has(currKey);
-        const doorTarget = gridMeta.doorToRoom.get(currKey);
-        if (
-          curr.dist === stepsRemaining ||
-          isIntrigue ||
-          Boolean(doorTarget)
-        ) {
+        if (curr.dist === stepsRemaining || isIntrigue) {
           validTargets.add(currKey);
         }
+      }
+
+      const adjacentRooms = gridMeta.doorToRooms.get(currKey);
+      if (adjacentRooms && curr.dist + 1 <= stepsRemaining) {
+        const enterCost = curr.dist + 1;
+
+        adjacentRooms.forEach((roomId) => {
+          if (roomId === curr.fromRoomId) return;
+
+          if (roomId === board.pool.id) {
+            validTargets.add(`room:${roomId}`);
+            return;
+          }
+
+          const roomObj = board.rooms.find((r) => r.id === roomId);
+          if (!roomObj) return;
+
+          const occupants = tokens.filter(
+            (t) => t.inRoomId === roomId && t.charId !== myCharId
+          );
+          const isOccupied = occupants.length > 0;
+
+          if (!isOccupied || enterCost === stepsRemaining) {
+            validTargets.add(`room:${roomId}`);
+          }
+
+          const doors = roomObj.doors ?? [];
+          if (doors.length >= 2 && enterCost + 1 <= stepsRemaining) {
+            const exitDist = enterCost + 1;
+            doors.forEach((exitDoor) => {
+              const exitKey = keyOf(exitDoor.x, exitDoor.y);
+              if (exitKey === currKey) return;
+
+              if (!visited.has(exitKey) || visited.get(exitKey)! > exitDist) {
+                visited.set(exitKey, exitDist);
+                queue.push({
+                  x: exitDoor.x,
+                  y: exitDoor.y,
+                  dist: exitDist,
+                  fromRoomId: roomId
+                });
+              }
+            });
+          }
+        });
       }
 
       if (curr.dist >= stepsRemaining) continue;
@@ -442,7 +637,6 @@ export function GamePage() {
         const nk = keyOf(nx, ny);
         if (gridMeta.insideRoom.has(nk)) continue;
         if (gridMeta.blockedSet.has(nk)) continue;
-        if (occupiedHallway.has(nk)) continue;
 
         const nextDist = curr.dist + 1;
         if (!visited.has(nk) || visited.get(nk)! > nextDist) {
@@ -453,99 +647,145 @@ export function GamePage() {
     }
 
     return validTargets;
-  }, [turnPhase, stepsRemaining, myToken, tokens, myCharId, board, gridMeta]);
+  }, [
+    turnPhase,
+    stepsRemaining,
+    myToken,
+    tokens,
+    myCharId,
+    board,
+    gridMeta,
+    isEliminated
+  ]);
 
   const handleRollTurnDice = () => {
-    if (turnPhase !== 'READY_TO_ROLL') return;
+    if (turnPhase !== 'READY_TO_ROLL' || isEliminated) return;
+
+    const d1 = rollFairDie();
+    const d2 = rollFairDie();
+    const total = d1 + d2;
+
+    setDiceValues([d1, d2]);
+    setRollCount((c) => c + 1);
     setTurnPhase('ROLLING');
     setActiveDrawer('none');
 
+    // 1. Giro 3D de 2 segundos aterrizando en [d1, d2] en el centro
     setTimeout(() => {
-      const d1 = Math.floor(Math.random() * 6) + 1;
-      const d2 = Math.floor(Math.random() * 6) + 1;
-      const total = d1 + d2;
-      setDiceValues([d1, d2]);
-      setStepsRemaining(total);
-      setTurnPhase('MOVING');
-      setCameraMode('follow');
+      setTurnPhase('SHOWING_RESULT');
 
-      const gotIntrigue = d1 === 1;
+      // 2. Pausa breve mostrando el resultado detenido en el centro antes de volver a la esquina
+      setTimeout(() => {
+        setStepsRemaining(total);
+        setTurnPhase('MOVING');
+        setCameraMode('follow');
+
+        const gotIntrigue = d1 === 1;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: createId(),
+            sender: 'Mesa',
+            text: `${identity?.name ?? myChar.name} sacó ${total} pasos${gotIntrigue ? ' y símbolo ? de Intriga' : ''
+              }.`,
+            system: true
+          }
+        ]);
+
+        if (gotIntrigue) {
+          triggerIntrigueDraw();
+        }
+      }, 550);
+    }, 2000);
+  };
+
+  // Clic en una habitación o Piscina iluminada
+  const handleEnterRoom = (targetRoomId: string) => {
+    if (!reachableTiles.has(`room:${targetRoomId}`) || isEliminated) return;
+    setCameraMode('follow');
+
+    if (targetRoomId === board.pool.id) {
+      const cx = board.pool.x + Math.floor(board.pool.w / 2);
+      const cy = board.pool.y + Math.floor(board.pool.h / 2);
+      setTokens((prev) =>
+        prev.map((t) =>
+          t.charId === myCharId
+            ? { ...t, x: cx, y: cy, inRoomId: board.pool.id }
+            : t
+        )
+      );
+      setStepsRemaining(0);
+      setTurnPhase('TURN_DONE');
       setMessages((prev) => [
         ...prev,
         {
           id: createId(),
           sender: 'Mesa',
-          text: `${identity?.name ?? myChar.name} sacó ${total} pasos${gotIntrigue ? ' y símbolo ? de Intriga' : ''
-            }.`,
+          text: `¡${myChar.name} entró a la Piscina! Debe formular su acusación final.`,
           system: true
         }
       ]);
-    }, 2000);
+      setPoolAccusationOpen(true);
+      return;
+    }
+
+    const room = board.rooms.find((r) => r.id === targetRoomId);
+    if (!room) return;
+
+    const currentRoom = myToken?.inRoomId
+      ? board.rooms.find((r) => r.id === myToken.inRoomId)
+      : null;
+    const usedSecretPassage = currentRoom?.secretPassageTo === room.id;
+
+    const roomLabel = formatRoomName(room);
+    const occupantsBefore = tokens.filter(
+      (t) => t.inRoomId === room.id && t.charId !== myCharId
+    );
+    const cx = room.x + Math.floor(room.w / 2);
+    const cy = room.y + Math.floor(room.h / 2);
+
+    setTokens((prev) =>
+      prev.map((t) =>
+        t.charId === myCharId ? { ...t, x: cx, y: cy, inRoomId: room.id } : t
+      )
+    );
+    setStepsRemaining(0);
+    setTurnPhase('TURN_DONE');
+
+    if (occupantsBefore.length > 0) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: `${myChar.name} entró a ${roomLabel} con pasos exactos (habitación ocupada: no inicia rumor).`,
+          system: true
+        }
+      ]);
+    } else {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: usedSecretPassage
+            ? `${myChar.name} usó el pasadizo secreto (-1 paso) hacia ${roomLabel} y prepara un rumor.`
+            : `${myChar.name} entró a ${roomLabel} y prepara un rumor.`,
+          system: true
+        }
+      ]);
+      setRumorModalRoomId(room.id);
+    }
   };
 
+  // Clic en una casilla de pasillo iluminada
   const handleCellClick = (x: number, y: number) => {
     const k = keyOf(x, y);
-    if (!reachableTiles.has(k)) return;
+    if (!reachableTiles.has(k) || isEliminated) return;
 
-    const targetRoomId = gridMeta.doorToRoom.get(k);
     const isIntrigue = gridMeta.intrigueSet.has(k);
+    const isDoorway = gridMeta.doorToRooms.has(k);
     setCameraMode('follow');
-
-    if (targetRoomId) {
-      if (targetRoomId === board.pool.id) {
-        const cx = board.pool.x + Math.floor(board.pool.w / 2);
-        const cy = board.pool.y + Math.floor(board.pool.h / 2);
-        setTokens((prev) =>
-          prev.map((t) =>
-            t.charId === myCharId
-              ? { ...t, x: cx, y: cy, inRoomId: board.pool.id }
-              : t
-          )
-        );
-        setStepsRemaining(0);
-        setTurnPhase('TURN_DONE');
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: createId(),
-            sender: 'Mesa',
-            text: `¡${myChar.name} entró a la Piscina! Debe formular su acusación final.`,
-            system: true
-          }
-        ]);
-        return;
-      }
-
-      const room = board.rooms.find((r) => r.id === targetRoomId);
-      if (room) {
-        const roomLabel = formatRoomName(room);
-        const occupants = tokens.filter((t) => t.inRoomId === room.id);
-        const cx = room.x + Math.floor(room.w / 2);
-        const cy = room.y + Math.floor(room.h / 2);
-        setTokens((prev) =>
-          prev.map((t) =>
-            t.charId === myCharId
-              ? { ...t, x: cx, y: cy, inRoomId: room.id }
-              : t
-          )
-        );
-        setStepsRemaining(0);
-        setTurnPhase('TURN_DONE');
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: createId(),
-            sender: 'Mesa',
-            text:
-              occupants.length > 0
-                ? `${myChar.name} entró a ${roomLabel} (habitación ocupada: no inicia rumor).`
-                : `${myChar.name} entró a ${roomLabel} y puede iniciar un rumor.`,
-            system: true
-          }
-        ]);
-        return;
-      }
-    }
 
     setTokens((prev) =>
       prev.map((t) =>
@@ -565,11 +805,30 @@ export function GamePage() {
           system: true
         }
       ]);
+      triggerIntrigueDraw();
+    } else if (isDoorway) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: `${myChar.name} quedó en la entrada de la habitación.`,
+          system: true
+        }
+      ]);
     }
   };
 
+  // Botón HUD para usar el pasadizo secreto consumiendo 1 paso
   const handleUseSecretPassage = () => {
-    if (turnPhase !== 'READY_TO_ROLL' || !myToken?.inRoomId) return;
+    if (
+      turnPhase !== 'MOVING' ||
+      stepsRemaining < 1 ||
+      !myToken?.inRoomId ||
+      isEliminated
+    ) {
+      return;
+    }
     const currentRoom = board.rooms.find((r) => r.id === myToken.inRoomId);
     if (!currentRoom?.secretPassageTo) return;
     const destRoom = board.rooms.find(
@@ -577,8 +836,14 @@ export function GamePage() {
     );
     if (!destRoom) return;
 
+    const remainingAfterPassage = stepsRemaining - 1;
+    const occupantsBefore = tokens.filter(
+      (t) => t.inRoomId === destRoom.id && t.charId !== myCharId
+    );
+    const isOccupied = occupantsBefore.length > 0;
     const cx = destRoom.x + Math.floor(destRoom.w / 2);
     const cy = destRoom.y + Math.floor(destRoom.h / 2);
+
     setCameraMode('follow');
     setTokens((prev) =>
       prev.map((t) =>
@@ -587,16 +852,109 @@ export function GamePage() {
           : t
       )
     );
+
+    if (remainingAfterPassage === 0) {
+      setStepsRemaining(0);
+      setTurnPhase('TURN_DONE');
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: `${myChar.name} usó su último paso para cruzar el pasadizo hacia ${formatRoomName(destRoom)}.`,
+          system: true
+        }
+      ]);
+      if (!isOccupied) {
+        setRumorModalRoomId(destRoom.id);
+      }
+    } else {
+      setStepsRemaining(remainingAfterPassage);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createId(),
+          sender: 'Mesa',
+          text: `${myChar.name} cruzó el pasadizo hacia ${formatRoomName(destRoom)} (-1 paso). Le quedan ${remainingAfterPassage} pasos.`,
+          system: true
+        }
+      ]);
+    }
+  };
+
+  // Permite iniciar rumor en la habitación actual sacrificando los pasos restantes (solo si está vacía)
+  const handleInitiateRumorNow = () => {
+    if (turnPhase !== 'MOVING' || !myToken?.inRoomId || isEliminated) return;
+    const room = board.rooms.find((r) => r.id === myToken.inRoomId);
+    if (!room) return;
+
+    const occupants = tokens.filter(
+      (t) => t.inRoomId === room.id && t.charId !== myCharId
+    );
+    if (occupants.length > 0) return;
+
+    setStepsRemaining(0);
     setTurnPhase('TURN_DONE');
+    setRumorModalRoomId(room.id);
+  };
+
+  const handleSubmitRumor = () => {
+    if (!rumorModalRoomId) return;
+    const roomObj = board.rooms.find((r) => r.id === rumorModalRoomId);
+    const suspectObj = CHARACTERS.find((c) => c.id === rumorSuspect);
+
+    if (roomObj) {
+      const cx = roomObj.x + Math.floor(roomObj.w / 2);
+      const cy = roomObj.y + Math.floor(roomObj.h / 2);
+      setTokens((prev) =>
+        prev.map((t) =>
+          t.charId === rumorSuspect
+            ? { ...t, x: cx, y: cy, inRoomId: rumorModalRoomId }
+            : t
+        )
+      );
+    }
+
     setMessages((prev) => [
       ...prev,
       {
         id: createId(),
-        sender: 'Mesa',
-        text: `${myChar.name} usó el pasadizo secreto hacia ${formatRoomName(destRoom)}.`,
-        system: true
+        sender: identity?.name ?? myChar.name,
+        text: `🔍 Rumor en ${roomObj ? formatRoomName(roomObj) : ''}: ${suspectObj?.name
+          } con ${rumorWeapon}.`
       }
     ]);
+
+    setRumorModalRoomId(null);
+    setRumorResponseState({
+      active: true,
+      resultText: null
+    });
+
+    setTimeout(() => {
+      setRumorResponseState({
+        active: false,
+        resultText:
+          'Ningún sospechoso pudo desmentir tu rumor (en sala multijugador aquí se muestra la carta revelada en privado).'
+      });
+    }, 1800);
+  };
+
+  const handleSubmitAccusation = () => {
+    const isCorrect =
+      accuseSuspect === confidentialEnvelope.suspect &&
+      accuseWeapon === confidentialEnvelope.weapon &&
+      accuseRoom === confidentialEnvelope.room;
+
+    setPoolAccusationOpen(false);
+
+    if (isCorrect) {
+      setMatchOutcome('WON');
+    } else {
+      setIsEliminated(true);
+      setMyIntrigueHand([]);
+      setMatchOutcome('ELIMINATED');
+    }
   };
 
   const handleNextDemoTurn = () => {
@@ -646,6 +1004,7 @@ export function GamePage() {
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     const btn = (e.target as HTMLElement).closest('button');
     if (btn && !btn.disabled) return;
+    if ((e.target as HTMLElement).closest('.board-room-box--reachable')) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
@@ -694,8 +1053,16 @@ export function GamePage() {
     ? board.rooms.find((r) => r.id === myToken.inRoomId)
     : null;
 
+  const isCurrentRoomEmpty =
+    Boolean(currentRoomObj) &&
+    tokens.filter(
+      (t) => t.inRoomId === currentRoomObj!.id && t.charId !== myCharId
+    ).length === 0;
+
   const isDiceCentered =
-    turnPhase === 'READY_TO_ROLL' || turnPhase === 'ROLLING';
+    turnPhase === 'READY_TO_ROLL' ||
+    turnPhase === 'ROLLING' ||
+    turnPhase === 'SHOWING_RESULT';
 
   return (
     <main className="game-page" translate="no">
@@ -713,19 +1080,43 @@ export function GamePage() {
         <div className="game-status-pill">
           <span className={`game-status-dot char-bg--${myChar.id}`} />
           <span className="game-status-text">
-            {turnPhase === 'READY_TO_ROLL' && (
+            {isEliminated && <span>Eliminado • Respondiendo rumores</span>}
+            {!isEliminated && turnPhase === 'READY_TO_ROLL' && (
               <span>Tu turno ({myChar.name}) • Toca los dados</span>
             )}
-            {turnPhase === 'ROLLING' && <span>Lanzando dados...</span>}
-            {turnPhase === 'MOVING' && (
+            {!isEliminated && turnPhase === 'ROLLING' && (
+              <span>Lanzando dados...</span>
+            )}
+            {!isEliminated && turnPhase === 'SHOWING_RESULT' && (
+              <span>
+                Resultado: {(diceValues[0] ?? 0) + (diceValues[1] ?? 0)}
+              </span>
+            )}
+            {!isEliminated && turnPhase === 'MOVING' && (
               <span className="game-status-text">
                 <Footprints size={14} />
                 <span>{stepsRemaining} pasos disponibles</span>
               </span>
             )}
-            {turnPhase === 'TURN_DONE' && <span>Movimiento finalizado</span>}
+            {!isEliminated && turnPhase === 'TURN_DONE' && (
+              <span>Movimiento finalizado</span>
+            )}
           </span>
-          {turnPhase === 'TURN_DONE' && (
+
+          {!isEliminated &&
+            turnPhase === 'MOVING' &&
+            currentRoomObj &&
+            isCurrentRoomEmpty && (
+              <button
+                type="button"
+                className="game-rumor-now-btn"
+                onClick={handleInitiateRumorNow}
+              >
+                Iniciar Rumor aquí
+              </button>
+            )}
+
+          {!isEliminated && turnPhase === 'TURN_DONE' && (
             <button
               type="button"
               className="game-next-turn-btn"
@@ -781,7 +1172,7 @@ export function GamePage() {
         <div className="hud-time-card">
           <Clock size={18} className="hud-time-icon" />
           <span className="hud-time-label">TIEMPO</span>
-          <strong className="hud-time-count">{timeCardsCount}/8</strong>
+          <strong className="hud-time-count">{timeRevealed}/8</strong>
         </div>
       </aside>
 
@@ -791,10 +1182,12 @@ export function GamePage() {
       >
         <button
           type="button"
-          className={`hud-dice-trigger ${turnPhase === 'READY_TO_ROLL' ? 'hud-dice-trigger--active' : ''
+          className={`hud-dice-trigger ${turnPhase === 'READY_TO_ROLL' && !isEliminated
+              ? 'hud-dice-trigger--active'
+              : ''
             }`}
           onClick={handleRollTurnDice}
-          disabled={turnPhase !== 'READY_TO_ROLL'}
+          disabled={turnPhase !== 'READY_TO_ROLL' || isEliminated}
         >
           <div className="hud-dice-pair">
             <Dice3D
@@ -803,28 +1196,33 @@ export function GamePage() {
               intrigueOnOne
               size={isDiceCentered ? 'md' : 'sm'}
               dieIndex={0}
+              rollCount={rollCount}
             />
             <Dice3D
               value={diceValues[1]}
               rolling={turnPhase === 'ROLLING'}
               size={isDiceCentered ? 'md' : 'sm'}
               dieIndex={1}
+              rollCount={rollCount}
             />
           </div>
-          {turnPhase === 'READY_TO_ROLL' && (
+          {turnPhase === 'READY_TO_ROLL' && !isEliminated && (
             <span className="hud-dice-prompt">Toca para lanzar</span>
           )}
         </button>
 
-        {turnPhase === 'READY_TO_ROLL' && currentRoomObj?.secretPassageTo && (
-          <button
-            type="button"
-            className="hud-passage-btn"
-            onClick={handleUseSecretPassage}
-          >
-            Usar Pasadizo Secreto
-          </button>
-        )}
+        {turnPhase === 'MOVING' &&
+          stepsRemaining >= 1 &&
+          !isEliminated &&
+          currentRoomObj?.secretPassageTo && (
+            <button
+              type="button"
+              className="hud-passage-btn"
+              onClick={handleUseSecretPassage}
+            >
+              Pasadizo Secreto (-1 paso)
+            </button>
+          )}
       </div>
 
       <aside className="hud-intrigue-dock">
@@ -838,7 +1236,7 @@ export function GamePage() {
         >
           <Sparkles size={18} />
           <span className="hud-deck-title">INTRIGA</span>
-          <span className="hud-deck-badge">{INITIAL_INTRIGUE_CARDS.length}</span>
+          <span className="hud-deck-badge">{myIntrigueHand.length}</span>
         </button>
       </aside>
 
@@ -888,7 +1286,7 @@ export function GamePage() {
                 const isInside = gridMeta.insideRoom.has(k);
                 const isBlocked = gridMeta.blockedSet.has(k);
                 const isIntrigue = gridMeta.intrigueSet.has(k);
-                const isDoor = gridMeta.doorToRoom.has(k);
+                const isDoor = gridMeta.doorToRooms.has(k);
                 const startCharId = gridMeta.startMap.get(k);
                 const isReachable = reachableTiles.has(k);
 
@@ -936,11 +1334,16 @@ export function GamePage() {
             const targetRoom = room.secretPassageTo
               ? board.rooms.find((r) => r.id === room.secretPassageTo)
               : null;
+            const isRoomReachable = reachableTiles.has(`room:${room.id}`);
+            const isPassageDest =
+              currentRoomObj?.secretPassageTo === room.id && isRoomReachable;
 
             return (
               <div
                 key={room.id}
-                className={`board-room-box board-room--${room.id}`}
+                onClick={() => isRoomReachable && handleEnterRoom(room.id)}
+                className={`board-room-box board-room--${room.id} ${isRoomReachable ? 'board-room-box--reachable' : ''
+                  }`}
               >
                 <RoomFurniture theme={room.theme} />
 
@@ -950,6 +1353,11 @@ export function GamePage() {
                       {formatRoomName(room)}
                     </span>
                   </div>
+                  {isRoomReachable && (
+                    <span className="board-room-enter-badge">
+                      {isPassageDest ? 'Pasadizo (-1 paso)' : 'Entrar'}
+                    </span>
+                  )}
                   {targetRoom && (
                     <span className="board-room-passage">
                       ⇄ {formatRoomName(targetRoom)}
@@ -961,10 +1369,22 @@ export function GamePage() {
           })}
 
           {/* 3. Piscina Central */}
-          <div className="board-room-box board-room-box--pool board-pool--dynamic">
+          <div
+            onClick={() =>
+              reachableTiles.has(`room:${board.pool.id}`) &&
+              handleEnterRoom(board.pool.id)
+            }
+            className={`board-room-box board-room-box--pool board-pool--dynamic ${reachableTiles.has(`room:${board.pool.id}`)
+                ? 'board-room-box--reachable'
+                : ''
+              }`}
+          >
             <RoomFurniture theme="pool" />
             <div className="board-room-content">
               <span className="board-pool-logo">CLUEDO</span>
+              {reachableTiles.has(`room:${board.pool.id}`) && (
+                <span className="board-room-enter-badge">Entrar a Acusar</span>
+              )}
             </div>
           </div>
 
@@ -1007,7 +1427,7 @@ export function GamePage() {
             />
           ))}
 
-          {/* 5. Las 8 Fichas de Sospechosos (peones físicos en vista cenital) */}
+          {/* 5. Las 8 Fichas de Sospechosos */}
           {tokens.map((tok) => {
             const char = CHARACTERS.find((c) => c.id === tok.charId);
             if (!char) return null;
@@ -1076,6 +1496,7 @@ export function GamePage() {
         </button>
       </footer>
 
+      {/* Drawer: Bloc de Notas */}
       {activeDrawer === 'notes' && (
         <div className="game-drawer game-drawer--paper">
           <div className="game-drawer-header">
@@ -1115,7 +1536,7 @@ export function GamePage() {
 
             <div className="notes-group">
               <h3 className="notes-group-title">Armas</h3>
-              {WEAPON_LIST.map((w) => {
+              {WEAPONS.map((w) => {
                 const k = `weapon-${w}`;
                 return (
                   <button
@@ -1154,6 +1575,7 @@ export function GamePage() {
         </div>
       )}
 
+      {/* Drawer: Cartas de Rumor */}
       {activeDrawer === 'rumors' && (
         <div className="game-drawer">
           <div className="game-drawer-header">
@@ -1182,6 +1604,7 @@ export function GamePage() {
         </div>
       )}
 
+      {/* Drawer: Cartas de Intriga */}
       {activeDrawer === 'intrigue' && (
         <div className="game-drawer">
           <div className="game-drawer-header">
@@ -1199,28 +1622,28 @@ export function GamePage() {
               <X size={18} />
             </button>
           </div>
-          <div className="hand-cards-grid">
-            {INITIAL_INTRIGUE_CARDS.map((card) => (
-              <div
-                key={card.id}
-                className={`intrigue-hand-card ${card.playable ? 'intrigue-hand-card--playable' : ''
-                  }`}
-              >
-                <strong className="intrigue-hand-title">{card.title}</strong>
-                <span className="intrigue-hand-timing">{card.timing}</span>
-                <button
-                  type="button"
-                  className="intrigue-use-btn"
-                  disabled={!card.playable}
-                >
-                  {card.playable ? 'Activar Carta' : 'Fuera de ventana'}
-                </button>
-              </div>
-            ))}
-          </div>
+          {myIntrigueHand.length === 0 ? (
+            <p className="game-drawer-sub">
+              Aún no tienes cartas de acción. Caen al sacar ? en el dado o pisar
+              una casilla ?.
+            </p>
+          ) : (
+            <div className="hand-cards-grid">
+              {myIntrigueHand.map((card) => (
+                <div key={card.id} className="intrigue-hand-card">
+                  <strong className="intrigue-hand-title">{card.title}</strong>
+                  <span className="intrigue-hand-timing">{card.timing}</span>
+                  <span className="intrigue-hand-timing">
+                    {card.description}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
+      {/* Drawer: Chat */}
       {activeDrawer === 'chat' && (
         <div className="game-drawer game-drawer--chat">
           <div className="game-drawer-header">
@@ -1257,6 +1680,230 @@ export function GamePage() {
               <Send size={16} />
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Modal 1: Formular Rumor */}
+      {rumorModalRoomId && (
+        <div className="game-modal-backdrop">
+          <div className="game-modal-card">
+            <h3 className="game-modal-title">Formular Rumor</h3>
+            <p className="game-modal-sub">
+              Habitación:{' '}
+              <strong>
+                {(() => {
+                  const r = board.rooms.find(
+                    (rm) => rm.id === rumorModalRoomId
+                  );
+                  return r ? formatRoomName(r) : '';
+                })()}
+              </strong>
+            </p>
+
+            <label className="game-modal-label">
+              Sospechoso (será arrastrado aquí)
+            </label>
+            <select
+              value={rumorSuspect}
+              onChange={(e) => setRumorSuspect(e.target.value)}
+              className="game-modal-select"
+            >
+              {CHARACTERS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <label className="game-modal-label">Arma</label>
+            <select
+              value={rumorWeapon}
+              onChange={(e) => setRumorWeapon(e.target.value)}
+              className="game-modal-select"
+            >
+              {WEAPONS.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
+            </select>
+
+            <div className="game-modal-actions">
+              <button
+                type="button"
+                onClick={handleSubmitRumor}
+                className="game-modal-btn game-modal-btn--primary"
+              >
+                Declarar Rumor
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Resolución de Rumor */}
+      {rumorResponseState && (
+        <div
+          className="game-modal-backdrop"
+          onClick={() =>
+            !rumorResponseState.active && setRumorResponseState(null)
+          }
+        >
+          <div
+            className="game-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="game-modal-title">Resolución de Rumor</h3>
+            <p className="game-modal-sub">
+              {rumorResponseState.active
+                ? 'Consultando pistas de los demás jugadores...'
+                : rumorResponseState.resultText}
+            </p>
+            {!rumorResponseState.active && (
+              <button
+                type="button"
+                onClick={() => setRumorResponseState(null)}
+                className="game-modal-btn game-modal-btn--primary"
+              >
+                Continuar
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal 2: Acusación Final en la Piscina */}
+      {poolAccusationOpen && (
+        <div className="game-modal-backdrop">
+          <div className="game-modal-card game-modal-card--danger">
+            <h3 className="game-modal-title">Acusación Final (Piscina)</h3>
+            <p className="game-modal-sub">
+              Punto de no retorno: si aciertas ganas la partida; si fallas
+              quedas eliminado pero conservas tus pistas para responder rumores.
+            </p>
+
+            <label className="game-modal-label">Culpable</label>
+            <select
+              value={accuseSuspect}
+              onChange={(e) => setAccuseSuspect(e.target.value)}
+              className="game-modal-select"
+            >
+              {CHARACTERS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <label className="game-modal-label">Arma homicida</label>
+            <select
+              value={accuseWeapon}
+              onChange={(e) => setAccuseWeapon(e.target.value)}
+              className="game-modal-select"
+            >
+              {WEAPONS.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
+            </select>
+
+            <label className="game-modal-label">Escena del crimen</label>
+            <select
+              value={accuseRoom}
+              onChange={(e) => setAccuseRoom(e.target.value)}
+              className="game-modal-select"
+            >
+              {board.rooms.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {formatRoomName(r)}
+                </option>
+              ))}
+            </select>
+
+            <div className="game-modal-actions">
+              <button
+                type="button"
+                onClick={handleSubmitAccusation}
+                className="game-modal-btn game-modal-btn--danger"
+              >
+                Abrir Sobre Confidencial
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 3: Abanico de Cartas de Intriga */}
+      {intrigueFanOpen && (
+        <div className="game-modal-backdrop">
+          <div className="game-modal-card">
+            <h3 className="game-modal-title">Roba una Carta de Intriga</h3>
+            <p className="game-modal-sub">
+              Quedan {intrigueDeck.length} cartas en el mazo (incluye cartas de
+              Tiempo).
+            </p>
+
+            {!revealedDrawnCard ? (
+              <div className="intrigue-fan-row">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={handlePickFanCard}
+                    className={`intrigue-fan-card intrigue-fan-card--${idx}`}
+                  >
+                    ?
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`intrigue-revealed-box ${revealedDrawnCard.type === 'TIME'
+                    ? 'intrigue-revealed-box--time'
+                    : ''
+                  }`}
+              >
+                <span className="intrigue-revealed-tag">
+                  {revealedDrawnCard.timing}
+                </span>
+                <h4>{revealedDrawnCard.title}</h4>
+                <p>{revealedDrawnCard.description}</p>
+                <button
+                  type="button"
+                  onClick={() => setIntrigueFanOpen(false)}
+                  className="game-modal-btn game-modal-btn--primary"
+                >
+                  Aceptar
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal 4: Resultado de Victoria o Eliminación */}
+      {matchOutcome && (
+        <div className="game-modal-backdrop">
+          <div className="game-modal-card">
+            <h3 className="game-modal-title">
+              {matchOutcome === 'WON'
+                ? '🏆 ¡Caso Resuelto!'
+                : '💀 Has quedado eliminado'}
+            </h3>
+            <p className="game-modal-sub">
+              {matchOutcome === 'WON'
+                ? 'Tu acusación coincide exactamente con el sobre confidencial.'
+                : 'Tus cartas de intriga sin usar fueron descartadas. Conservas tus pistas privadas para seguir respondiendo rumores.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setMatchOutcome(null)}
+              className="game-modal-btn game-modal-btn--primary"
+            >
+              Entendido
+            </button>
+          </div>
         </div>
       )}
     </main>

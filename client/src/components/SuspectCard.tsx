@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Check, UserCheck } from 'lucide-react';
+import { Check, BookOpen, Lock } from 'lucide-react';
 import type { CharacterInfo } from '../types/game';
 import '../styles/SuspectCard.css';
 
 interface SuspectCardProps {
   character: CharacterInfo;
   isMine: boolean;
-  isInspected: boolean;
   ownerName: string | null;
   isFlipped: boolean;
+  isReadyLocked?: boolean;
   onSelect: () => void;
   onToggleFlip: () => void;
+  onOpenBio: () => void;
 }
 
 function DetailedStudioPortrait({ charId }: { charId: string }) {
@@ -257,15 +258,16 @@ function DetailedStudioPortrait({ charId }: { charId: string }) {
 }
 
 function SuspectPortrait({ char }: { char: CharacterInfo }) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const extensions = ['jpeg', 'jpg', 'png'];
+  const [extIndex, setExtIndex] = useState(0);
 
-  if (!imgFailed) {
+  if (extIndex < extensions.length) {
     return (
       <img
-        src={`/characters/${char.id}.jpeg`}
+        src={`/characters/${char.id}.${extensions[extIndex]}`}
         alt={char.name}
         className="pcard-portrait-img"
-        onError={() => setImgFailed(true)}
+        onError={() => setExtIndex((prev) => prev + 1)}
       />
     );
   }
@@ -276,32 +278,26 @@ function SuspectPortrait({ char }: { char: CharacterInfo }) {
 export function SuspectCard({
   character,
   isMine,
-  isInspected,
   ownerName,
   isFlipped,
+  isReadyLocked = false,
   onSelect,
-  onToggleFlip
+  onToggleFlip,
+  onOpenBio
 }: SuspectCardProps) {
   const isTakenByOther = Boolean(ownerName) && !isMine;
-
-  const buttonLabel = isMine
-    ? 'Tu personaje'
-    : ownerName
-      ? `Elegido por ${ownerName}`
-      : 'Elegir personaje';
+  const isChooseDisabled = isTakenByOther || isReadyLocked;
 
   return (
     <article
       className={[
         'pcard-slot',
         isMine ? 'pcard-slot--selected' : '',
-        !isMine && isInspected ? 'pcard-slot--inspected' : '',
         isTakenByOther ? 'pcard-slot--taken' : ''
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {/* Tocar la tarjeta directamente la gira entre frente y reverso */}
       <div
         role="button"
         tabIndex={0}
@@ -315,11 +311,11 @@ export function SuspectCard({
         className={`pcard-flipper ${isFlipped ? 'pcard-flipper--flipped' : ''}`}
         aria-label={
           isFlipped
-            ? `Girar carta de ${character.name} al frente`
-            : `Girar carta de ${character.name} para ver su poder`
+            ? `Voltear al frente carta de ${character.name}`
+            : `Voltear carta de ${character.name} para ver su poder`
         }
       >
-        {/* CARA FRONTAL: Bloques geométricos + Nota con frase + Corte diagonal de retrato */}
+        {/* CARA FRONTAL */}
         <div className={`pcard-face pcard-face--front pcard-theme--${character.id}`}>
           <div className="pcard-front-artwork">
             <span className="pcard-block pcard-block--a" />
@@ -338,7 +334,7 @@ export function SuspectCard({
           </div>
         </div>
 
-        {/* CARA TRASERA: Retrato invertido a la izquierda + Nota de Poder */}
+        {/* CARA TRASERA */}
         <div className={`pcard-face pcard-face--back pcard-theme--${character.id}`}>
           <div className="pcard-portrait-wedge pcard-portrait-wedge--left">
             <SuspectPortrait char={character} />
@@ -348,25 +344,47 @@ export function SuspectCard({
             <div className="pcard-power-slip">
               <p className="pcard-power-text">{character.powerDescription}</p>
             </div>
+            <div className="pcard-reminder-slip">
+              <span>Voltea esta carta después de usar tu poder</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Botón inferior exclusivo para elegir (o inspeccionar) el personaje */}
-      <button
-        type="button"
-        onClick={onSelect}
-        className={[
-          'pcard-select-btn',
-          isMine ? 'pcard-select-btn--mine' : '',
-          isTakenByOther ? 'pcard-select-btn--taken' : ''
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        {isMine ? <UserCheck size={14} /> : !isTakenByOther ? <Check size={14} /> : null}
-        <span>{buttonLabel}</span>
-      </button>
+      {/* Dos botones inferiores: Elegir + Ver Biografía */}
+      <div className="pcard-bottom-actions">
+        <button
+          type="button"
+          disabled={isChooseDisabled}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
+          className={`pcard-choose-btn ${isMine ? 'pcard-choose-btn--mine' : ''}`}
+        >
+          {isTakenByOther ? <Lock size={13} /> : <Check size={13} />}
+          <span>
+            {isMine
+              ? 'Elegido'
+              : ownerName
+                ? `De ${ownerName}`
+                : 'Elegir'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenBio();
+          }}
+          className="pcard-bio-btn"
+          aria-label={`Ver biografía de ${character.name}`}
+        >
+          <BookOpen size={13} />
+          <span>Ver Biografía</span>
+        </button>
+      </div>
     </article>
   );
 }
