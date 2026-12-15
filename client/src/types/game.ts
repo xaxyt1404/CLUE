@@ -137,7 +137,7 @@ export const MAP_OPTIONS: MapOption[] = [
   {
     id: 'mansion',
     name: 'Mansión Tudor',
-    subtitle: 'El clásico recinto de gala con pasillos amplios y jardín central',
+    subtitle: 'Salones privados, observatorio de cristal y pasadizos ocultos',
     roomsCount: 9,
     poolLocation: 'Piscina en el patio central'
   },

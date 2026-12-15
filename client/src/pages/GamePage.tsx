@@ -6,31 +6,26 @@ import {
   useSearchParams
 } from 'react-router-dom';
 import {
-  Clock,
-  Sparkles,
-  BookOpen,
   MessageSquare,
   ZoomIn,
   ZoomOut,
-  RotateCcw,
   ArrowLeft,
   Send,
   X,
-  Footprints,
-  Crosshair,
-  Maximize2
+  Footprints
 } from 'lucide-react';
 import {
   CHARACTERS,
-  MAP_OPTIONS,
   WEAPONS,
   INTRIGUE_ACTION_TEMPLATES,
-  type IntrigueCard
+  type IntrigueCard as IntrigueCardData
 } from '../types/game';
 import { getBoardByMapId, type BoardDoor } from '../data/boards';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
 import { Dice3D } from '../components/Dice3D';
 import { RoomFurniture } from '../components/RoomFurniture';
+import { IntrigueCard } from '../components/IntrigueCard';
+import { DetectiveNotepad, type NotepadMarks } from '../components/DetectiveNotepad';
 import '../styles/GamePage.css';
 
 interface GameLocationState {
@@ -75,6 +70,22 @@ function rollFairDie(): number {
   const array = new Uint32Array(1);
   crypto.getRandomValues(array);
   return (array[0] % 6) + 1;
+}
+
+function shuffleDeck<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    let j = 0;
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const rand = new Uint32Array(1);
+      crypto.getRandomValues(rand);
+      j = rand[0] % (i + 1);
+    } else {
+      j = Math.floor(Math.random() * (i + 1));
+    }
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 function keyOf(x: number, y: number): string {
@@ -159,11 +170,6 @@ function buildBoardDoorRule(
   return `${selector} { left: calc(${(door.x / cols) * 100}% - 3px); top: ${(door.y / rows) * 100}%; width: 6px; height: ${cellH}%; }`;
 }
 
-function getDefaultFollowZoom(): number {
-  if (typeof window === 'undefined') return 1.55;
-  return window.innerWidth < 768 ? 1.95 : 1.55;
-}
-
 function getSharedTileOffset(
   index: number,
   total: number
@@ -188,7 +194,11 @@ export function GamePage() {
   const navState = (location.state as GameLocationState | null) ?? {};
   const mapId = searchParams.get('map') ?? navState.mapId ?? 'mansion';
   const board = useMemo(() => getBoardByMapId(mapId), [mapId]);
-  const mapMeta = MAP_OPTIONS.find((m) => m.id === mapId) ?? MAP_OPTIONS[0];
+
+  const roomNames = useMemo(
+    () => (board.rooms ?? []).map((r) => formatRoomName(r)),
+    [board.rooms]
+  );
 
   const myCharId = navState.myCharacterId ?? 'scarlett';
   const myChar = CHARACTERS.find((c) => c.id === myCharId) ?? CHARACTERS[0];
@@ -221,8 +231,8 @@ export function GamePage() {
   });
 
   // Mazo barajado de 26 cartas (8 de Tiempo + 18 de Acción)
-  const [intrigueDeck, setIntrigueDeck] = useState<IntrigueCard[]>(() => {
-    const timeCards: IntrigueCard[] = Array.from({ length: 8 }, (_, i) => ({
+  const [intrigueDeck, setIntrigueDeck] = useState<IntrigueCardData[]>(() => {
+    const timeCards: IntrigueCardData[] = Array.from({ length: 8 }, (_, i) => ({
       id: `time-${i + 1}`,
       type: 'TIME',
       title: 'Carta de Tiempo',
@@ -230,19 +240,19 @@ export function GamePage() {
       description: 'Avanza el reloj global. Quien robe la 8.ª carta queda eliminado.'
     }));
 
-    const actionCards: IntrigueCard[] = [];
+    const actionCards: IntrigueCardData[] = [];
     INTRIGUE_ACTION_TEMPLATES.forEach((tpl, idx) => {
-      const copies = idx === 0 ? 4 : 2;
+      const copies = tpl.title === 'Toma otro turno' ? 4 : 2;
       for (let c = 0; c < copies; c++) {
         actionCards.push({ ...tpl, id: `act-${idx}-${c}` });
       }
     });
 
-    return [...timeCards, ...actionCards].sort(() => Math.random() - 0.5);
+    return shuffleDeck([...timeCards, ...actionCards]);
   });
 
   const [timeRevealed, setTimeRevealed] = useState<number>(0);
-  const [myIntrigueHand, setMyIntrigueHand] = useState<IntrigueCard[]>([]);
+  const [myIntrigueHand, setMyIntrigueHand] = useState<IntrigueCardData[]>([]);
   const [isEliminated, setIsEliminated] = useState(false);
 
   // Modales de juego
@@ -263,40 +273,35 @@ export function GamePage() {
   );
 
   const [intrigueFanOpen, setIntrigueFanOpen] = useState(false);
-  const [revealedDrawnCard, setRevealedDrawnCard] = useState<IntrigueCard | null>(
-    null
-  );
+  const [revealedDrawnCard, setRevealedDrawnCard] =
+    useState<IntrigueCardData | null>(null);
 
-  // Cámara y zoom
-  const [cameraMode, setCameraMode] = useState<'follow' | 'overview'>('follow');
-  const [zoom, setZoom] = useState<number>(() => getDefaultFollowZoom());
+  // Zoom y desplazamiento manual del tablero
+  const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const dragRef = useRef<{
     dragging: boolean;
-    moved: boolean;
     startX: number;
     startY: number;
     origX: number;
     origY: number;
   }>({
     dragging: false,
-    moved: false,
     startX: 0,
     startY: 0,
     origX: 0,
     origY: 0
   });
 
-  const boardCanvasRef = useRef<HTMLDivElement | null>(null);
   const dynamicStyleRef = useRef<HTMLStyleElement | null>(null);
 
   const [activeDrawer, setActiveDrawer] = useState<
     'none' | 'notes' | 'rumors' | 'intrigue' | 'chat'
   >('none');
 
-  const [notesState, setNotesState] = useState<Record<string, string>>({});
+  const [notesState, setNotesState] = useState<NotepadMarks>({});
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -316,9 +321,12 @@ export function GamePage() {
     setIntrigueFanOpen(true);
   }, [intrigueDeck.length, isEliminated]);
 
-  const handlePickFanCard = () => {
+  const handlePickFanCard = (pickIndex = 0) => {
     if (intrigueDeck.length === 0) return;
-    const [drawn, ...rest] = intrigueDeck;
+    const safeIndex = Math.max(0, Math.min(pickIndex, intrigueDeck.length - 1));
+    const drawn = intrigueDeck[safeIndex];
+    const rest = intrigueDeck.filter((_, idx) => idx !== safeIndex);
+
     setIntrigueDeck(rest);
     setRevealedDrawnCard(drawn);
 
@@ -343,36 +351,6 @@ export function GamePage() {
       setMyIntrigueHand((prev) => [...prev, drawn]);
     }
   };
-
-  const focusOnCoords = useCallback(
-    (tileX: number, tileY: number, customZoom?: number) => {
-      const canvasEl = boardCanvasRef.current;
-      if (!canvasEl) return;
-
-      const targetZoom = customZoom ?? getDefaultFollowZoom();
-      const baseWidth = canvasEl.clientWidth;
-      const baseHeight = canvasEl.clientHeight;
-      if (baseWidth === 0 || baseHeight === 0) return;
-
-      const normX = (tileX + 0.5) / board.cols - 0.5;
-      const normY = (tileY + 0.5) / board.rows - 0.5;
-
-      setZoom(targetZoom);
-      setPan({
-        x: Math.round(-normX * baseWidth * targetZoom),
-        y: Math.round(-normY * baseHeight * targetZoom)
-      });
-    },
-    [board.cols, board.rows]
-  );
-
-  useEffect(() => {
-    if (cameraMode !== 'follow' || !myToken) return;
-    const frameId = requestAnimationFrame(() => {
-      focusOnCoords(myToken.x, myToken.y);
-    });
-    return () => cancelAnimationFrame(frameId);
-  }, [cameraMode, myToken?.x, myToken?.y, focusOnCoords]);
 
   const gridMeta = useMemo(() => {
     const insideRoom = new Set<string>();
@@ -435,10 +413,9 @@ export function GamePage() {
 
   const dynamicBoardCss = useMemo(() => {
     const poolPoly = getBoxPolygon(board.pool);
-    const tiltDeg = cameraMode === 'follow' && !isDragging ? 5 : 0;
 
     const rules: string[] = [
-      `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotateX(${tiltDeg}deg); }`,
+      `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}); }`,
       `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`,
       `.board-pool--dynamic { left: ${(board.pool.x / board.cols) * 100}%; top: ${(board.pool.y / board.rows) * 100}%; width: ${(board.pool.w / board.cols) * 100}%; height: ${(board.pool.h / board.rows) * 100}%; clip-path: ${buildPolygonClipPath(poolPoly, board.pool)}; }`
     ];
@@ -483,7 +460,7 @@ export function GamePage() {
     });
 
     return rules.join('\n');
-  }, [board, pan.x, pan.y, zoom, tokens, tokenGrouping, cameraMode, isDragging]);
+  }, [board, pan.x, pan.y, zoom, tokens, tokenGrouping]);
 
   useEffect(() => {
     if (dynamicStyleRef.current) {
@@ -491,13 +468,6 @@ export function GamePage() {
     }
   }, [dynamicBoardCss]);
 
-  // Motor BFS de movimiento:
-  // 1. Solo vertical/horizontal (prohibidas diagonales).
-  // 2. Fichas comparten casillas del pasillo sin bloquearse.
-  // 3. Entrar a una habitación consume 1 paso adicional respecto a su puerta.
-  // 4. Solo se sacrifican pasos sobrantes en casillas (?) o habitaciones VACÍAS para iniciar rumor.
-  // 5. Habitaciones con >= 2 puertas pueden cruzarse como atajo (1 paso entrar + 1 paso salir por otra puerta).
-  // 6. Pasadizos secretos consumen 1 paso (1 paso cruzar + 1 paso salir si sigues caminando).
   const reachableTiles = useMemo(() => {
     if (
       turnPhase !== 'MOVING' ||
@@ -517,7 +487,6 @@ export function GamePage() {
       if (myToken.inRoomId === board.pool.id) return validTargets;
       const currentRoom = board.rooms.find((r) => r.id === myToken.inRoomId);
 
-      // Salida normal por puertas de la habitación actual (consume 1 paso)
       (currentRoom?.doors ?? []).forEach((door) => {
         const k = keyOf(door.x, door.y);
         visited.set(k, 1);
@@ -529,7 +498,6 @@ export function GamePage() {
         });
       });
 
-      // Uso de pasadizo secreto (consume 1 paso para llegar a la sala destino)
       if (currentRoom?.secretPassageTo && stepsRemaining >= 1) {
         const destRoom = board.rooms.find(
           (r) => r.id === currentRoom.secretPassageTo
@@ -670,15 +638,12 @@ export function GamePage() {
     setTurnPhase('ROLLING');
     setActiveDrawer('none');
 
-    // 1. Giro 3D de 2 segundos aterrizando en [d1, d2] en el centro
     setTimeout(() => {
       setTurnPhase('SHOWING_RESULT');
 
-      // 2. Pausa breve mostrando el resultado detenido en el centro antes de volver a la esquina
       setTimeout(() => {
         setStepsRemaining(total);
         setTurnPhase('MOVING');
-        setCameraMode('follow');
 
         const gotIntrigue = d1 === 1;
         setMessages((prev) => [
@@ -699,10 +664,8 @@ export function GamePage() {
     }, 2000);
   };
 
-  // Clic en una habitación o Piscina iluminada
   const handleEnterRoom = (targetRoomId: string) => {
     if (!reachableTiles.has(`room:${targetRoomId}`) || isEliminated) return;
-    setCameraMode('follow');
 
     if (targetRoomId === board.pool.id) {
       const cx = board.pool.x + Math.floor(board.pool.w / 2);
@@ -778,14 +741,12 @@ export function GamePage() {
     }
   };
 
-  // Clic en una casilla de pasillo iluminada
   const handleCellClick = (x: number, y: number) => {
     const k = keyOf(x, y);
     if (!reachableTiles.has(k) || isEliminated) return;
 
     const isIntrigue = gridMeta.intrigueSet.has(k);
     const isDoorway = gridMeta.doorToRooms.has(k);
-    setCameraMode('follow');
 
     setTokens((prev) =>
       prev.map((t) =>
@@ -819,7 +780,6 @@ export function GamePage() {
     }
   };
 
-  // Botón HUD para usar el pasadizo secreto consumiendo 1 paso
   const handleUseSecretPassage = () => {
     if (
       turnPhase !== 'MOVING' ||
@@ -844,7 +804,6 @@ export function GamePage() {
     const cx = destRoom.x + Math.floor(destRoom.w / 2);
     const cy = destRoom.y + Math.floor(destRoom.h / 2);
 
-    setCameraMode('follow');
     setTokens((prev) =>
       prev.map((t) =>
         t.charId === myCharId
@@ -882,7 +841,6 @@ export function GamePage() {
     }
   };
 
-  // Permite iniciar rumor en la habitación actual sacrificando los pasos restantes (solo si está vacía)
   const handleInitiateRumorNow = () => {
     if (turnPhase !== 'MOVING' || !myToken?.inRoomId || isEliminated) return;
     const room = board.rooms.find((r) => r.id === myToken.inRoomId);
@@ -961,29 +919,6 @@ export function GamePage() {
     setDiceValues([null, null]);
     setStepsRemaining(0);
     setTurnPhase('READY_TO_ROLL');
-    setCameraMode('follow');
-  };
-
-  const toggleCameraMode = () => {
-    if (cameraMode === 'follow') {
-      setCameraMode('overview');
-      setZoom(1);
-      setPan({ x: 0, y: 0 });
-    } else {
-      setCameraMode('follow');
-      if (myToken) {
-        focusOnCoords(myToken.x, myToken.y);
-      }
-    }
-  };
-
-  const cycleNoteCell = (itemKey: string) => {
-    const order = ['', 'X', '?', '!'];
-    setNotesState((prev) => {
-      const current = prev[itemKey] ?? '';
-      const next = order[(order.indexOf(current) + 1) % order.length];
-      return { ...prev, [itemKey]: next };
-    });
   };
 
   const handleSendChat = (e: React.FormEvent) => {
@@ -1010,7 +945,6 @@ export function GamePage() {
     setIsDragging(true);
     dragRef.current = {
       dragging: true,
-      moved: false,
       startX: e.clientX,
       startY: e.clientY,
       origX: pan.x,
@@ -1022,10 +956,6 @@ export function GamePage() {
     if (!dragRef.current.dragging) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
-    if (!dragRef.current.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
-      dragRef.current.moved = true;
-      setCameraMode('overview');
-    }
     setPan({
       x: dragRef.current.origX + dx,
       y: dragRef.current.origY + dy
@@ -1045,7 +975,6 @@ export function GamePage() {
 
   const handleWheelZoom = (e: React.WheelEvent<HTMLElement>) => {
     const step = e.deltaY < 0 ? 0.14 : -0.14;
-    setCameraMode('overview');
     setZoom((z) => Math.min(2.4, Math.max(0.85, +(z + step).toFixed(2))));
   };
 
@@ -1131,10 +1060,9 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() => {
-              setCameraMode('overview');
-              setZoom((z) => Math.max(0.85, +(z - 0.15).toFixed(2)));
-            }}
+            onClick={() =>
+              setZoom((z) => Math.max(0.85, +(z - 0.15).toFixed(2)))
+            }
             aria-label="Alejar tablero"
           >
             <ZoomOut size={15} />
@@ -1143,37 +1071,24 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() => {
-              setCameraMode('overview');
-              setZoom((z) => Math.min(2.4, +(z + 0.15).toFixed(2)));
-            }}
+            onClick={() =>
+              setZoom((z) => Math.min(2.4, +(z + 0.15).toFixed(2)))
+            }
             aria-label="Acercar tablero"
           >
             <ZoomIn size={15} />
-          </button>
-          <button
-            type="button"
-            className="game-zoom-btn"
-            onClick={() => {
-              setCameraMode('follow');
-              if (myToken) {
-                focusOnCoords(myToken.x, myToken.y);
-              }
-            }}
-            aria-label="Centrar en mi ficha"
-            title="Centrar en mi ficha"
-          >
-            <RotateCcw size={14} />
           </button>
         </div>
       </header>
 
       <aside className="hud-time-deck" aria-label="Mazo de Tiempo">
-        <div className="hud-time-card">
-          <Clock size={18} className="hud-time-icon" />
-          <span className="hud-time-label">TIEMPO</span>
-          <strong className="hud-time-count">{timeRevealed}/8</strong>
-        </div>
+        <IntrigueCard
+          variant="time"
+          size="xs"
+          timeStep={timeRevealed}
+          maxTimeSteps={8}
+        />
+        <span className="hud-time-label">TIEMPO</span>
       </aside>
 
       <div
@@ -1183,8 +1098,8 @@ export function GamePage() {
         <button
           type="button"
           className={`hud-dice-trigger ${turnPhase === 'READY_TO_ROLL' && !isEliminated
-              ? 'hud-dice-trigger--active'
-              : ''
+            ? 'hud-dice-trigger--active'
+            : ''
             }`}
           onClick={handleRollTurnDice}
           disabled={turnPhase !== 'READY_TO_ROLL' || isEliminated}
@@ -1194,14 +1109,14 @@ export function GamePage() {
               value={diceValues[0]}
               rolling={turnPhase === 'ROLLING'}
               intrigueOnOne
-              size={isDiceCentered ? 'md' : 'sm'}
+              size="md"
               dieIndex={0}
               rollCount={rollCount}
             />
             <Dice3D
               value={diceValues[1]}
               rolling={turnPhase === 'ROLLING'}
-              size={isDiceCentered ? 'md' : 'sm'}
+              size="md"
               dieIndex={1}
               rollCount={rollCount}
             />
@@ -1225,43 +1140,24 @@ export function GamePage() {
           )}
       </div>
 
-      <aside className="hud-intrigue-dock">
-        <button
-          type="button"
-          className={`hud-deck-card hud-deck-card--intrigue ${activeDrawer === 'intrigue' ? 'hud-deck-card--open' : ''
-            }`}
+      {/* Mazo de Intriga lateral usando diseño de carta */}
+      <aside className="hud-intrigue-dock" aria-label="Mazo de Intriga">
+        <IntrigueCard
+          variant="back"
+          size="xs"
+          badgeText={String(myIntrigueHand.length)}
+          playable={myIntrigueHand.length > 0}
+          className={activeDrawer === 'intrigue' ? 'icard--open' : ''}
           onClick={() =>
             setActiveDrawer((d) => (d === 'intrigue' ? 'none' : 'intrigue'))
           }
-        >
-          <Sparkles size={18} />
-          <span className="hud-deck-title">INTRIGA</span>
-          <span className="hud-deck-badge">{myIntrigueHand.length}</span>
-        </button>
+        />
+        <span className="hud-intrigue-remaining">
+          {intrigueDeck.length === 1
+            ? 'queda 1 carta de intriga'
+            : `quedan ${intrigueDeck.length} cartas de intriga`}
+        </span>
       </aside>
-
-      <button
-        type="button"
-        className="hud-camera-pill"
-        onClick={toggleCameraMode}
-        title={
-          cameraMode === 'follow'
-            ? 'Ver tablero completo'
-            : 'Enfocar mi ficha'
-        }
-      >
-        {cameraMode === 'follow' ? (
-          <>
-            <Maximize2 size={13} />
-            <span>Mapa</span>
-          </>
-        ) : (
-          <>
-            <Crosshair size={13} />
-            <span>Mi Ficha</span>
-          </>
-        )}
-      </button>
 
       <section
         className={`board-viewport ${isDragging ? 'board-viewport--dragging' : ''
@@ -1274,10 +1170,7 @@ export function GamePage() {
       >
         <style ref={dynamicStyleRef} />
 
-        <div
-          ref={boardCanvasRef}
-          className="board-canvas board-canvas--dynamic"
-        >
+        <div className="board-canvas board-canvas--dynamic">
           {/* 1. Cuadrícula base de pasillos */}
           <div className="board-grid board-grid--dynamic">
             {Array.from({ length: board.rows }, (_, y) =>
@@ -1375,8 +1268,8 @@ export function GamePage() {
               handleEnterRoom(board.pool.id)
             }
             className={`board-room-box board-room-box--pool board-pool--dynamic ${reachableTiles.has(`room:${board.pool.id}`)
-                ? 'board-room-box--reachable'
-                : ''
+              ? 'board-room-box--reachable'
+              : ''
               }`}
           >
             <RoomFurniture theme="pool" />
@@ -1459,14 +1352,34 @@ export function GamePage() {
       <footer className="hud-bottom-dock">
         <button
           type="button"
-          className={`hud-side-btn ${activeDrawer === 'notes' ? 'hud-side-btn--active' : ''
+          className={`hud-notepad-card-btn ${activeDrawer === 'notes' ? 'hud-notepad-card-btn--active' : ''
             }`}
           onClick={() =>
             setActiveDrawer((d) => (d === 'notes' ? 'none' : 'notes'))
           }
+          aria-label="Abrir Bloc de Notas"
+          title="Bloc de Notas"
         >
-          <BookOpen size={18} />
-          <span>Bloc de Notas</span>
+          <svg
+            viewBox="0 0 120 120"
+            className="hud-notepad-card-svg"
+            aria-hidden="true"
+          >
+            <rect className="notepad-icon-bg" x="4" y="4" width="112" height="112" rx="18" />
+            <rect className="notepad-icon-book" x="34" y="18" width="62" height="84" rx="9" />
+            <rect className="notepad-icon-ring" x="19" y="27" width="21" height="9" rx="4.5" />
+            <rect className="notepad-icon-ring" x="19" y="42" width="21" height="9" rx="4.5" />
+            <rect className="notepad-icon-ring" x="19" y="57" width="21" height="9" rx="4.5" />
+            <rect className="notepad-icon-ring" x="19" y="72" width="21" height="9" rx="4.5" />
+            <rect className="notepad-icon-ring" x="19" y="87" width="21" height="9" rx="4.5" />
+            <circle className="notepad-icon-lens-outer" cx="66" cy="58" r="21" />
+            <circle className="notepad-icon-lens-inner" cx="66" cy="58" r="13.5" />
+            <path className="notepad-icon-glint" d="M66 49.5 A8.5 8.5 0 0 1 74.5 58" />
+            <path
+              className="notepad-icon-handle"
+              d="M81.5 73.5 L98.5 90.5 A6.2 6.2 0 0 1 89.7 99.3 L72.7 82.3 Z"
+            />
+          </svg>
         </button>
 
         <button
@@ -1485,93 +1398,43 @@ export function GamePage() {
 
         <button
           type="button"
-          className={`hud-side-btn ${activeDrawer === 'chat' ? 'hud-side-btn--active' : ''
+          className={`hud-side-btn hud-side-btn--icon ${activeDrawer === 'chat' ? 'hud-side-btn--active' : ''
             }`}
           onClick={() =>
             setActiveDrawer((d) => (d === 'chat' ? 'none' : 'chat'))
           }
+          aria-label="Abrir Chat"
+          title="Chat"
         >
           <MessageSquare size={18} />
-          <span>Chat</span>
         </button>
       </footer>
 
       {/* Drawer: Bloc de Notas */}
       {activeDrawer === 'notes' && (
-        <div className="game-drawer game-drawer--paper">
+        <div className="game-drawer game-drawer--notepad">
           <div className="game-drawer-header">
             <div>
-              <h2 className="game-drawer-title">Libreta de Detective</h2>
+              <h2 className="game-drawer-title">Libreta de Pistas</h2>
               <p className="game-drawer-sub">
-                Registro 100% manual • Toca una casilla para marcar (X / ? / !)
+                Toca una pista para tacharla o volver a habilitarla
               </p>
             </div>
             <button
               type="button"
               className="game-drawer-close"
               onClick={() => setActiveDrawer('none')}
+              aria-label="Cerrar bloc de notas"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="notes-scroll">
-            <div className="notes-group">
-              <h3 className="notes-group-title">Sospechosos</h3>
-              {CHARACTERS.map((c) => {
-                const k = `char-${c.id}`;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    className="notes-row"
-                    onClick={() => cycleNoteCell(k)}
-                  >
-                    <span>{c.name}</span>
-                    <span className="notes-mark">{notesState[k] ?? ''}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="notes-group">
-              <h3 className="notes-group-title">Armas</h3>
-              {WEAPONS.map((w) => {
-                const k = `weapon-${w}`;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    className="notes-row"
-                    onClick={() => cycleNoteCell(k)}
-                  >
-                    <span>{w}</span>
-                    <span className="notes-mark">{notesState[k] ?? ''}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="notes-group">
-              <h3 className="notes-group-title">
-                Habitaciones ({mapMeta.name})
-              </h3>
-              {(board.rooms ?? []).map((r) => {
-                const k = `room-${r.id}`;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    className="notes-row"
-                    onClick={() => cycleNoteCell(k)}
-                  >
-                    <span>{formatRoomName(r)}</span>
-                    <span className="notes-mark">{notesState[k] ?? ''}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <DetectiveNotepad
+            rooms={roomNames}
+            marks={notesState}
+            onMarksChange={setNotesState}
+          />
         </div>
       )}
 
@@ -1582,7 +1445,7 @@ export function GamePage() {
             <div>
               <h2 className="game-drawer-title">Tus Cartas de Rumor</h2>
               <p className="game-drawer-sub">
-                Solo tú puedes ver estas pistas (anótalas manualmente en tu bloc)
+                Solo tú puedes ver estas pistas
               </p>
             </div>
             <button
@@ -1608,35 +1471,25 @@ export function GamePage() {
       {activeDrawer === 'intrigue' && (
         <div className="game-drawer">
           <div className="game-drawer-header">
-            <div>
-              <h2 className="game-drawer-title">Cartas de Intriga en Mano</h2>
-              <p className="game-drawer-sub">
-                Se iluminan únicamente en su ventana de activación válida
-              </p>
-            </div>
+            <h2 className="game-drawer-title">Cartas de Intriga en Mano</h2>
             <button
               type="button"
               className="game-drawer-close"
               onClick={() => setActiveDrawer('none')}
+              aria-label="Cerrar cartas de intriga"
             >
               <X size={18} />
             </button>
           </div>
-          {myIntrigueHand.length === 0 ? (
-            <p className="game-drawer-sub">
-              Aún no tienes cartas de acción. Caen al sacar ? en el dado o pisar
-              una casilla ?.
-            </p>
-          ) : (
+          {myIntrigueHand.length > 0 && (
             <div className="hand-cards-grid">
               {myIntrigueHand.map((card) => (
-                <div key={card.id} className="intrigue-hand-card">
-                  <strong className="intrigue-hand-title">{card.title}</strong>
-                  <span className="intrigue-hand-timing">{card.timing}</span>
-                  <span className="intrigue-hand-timing">
-                    {card.description}
-                  </span>
-                </div>
+                <IntrigueCard
+                  key={card.id}
+                  variant="action"
+                  card={card}
+                  size="sm"
+                />
               ))}
             </div>
           )}
@@ -1839,36 +1692,29 @@ export function GamePage() {
         <div className="game-modal-backdrop">
           <div className="game-modal-card">
             <h3 className="game-modal-title">Roba una Carta de Intriga</h3>
-            <p className="game-modal-sub">
-              Quedan {intrigueDeck.length} cartas en el mazo (incluye cartas de
-              Tiempo).
-            </p>
 
             {!revealedDrawnCard ? (
               <div className="intrigue-fan-row">
-                {[0, 1, 2, 3, 4].map((idx) => (
-                  <button
+                {intrigueDeck.slice(0, 5).map((_, idx) => (
+                  <IntrigueCard
                     key={idx}
-                    type="button"
-                    onClick={handlePickFanCard}
+                    variant="back"
+                    size="md"
                     className={`intrigue-fan-card intrigue-fan-card--${idx}`}
-                  >
-                    ?
-                  </button>
+                    onClick={() => handlePickFanCard(idx)}
+                  />
                 ))}
               </div>
             ) : (
-              <div
-                className={`intrigue-revealed-box ${revealedDrawnCard.type === 'TIME'
-                    ? 'intrigue-revealed-box--time'
-                    : ''
-                  }`}
-              >
-                <span className="intrigue-revealed-tag">
-                  {revealedDrawnCard.timing}
-                </span>
-                <h4>{revealedDrawnCard.title}</h4>
-                <p>{revealedDrawnCard.description}</p>
+              <div className="intrigue-revealed-stage">
+                <IntrigueCard
+                  variant={revealedDrawnCard.type === 'TIME' ? 'time' : 'action'}
+                  card={revealedDrawnCard}
+                  size="lg"
+                  timeStep={
+                    revealedDrawnCard.type === 'TIME' ? timeRevealed : undefined
+                  }
+                />
                 <button
                   type="button"
                   onClick={() => setIntrigueFanOpen(false)}

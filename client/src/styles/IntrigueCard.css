@@ -1,0 +1,328 @@
+.icard {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--icard-radius);
+  background: var(--icard-frame);
+  box-shadow: var(--shadow-card);
+  color: var(--icard-ink);
+  text-align: left;
+  overflow: hidden;
+  container-type: inline-size;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+button.icard:not(:disabled) {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.icard:not(:disabled):hover {
+    transform: translateY(-0.25rem);
+  }
+}
+
+.icard--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.icard--playable {
+  box-shadow:
+    0 0 0 0.16rem var(--accent-gold),
+    0 0 14px var(--accent-gold-ring);
+}
+
+/* Tamaños: solo cambia el ancho, el alto sale del aspect-ratio */
+.icard--xs {
+  width: 6.4rem;
+  border-radius: 0.5rem;
+}
+
+.icard--sm {
+  width: 10.5rem;
+  border-radius: 0.6rem;
+}
+
+.icard--md {
+  width: 100%;
+}
+
+.icard--lg {
+  width: min(100%, 24rem);
+}
+
+@media (max-width: 640px) {
+  .icard--sm {
+    width: min(100%, 14.5rem);
+  }
+}
+
+/* Hoja interior (deja el borde blanco de la carta) */
+.icard-sheet {
+  position: absolute;
+  inset: 2.2cqw;
+  border-radius: 3.6cqw;
+  background: var(--icard-paper);
+  overflow: hidden;
+}
+
+/* ---------- Pregunta gigante ---------- */
+.icard-qmark {
+  position: absolute;
+  fill: var(--icard-ink);
+  filter: drop-shadow(0.6cqw 1cqw 0.9cqw var(--icard-shadow-color));
+}
+
+.icard-qmark--front {
+  left: 3cqw;
+  top: 3cqw;
+  height: 96%;
+  width: 36cqw;
+}
+
+.icard-qmark--back {
+  right: -3cqw;
+  top: -4cqw;
+  height: 82%;
+  width: 36cqw;
+}
+
+/* ---------- Franja diagonal ---------- */
+.icard-slash {
+  position: absolute;
+  inset: 0;
+  background: var(--icard-gray-light);
+  filter: drop-shadow(0 0 0.8cqw var(--icard-shadow-color));
+}
+
+.icard-slash--back {
+  clip-path: polygon(86% 0, 89% 0, 65% 100%, 62% 100%);
+}
+
+.icard-slash--action {
+  clip-path: polygon(41% 0, 44% 0, 30% 100%, 27% 100%);
+}
+
+.icard-slash--time {
+  clip-path: polygon(52% 0, 55% 0, 37% 100%, 34% 100%);
+}
+
+/* ---------- Paneles recortados en diagonal ---------- */
+.icard-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.icard-pane--right {
+  background: linear-gradient(
+    135deg,
+    var(--icard-pane-light) 0%,
+    var(--icard-gray-light) 55%,
+    var(--icard-gray-mid) 100%
+  );
+  clip-path: polygon(44% 0, 100% 0, 100% 100%, 30% 100%);
+}
+
+.icard-pane--dark {
+  background: linear-gradient(
+    120deg,
+    var(--icard-gray-dark) 0%,
+    var(--icard-gray-mid) 100%
+  );
+  clip-path: polygon(0 0, 52% 0, 34% 100%, 0 100%);
+}
+
+/* Números romanos difuminados al fondo */
+.icard-ghost {
+  position: absolute;
+  top: -30%;
+  left: -20%;
+  width: 95%;
+  height: 160%;
+  transform: rotate(-14deg);
+  opacity: 0.4;
+  filter: blur(0.25cqw);
+}
+
+/* ---------- Reloj ---------- */
+.icard-clock {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.icard-clock-num {
+  font-family: var(--font-roman);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--icard-ink);
+}
+
+.icard-clock--ghost .icard-clock-num {
+  fill: var(--icard-gray-mid);
+}
+
+.icard-clock-hand-min,
+.icard-clock-hand-hour {
+  stroke: var(--icard-ink);
+  stroke-linecap: round;
+}
+
+.icard-clock-hand-min {
+  stroke-width: 2.2;
+}
+
+.icard-clock-hand-hour {
+  stroke-width: 3.2;
+}
+
+.icard-clock-cap {
+  fill: var(--icard-ink);
+}
+
+/* Foto inclinada del reloj (carta de Tiempo) */
+.icard-photo {
+  position: absolute;
+  top: 50%;
+  right: 6cqw;
+  width: 42%;
+  height: 80%;
+  border: 1.6cqw solid var(--icard-paper);
+  background: linear-gradient(
+    160deg,
+    var(--icard-clock-warm-a) 0%,
+    var(--icard-clock-warm-b) 100%
+  );
+  box-shadow: var(--icard-shadow-note);
+  overflow: hidden;
+  transform: translateY(-50%) rotate(8deg);
+}
+
+/* ---------- Nota inclinada (carta de Acción) ---------- */
+.icard-note {
+  position: absolute;
+  top: 50%;
+  right: 3cqw;
+  width: 49%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  padding: 3cqw 3cqw 2.6cqw;
+  background: var(--icard-paper);
+  color: var(--icard-ink);
+  box-shadow: var(--icard-shadow-note);
+  transform: translateY(-50%) rotate(7deg);
+}
+
+.icard-note-effect {
+  margin: 0;
+  font-family: var(--font-handwritten);
+  font-size: max(0.5rem, 6.2cqw);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.icard-note-title {
+  padding-top: 1.6cqw;
+  border-top: 0.3cqw solid var(--icard-ink);
+  font-family: var(--font-heading);
+  font-size: max(0.4rem, 3.2cqw);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* En miniatura se quita la línea divisoria del título */
+.icard--xs .icard-note-title {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ---------- Dorso ---------- */
+.icard-dark-panel {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    var(--icard-gray-dark) 0%,
+    var(--icard-ink) 100%
+  );
+  clip-path: polygon(0 0, 86% 0, 62% 100%, 0 100%);
+  overflow: hidden;
+}
+
+.icard-frame {
+  position: absolute;
+  border: 1cqw solid var(--icard-paper);
+  background: linear-gradient(
+    150deg,
+    var(--icard-gray-light) 0%,
+    var(--icard-gray-mid) 100%
+  );
+  box-shadow: var(--icard-shadow-note);
+}
+
+.icard-frame--a {
+  left: 3cqw;
+  bottom: 4cqw;
+  width: 34cqw;
+  height: 30cqw;
+  transform: rotate(-7deg);
+}
+
+.icard-frame--b {
+  left: 28cqw;
+  top: 3cqw;
+  width: 36cqw;
+  height: 33cqw;
+  transform: rotate(9deg);
+}
+
+.icard-back-logo {
+  position: absolute;
+  top: 50%;
+  left: 4cqw;
+  font-family: var(--font-logo);
+  font-size: 31cqw;
+  line-height: 0.8;
+  letter-spacing: 0.01em;
+  color: var(--icard-paper);
+  text-shadow: 0.4cqw 0.8cqw 1.4cqw var(--icard-shadow-color);
+  transform: translateY(-48%) rotate(-2deg);
+}
+
+.icard-back-label {
+  position: absolute;
+  right: 3cqw;
+  bottom: 3cqw;
+  font-family: var(--font-heading);
+  font-size: max(0.4rem, 5.2cqw);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--icard-navy);
+}
+
+/* ---------- Contador (mazo / carta de Tiempo) ---------- */
+.icard-count-pill {
+  position: absolute;
+  left: 3.5cqw;
+  bottom: 3cqw;
+  padding: 0.5cqw 2cqw;
+  border: 1px solid var(--accent-gold-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--accent-gold);
+  font-family: var(--font-evidence);
+  font-size: max(0.5rem, 4cqw);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}

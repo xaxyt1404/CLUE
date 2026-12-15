@@ -1,0 +1,216 @@
+/* ==========================================================
+   DetectiveNotepad — una sola columna de descarte por lista.
+   Tocar una fila la tacha; tocar otra vez la destaca.
+   Este archivo NO declara variables: solo usa las de varables.css
+   ========================================================== */
+
+.notepad {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 100%;
+  padding: 0.4rem 1.1rem 1.1rem;
+  border-radius: var(--notepad-radius);
+  background: var(--notepad-paper);
+  color: var(--notepad-ink);
+  box-shadow: var(--notepad-shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 1 columna en móvil, hasta 3 en pantallas anchas */
+.notepad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0 1.8rem;
+  align-items: start;
+}
+
+/* ---------- Encabezados de sección ---------- */
+.notepad-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.7rem 0.4rem 0.25rem;
+  border-bottom: 2px solid var(--notepad-ink);
+  background: var(--notepad-paper);
+  font-family: var(--font-handwritten);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.notepad-counter {
+  color: var(--notepad-muted);
+  font-size: 1.15rem;
+}
+
+/* ---------- Filas ---------- */
+.notepad-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notepad-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: var(--notepad-row-height);
+  padding: 0 0.4rem;
+  border: 0;
+  border-bottom: 1px dashed var(--notepad-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--transition-fast);
+}
+
+.notepad-row:active {
+  background: var(--notepad-press);
+}
+
+@media (hover: hover) {
+  .notepad-row:hover {
+    background: var(--notepad-hover);
+  }
+}
+
+.notepad-row:focus-visible {
+  outline: 2px solid var(--notepad-ink);
+  outline-offset: -2px;
+}
+
+/* ---------- Texto y tachón ---------- */
+.notepad-label {
+  position: relative;
+  font-family: var(--font-handwritten);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: color var(--notepad-strike-time) ease-out;
+}
+
+.notepad-label::after {
+  content: '';
+  position: absolute;
+  top: 54%;
+  right: -0.25em;
+  left: -0.25em;
+  height: 0.14em;
+  border-radius: 999px;
+  background: var(--notepad-strike);
+  transform: rotate(-1.6deg) scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--notepad-strike-time) ease-out;
+}
+
+.notepad-row--crossed .notepad-label {
+  color: var(--notepad-muted);
+}
+
+.notepad-row--crossed .notepad-label::after {
+  transform: rotate(-1.6deg) scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notepad-label,
+  .notepad-label::after {
+    transition: none;
+  }
+}
+
+/* ---------- Punto de color del sospechoso ---------- */
+.notepad-dot {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--notepad-ink);
+  border-radius: 50%;
+  transition: opacity var(--notepad-strike-time) ease-out;
+}
+
+.notepad-row--crossed .notepad-dot {
+  opacity: 0.4;
+}
+
+.notepad-dot--scarlett {
+  background: var(--char-scarlett);
+}
+
+.notepad-dot--mustard {
+  background: var(--char-mustard);
+}
+
+.notepad-dot--white {
+  background: var(--char-white);
+}
+
+.notepad-dot--green {
+  background: var(--char-green);
+}
+
+.notepad-dot--peacock {
+  background: var(--char-peacock);
+}
+
+.notepad-dot--plum {
+  background: var(--char-plum);
+}
+
+.notepad-dot--rose {
+  background: var(--char-rose);
+}
+
+.notepad-dot--brunette {
+  background: var(--char-brunette);
+}
+
+/* ---------- Pie: borrar todo (con doble toque) ---------- */
+.notepad-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.notepad-reset {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--notepad-ink);
+  border-radius: var(--notepad-radius);
+  background: transparent;
+  color: var(--notepad-ink);
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.notepad-reset--confirm {
+  border-color: var(--notepad-strike);
+  background: var(--notepad-strike);
+  color: var(--notepad-paper);
+}
+
+/* Texto solo para lectores de pantalla */
+.notepad-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

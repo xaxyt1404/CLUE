@@ -568,4 +568,39 @@
   --rf-pool-coping: #f8fafc;
   --rf-pool-stroke: #94a3b8;
   --rf-ladder: #e2e8f0;
+
+  --icard-radius: 0.9rem;
+  --icard-frame: #f6f5f1;
+  --icard-paper: #fdfcf9;
+  --icard-ink: #121212;
+  --icard-navy: #1b2036;
+  --icard-gray-dark: #2a2927;
+  --icard-gray-mid: #6a6863;
+  --icard-gray-light: #cfcec9;
+  --icard-pane-light: #e3e2de;
+  --icard-clock-warm-a: #f5ead0;
+  --icard-clock-warm-b: #c8a96e;
+  --icard-shadow-color: rgba(0, 0, 0, 0.38);
+  --icard-shadow-note: 0 0.35rem 0.9rem rgba(0, 0, 0, 0.35);
+  --font-handwritten: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  --font-logo: "Anton", Impact, sans-serif;
+  --font-roman: "Times New Roman", Georgia, serif;
+
+  --notepad-radius: 0.8rem;
+  --notepad-paper: #e9e8e4;
+  --notepad-ink: #1c1c1c;
+  --notepad-line: #b9b7b0;
+  --notepad-muted: #6f6d67;
+  --notepad-strike: #b3262e;
+  --notepad-hover: rgba(0, 0, 0, 0.05);
+  --notepad-press: rgba(0, 0, 0, 0.1);
+  --notepad-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.35);
+  --notepad-row-height: 2.9rem;
+  --notepad-strike-time: 0.18s;
+
+  --notepad-icon-card-bg: #ffffff;
+  --notepad-icon-ink: #09090b;
+  --notepad-icon-paper: #ffffff;
+  --notepad-icon-stroke-bold: 6.5;
+  --notepad-icon-stroke-fine: 3.4;
 }
