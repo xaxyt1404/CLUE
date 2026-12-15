@@ -3,120 +3,154 @@
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background-color: var(--bg-app);
-  background-image: var(--accent-glow);
   display: flex;
   flex-direction: column;
+  background: var(--game-page-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
   user-select: none;
 }
 
+/* =========================================
+   1. BARRA SUPERIOR (TOPBAR)
+   ========================================= */
 .game-topbar {
   position: relative;
   z-index: 20;
+  height: 3.1rem;
+  padding: 0 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.55rem 0.9rem;
-  background-color: var(--bg-wine-deep);
+  gap: 0.75rem;
+  background: var(--hud-topbar-bg);
   border-bottom: 1px solid var(--accent-gold-border);
+  backdrop-filter: blur(8px);
 }
 
 .game-exit-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface);
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--hud-btn-bg);
   color: var(--text-primary);
-  font-family: var(--font-evidence);
+  font-family: var(--font-heading);
   font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.game-exit-btn:hover {
+  border-color: var(--accent-gold);
+  background: var(--hud-btn-hover-bg);
 }
 
 .game-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-md);
+  gap: 0.55rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: var(--radius-full);
   border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-wine-card);
-  color: var(--text-primary);
+  background: var(--hud-pill-bg);
+  box-shadow: var(--hud-pill-shadow);
   font-size: 0.82rem;
 }
 
 .game-status-dot {
-  width: 0.65rem;
-  height: 0.65rem;
+  width: 0.62rem;
+  height: 0.62rem;
   border-radius: var(--radius-full);
+  border: 1px solid var(--hud-dot-border);
+  flex-shrink: 0;
 }
 
 .game-status-text {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .game-next-turn-btn {
-  margin-left: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-sm);
+  margin-left: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
   border: 1px solid var(--accent-gold);
-  background-color: var(--accent-primary);
+  background: var(--accent-primary);
   color: var(--text-on-accent);
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   cursor: pointer;
 }
 
 .game-zoom-controls {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--hud-pill-bg);
 }
 
 .game-zoom-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface);
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-primary);
   cursor: pointer;
+}
+
+.game-zoom-btn:hover {
+  border-color: var(--accent-gold-border);
+  background: var(--accent-gold-soft);
 }
 
 .game-zoom-label {
   min-width: 2.6rem;
   text-align: center;
-  font-family: var(--font-evidence);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
+/* =========================================
+   2. HUD LATERAL (TIEMPO, DADOS, INTRIGA)
+   ========================================= */
 .hud-time-deck {
   position: absolute;
-  top: 3.45rem;
-  left: 0.85rem;
-  z-index: 18;
+  top: 4.1rem;
+  left: 1rem;
+  z-index: 15;
 }
 
 .hud-time-card {
+  width: 4.6rem;
+  padding: 0.65rem 0.4rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--hud-time-border);
+  background: var(--hud-time-bg);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-time);
-  background-color: var(--bg-wine-card);
-  box-shadow: var(--shadow-card);
+  gap: 0.25rem;
 }
 
 .hud-time-icon {
@@ -126,30 +160,27 @@
 .hud-time-label {
   font-family: var(--font-heading);
   font-size: 0.62rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .hud-time-count {
-  font-family: var(--font-evidence);
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
+/* Dados 3D: centro al tirar, esquina superior derecha al mover */
 .hud-dice-dock {
   position: absolute;
   z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hud-dice-dock--corner {
-  top: 3.45rem;
-  right: 0.85rem;
-  transform: translate(0, 0);
+  gap: 0.5rem;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hud-dice-dock--center {
@@ -158,132 +189,142 @@
   transform: translate(-50%, -50%);
 }
 
+.hud-dice-dock--corner {
+  top: 4.1rem;
+  right: 1rem;
+  transform: translate(0, 0);
+}
+
 .hud-dice-trigger {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-overlay);
-  backdrop-filter: blur(6px);
-  box-shadow: var(--shadow-card);
+  border: 1.5px solid var(--accent-gold-border);
+  background: var(--hud-dice-bg);
+  box-shadow: var(--hud-dice-shadow);
   cursor: default;
 }
 
 .hud-dice-trigger--active {
-  border-color: var(--accent-primary);
-  box-shadow: var(--shadow-accent);
+  border-color: var(--accent-gold);
+  box-shadow: var(--hud-dice-active-shadow);
   cursor: pointer;
+}
+
+.hud-dice-trigger--active:hover {
+  transform: scale(1.04);
 }
 
 .hud-dice-pair {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .hud-dice-prompt {
   font-family: var(--font-heading);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-primary);
-}
-
-.hud-passage-btn {
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--accent-gold);
-  background-color: var(--bg-wine-deep);
-  color: var(--accent-gold);
-  font-family: var(--font-heading);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  cursor: pointer;
+  text-transform: uppercase;
+  color: var(--accent-gold);
 }
 
+.hud-passage-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--accent-gold);
+  background: var(--hud-passage-bg);
+  color: var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--hud-passage-shadow);
+}
+
+.hud-passage-btn:hover {
+  background: var(--accent-gold);
+  color: var(--text-ink-dark);
+}
+
+/* Mazo de Intriga debajo de los dados en la esquina derecha */
 .hud-intrigue-dock {
   position: absolute;
-  top: 8.6rem;
-  right: 0.85rem;
-  z-index: 18;
+  top: 9.2rem;
+  right: 1rem;
+  z-index: 15;
 }
 
 .hud-deck-card {
-  position: relative;
+  width: 5.2rem;
+  padding: 0.7rem 0.45rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--accent-gold-border);
+  background: var(--hud-deck-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-back-ice);
-  background: var(--card-back-gradient);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  gap: 0.3rem;
   cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
+.hud-deck-card:hover,
 .hud-deck-card--open {
-  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+  border-color: var(--accent-gold);
 }
 
 .hud-deck-title {
   font-family: var(--font-heading);
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 0.64rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .hud-deck-badge {
-  padding: 0.05rem 0.4rem;
+  padding: 0.08rem 0.45rem;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-app);
-  font-family: var(--font-evidence);
-  font-size: 0.75rem;
+  background: var(--hud-badge-bg);
+  border: 1px solid var(--accent-gold-border);
+  font-size: 0.72rem;
+  font-weight: 800;
   color: var(--accent-gold);
 }
 
+/* =========================================
+   3. ÁREA CENTRAL DEL TABLERO
+   ========================================= */
 .board-viewport {
-  flex: 1;
   position: relative;
+  flex: 1;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 0.5rem 6.5rem 4.3rem;
   touch-action: none;
-  cursor: grab;
-}
-
-.board-viewport:active {
-  cursor: grabbing;
 }
 
 .board-canvas {
   position: relative;
   width: min(86vw, 72dvh);
-  border-radius: 0;
-  border: 0;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--accent-gold);
   background-color: var(--board-table-bg);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   transform-origin: center center;
   transition: transform 0.08s ease-out;
-}
-
-.board-reference-image {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  user-select: none;
 }
 
 .board-grid {
@@ -295,9 +336,10 @@
 
 .board-cell {
   position: relative;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--tile-stone-border-alpha);
+  background-color: var(--tile-stone-bg);
+  background-image: var(--tile-stone-sheen);
+  box-shadow: var(--tile-stone-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,26 +352,31 @@
 }
 
 .board-cell:nth-child(2n) {
-  background: transparent;
+  background-color: var(--tile-stone-alt);
 }
 
 .board-cell--hidden {
   visibility: hidden;
 }
 
+.board-cell--blocked {
+  background: var(--bg-app);
+  border-color: transparent;
+  box-shadow: none;
+}
+
 .board-cell--intrigue {
-  background: transparent;
+  background-color: var(--tile-intrigue-bg);
   color: var(--tile-intrigue-ink);
 }
 
 .board-cell--intrigue .board-cell-icon {
   color: var(--tile-intrigue-ink);
-  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85));
 }
 
 .board-cell--door {
-  background: transparent;
-  box-shadow: none;
+  background-color: var(--tile-door-bg);
+  box-shadow: var(--tile-door-shadow);
 }
 
 .board-cell--reachable {
@@ -360,30 +407,172 @@
   border: 1px solid var(--text-ink-dark);
 }
 
+/* Habitaciones poligonales y Piscina */
 .board-room-box {
-  display: none;
   position: absolute;
   z-index: 2;
-  border: 4px solid var(--room-wall-border);
-  box-shadow: var(--room-wall-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: visible;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.room-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.furn-floor--spa {
+  fill: var(--furn-floor-spa);
+}
+.furn-floor--theater {
+  fill: var(--furn-floor-theater);
+}
+.furn-floor--lounge {
+  fill: var(--furn-floor-lounge);
+}
+.furn-floor--obs {
+  fill: var(--furn-floor-obs);
+}
+.furn-floor--patio {
+  fill: var(--furn-floor-patio);
+}
+.furn-floor--hall {
+  fill: var(--furn-floor-hall);
+}
+.furn-floor--kitchen {
+  fill: var(--furn-floor-kitchen);
+}
+.furn-floor--dining {
+  fill: var(--furn-floor-dining);
+}
+.furn-floor--guest {
+  fill: var(--furn-floor-guest);
+}
+.furn-floor--pool {
+  fill: var(--furn-floor-pool);
+}
+
+.furn-water-light {
+  fill: var(--furn-water-light);
+}
+.furn-water-deep {
+  fill: var(--furn-water-deep);
+}
+.furn-carpet-beige {
+  fill: var(--furn-carpet-beige);
+}
+.furn-carpet-red {
+  fill: var(--furn-carpet-red);
+}
+.furn-carpet-green {
+  fill: var(--furn-carpet-green);
+}
+
+.furn-wood-dark {
+  fill: var(--furn-wood-dark);
+}
+.furn-wood-mahogany {
+  fill: var(--furn-wood-mahogany);
+}
+.furn-wood-light {
+  fill: var(--furn-wood-light);
+}
+.furn-leather-brown {
+  fill: var(--furn-leather-brown);
+}
+
+.furn-fabric-white {
+  fill: var(--furn-fabric-white);
+}
+.furn-fabric-red {
+  fill: var(--furn-fabric-red);
+}
+.furn-fabric-blue {
+  fill: var(--furn-fabric-blue);
+}
+.furn-fabric-pink {
+  fill: var(--furn-fabric-pink);
+}
+.furn-fabric-green {
+  fill: var(--furn-fabric-green);
+}
+
+.furn-metal-silver {
+  fill: var(--furn-metal-silver);
+}
+.furn-metal-bronze {
+  fill: var(--furn-metal-bronze);
+}
+.furn-sky-glass {
+  fill: var(--furn-sky-glass);
+}
+.furn-glass-soft {
+  opacity: 0.7;
+}
+.furn-plant-green {
+  fill: var(--furn-plant-green);
+}
+
+.furn-stroke-wood {
+  stroke: var(--furn-wood-dark);
+  stroke-width: 1.5;
+}
+
+.furn-stroke-carpet {
+  stroke: var(--furn-carpet-border);
+  stroke-width: 1.6;
+}
+
+.furn-stroke-pool {
+  stroke: var(--furn-fabric-white);
+  stroke-width: 2.5;
+}
+
+.furn-telescope-tube {
+  stroke: var(--furn-wood-dark);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.board-walls-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.board-room-wall-poly {
+  fill: none;
+  stroke: var(--room-wall-border);
+  stroke-width: 0.24;
+  stroke-linejoin: miter;
+}
+
+.board-pool-wall-poly {
+  fill: none;
+  stroke: var(--room-pool-border);
+  stroke-width: 0.24;
+  stroke-linejoin: miter;
 }
 
 .board-room-door-gap {
   position: absolute;
   background-color: var(--tile-door-bg);
-  border: none;
-  box-shadow: none;
-  z-index: 3;
+  border-radius: var(--radius-sm);
+  z-index: 4;
+  pointer-events: none;
 }
 
 .board-room-content {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -439,11 +628,6 @@
   text-overflow: ellipsis;
 }
 
-.board-room-box--pool {
-  border-color: var(--room-pool-border);
-  box-shadow: var(--room-pool-shadow);
-}
-
 .board-pool-logo {
   font-family: var(--font-display);
   font-size: clamp(0.68rem, 1.25vw, 0.96rem);
@@ -453,10 +637,11 @@
   text-shadow: var(--pool-logo-shadow);
 }
 
+/* Fichas de Sospechosos */
 .board-token {
   position: absolute;
   padding: 2px;
-  z-index: 4;
+  z-index: 6;
   transition:
     left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -464,13 +649,19 @@
 }
 
 .board-token-piece {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   border-radius: var(--radius-full);
   border: 2px solid var(--text-ink-dark);
   background-image: var(--token-piece-sheen);
   box-shadow: var(--token-piece-shadow);
+  font-family: var(--font-display);
+  font-size: 0.52rem;
+  font-weight: 900;
+  line-height: 1;
 }
 
 .board-token--mine .board-token-piece {
@@ -480,107 +671,134 @@
     var(--token-piece-shadow);
 }
 
+/* =========================================
+   4. DOCK INFERIOR (NOTAS, RUMORES, CHAT)
+   ========================================= */
 .hud-bottom-dock {
-  position: relative;
+  position: absolute;
+  bottom: 0.65rem;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 20;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
   gap: 0.75rem;
-  padding: 0.55rem 0.9rem 0.75rem;
-  background: linear-gradient(to top, var(--bg-app) 65%, transparent);
 }
 
 .hud-side-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 0.95rem;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.05rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-wine-card);
+  background: var(--hud-side-btn-bg);
   color: var(--text-primary);
   font-family: var(--font-heading);
   font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: var(--hud-side-btn-shadow);
   cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
+.hud-side-btn:hover,
 .hud-side-btn--active {
-  border-color: var(--accent-primary);
-  background-color: var(--accent-primary-soft);
+  border-color: var(--accent-gold);
+  background: var(--hud-side-btn-active-bg);
 }
 
 .hud-rumors-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.65rem 1.45rem;
+  justify-content: center;
+  min-width: 11.5rem;
+  height: 3.55rem;
+  padding: 0.45rem 1.25rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--card-back-ice);
-  background: var(--card-back-gradient);
+  border: 1.5px solid var(--accent-gold);
+  background: var(--hud-rumors-bg);
   color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hud-rumors-shadow);
   cursor: pointer;
+  transition: transform var(--transition-fast);
 }
 
+.hud-rumors-card:hover,
 .hud-rumors-card--open {
-  border-color: var(--accent-primary);
+  transform: translateY(-3px);
 }
 
 .hud-rumors-eyebrow {
-  font-family: var(--font-heading);
   font-size: 0.58rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--card-back-light);
+  color: var(--text-muted);
 }
 
 .hud-rumors-title {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
 }
 
+/* =========================================
+   5. CAJONES FLOTANTES (DRAWERS)
+   ========================================= */
 .game-drawer {
-  position: fixed;
-  bottom: 4.5rem;
+  position: absolute;
+  bottom: 4.8rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
-  width: min(94vw, 34rem);
+  width: min(92vw, 32rem);
   max-height: 62dvh;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--accent-gold);
+  background: var(--drawer-bg);
+  color: var(--text-primary);
+  box-shadow: var(--drawer-shadow);
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-surface);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
+  gap: 0.85rem;
 }
 
 .game-drawer--paper {
-  background-color: var(--paper-bg);
+  background: var(--paper-surface);
   color: var(--paper-ink);
 }
 
 .game-drawer-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 0.85rem 1.1rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--accent-gold-border);
+}
+
+.game-drawer--paper .game-drawer-header {
+  border-bottom-color: var(--paper-divider);
 }
 
 .game-drawer-title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.05rem;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .game-drawer-sub {
-  font-size: 0.78rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
   opacity: 0.8;
 }
 
@@ -588,29 +806,37 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.3rem;
-  border-radius: var(--radius-md);
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: var(--radius-full);
+  border: 1px solid currentColor;
+  background: transparent;
   color: inherit;
   cursor: pointer;
+  opacity: 0.75;
 }
 
+.game-drawer-close:hover {
+  opacity: 1;
+}
+
+/* Bloc de notas */
 .notes-scroll {
   overflow-y: auto;
-  padding: 0.85rem 1.1rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 0.85rem;
+  padding-right: 0.25rem;
 }
 
 .notes-group-title {
+  margin: 0 0 0.35rem;
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding-bottom: 0.3rem;
-  margin-bottom: 0.35rem;
-  border-bottom: 1px solid var(--paper-ink);
+  letter-spacing: 0.06em;
+  color: var(--notes-group-ink);
 }
 
 .notes-row {
@@ -618,143 +844,138 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.28rem 0.35rem;
+  padding: 0.36rem 0.55rem;
+  border: none;
   border-bottom: 1px dashed var(--paper-divider);
-  font-size: 0.84rem;
-  color: var(--paper-ink);
-  text-align: left;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-evidence);
+  font-size: 0.82rem;
   cursor: pointer;
+}
+
+.notes-row:hover {
+  background: var(--notes-row-hover);
 }
 
 .notes-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border: 1px solid var(--paper-ink);
+  width: 1.45rem;
+  height: 1.45rem;
   border-radius: var(--radius-sm);
-  font-family: var(--font-evidence);
-  font-weight: 700;
-  font-size: 0.8rem;
+  border: 1px solid var(--paper-border);
+  font-weight: 800;
 }
 
+/* Cartas en mano (Rumores e Intriga) */
 .hand-cards-grid {
-  padding: 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.65rem;
   overflow-y: auto;
 }
 
 .clue-hand-card,
 .intrigue-hand-card {
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--drawer-card-bg);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.85rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--accent-gold-border);
-  background-color: var(--bg-wine-card);
+  gap: 0.35rem;
 }
 
 .clue-hand-cat {
-  font-family: var(--font-heading);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
+  font-size: 0.66rem;
   text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--accent-gold);
 }
 
 .clue-hand-name,
 .intrigue-hand-title {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  color: var(--text-primary);
-}
-
-.intrigue-hand-card--playable {
-  border-color: var(--accent-primary);
-  box-shadow: var(--shadow-accent);
+  font-size: 0.86rem;
+  line-height: 1.25;
 }
 
 .intrigue-hand-timing {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.intrigue-hand-card--playable {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 14px var(--accent-gold-ring);
 }
 
 .intrigue-use-btn {
-  padding: 0.4rem 0.65rem;
+  margin-top: auto;
+  padding: 0.35rem 0.5rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-gold);
-  background-color: var(--accent-primary);
+  background: var(--accent-primary);
   color: var(--text-on-accent);
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .intrigue-use-btn:disabled {
   opacity: 0.45;
+  border-color: var(--btn-disabled-border);
+  background: transparent;
   cursor: not-allowed;
 }
 
+/* Chat */
 .chat-messages {
   flex: 1;
+  min-height: 9rem;
+  max-height: 15rem;
   overflow-y: auto;
-  padding: 0.85rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  font-size: 0.88rem;
+  gap: 0.4rem;
+  font-size: 0.8rem;
 }
 
 .chat-msg {
-  color: var(--text-primary);
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--chat-msg-bg);
 }
 
 .chat-msg--system {
   color: var(--accent-gold);
-  font-style: italic;
+  background: var(--accent-gold-subtle);
 }
 
 .chat-form {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.7rem 0.9rem;
-  border-top: 1px solid var(--border-subtle);
+  gap: 0.45rem;
 }
 
 .chat-input {
   flex: 1;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-input);
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--chat-input-bg);
   color: var(--text-primary);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }
 
 .chat-send-btn {
-  padding: 0.5rem 0.85rem;
-  border-radius: var(--radius-md);
-  background-color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold);
+  background: var(--accent-primary);
   color: var(--text-on-accent);
   cursor: pointer;
-}
-
-@media (max-width: 640px) {
-  .game-status-text {
-    font-size: 0.72rem;
-  }
-
-  .hud-side-btn span {
-    display: none;
-  }
-
-  .hud-rumors-card {
-    padding: 0.55rem 1rem;
-  }
 }

@@ -4,6 +4,12 @@
   width: 100%;
   height: 100%;
   display: block;
+  pointer-events: none;
+}
+
+.rf-drop-shadow {
+  flood-color: var(--rf-black);
+  flood-opacity: 0.5;
 }
 
 .rf-shadow {
@@ -797,7 +803,7 @@
   stroke-width: 0.6;
 }
 
-/* HABITACIÓN DE INVITADOS */
+/* HABITACIÓN DE HUÉSPEDES */
 .rf-tv-stand {
   fill: var(--rf-wood-tv);
   stroke: var(--rf-wood-tv-stroke);

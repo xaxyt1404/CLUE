@@ -22,7 +22,7 @@ function Defs() {
   return (
     <defs>
       <filter id="rf-shadow" x="-30%" y="-30%" width="170%" height="170%">
-        <feDropShadow dx="1.2" dy="2.2" stdDeviation="1.5" floodColor="#000" floodOpacity="0.5" />
+        <feDropShadow dx="1.2" dy="2.2" stdDeviation="1.5" className="rf-drop-shadow" />
       </filter>
       <filter id="rf-grain" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" />
@@ -310,14 +310,14 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
           </g>
           {/* Carrito con toallas y velas */}
           <g className="rf-shadow">
-            <rect x="68" y="86" width="20" height="18" rx="2" className="rf-cart-frame" />
-            <rect x="70" y="88" width="16" height="6" rx="1" className="rf-towel-top" />
-            <rect x="70" y="95" width="16" height="6" rx="1" className="rf-towel-bottom" />
+            <rect x="64" y="86" width="16" height="18" rx="2" className="rf-cart-frame" />
+            <rect x="66" y="88" width="12" height="6" rx="1" className="rf-towel-top" />
+            <rect x="66" y="95" width="12" height="6" rx="1" className="rf-towel-bottom" />
           </g>
           <circle cx="62" cy="70" r="2" className="rf-candle-core" />
           <circle cx="62" cy="70" r="4.5" className="rf-candle-halo" />
           <Plant x={84} y={16} r={8} />
-          <Plant x={90} y={60} r={6} />
+          <Plant x={88} y={56} r={6} />
         </Svg>
       );
 
@@ -356,23 +356,23 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
         <Svg w={120} h={140}>
           <Floor pattern="cream" w={120} h={140} />
           {/* Alfombra circular */}
-          <circle cx="60" cy="68" r="36" className="rf-lounge-rug-outer" />
-          <circle cx="60" cy="68" r="28" className="rf-lounge-rug-ring" />
-          <circle cx="60" cy="68" r="20" className="rf-lounge-rug-inner" />
-          <circle cx="60" cy="68" r="36" className="rf-grain--circle" />
+          <circle cx="60" cy="60" r="34" className="rf-lounge-rug-outer" />
+          <circle cx="60" cy="60" r="26" className="rf-lounge-rug-ring" />
+          <circle cx="60" cy="60" r="18" className="rf-lounge-rug-inner" />
+          <circle cx="60" cy="60" r="34" className="rf-grain--circle" />
           {/* Sillón huevo */}
           <g className="rf-shadow">
-            <circle cx="22" cy="34" r="12" className="rf-egg-shell" />
-            <circle cx="24" cy="34" r="7" className="rf-egg-seat" />
-            <circle cx="22" cy="31" r="3" className="rf-egg-glint" />
+            <circle cx="20" cy="30" r="11" className="rf-egg-shell" />
+            <circle cx="22" cy="30" r="6.5" className="rf-egg-seat" />
+            <circle cx="20" cy="27" r="2.8" className="rf-egg-glint" />
           </g>
           {/* Sofá en L */}
-          <Sofa x={44} y={88} w={62} h={18} variant="espresso" n={3} />
-          <Sofa x={106} y={52} w={34} h={18} variant="espresso" r={90} n={2} />
+          <Sofa x={44} y={84} w={60} h={17} variant="espresso" n={3} />
+          <Sofa x={104} y={48} w={34} h={17} variant="espresso" r={90} n={2} />
           {/* Mesa de centro */}
           <g className="rf-shadow">
-            <rect x="50" y="58" width="28" height="15" rx="2" className="rf-coffee-wood" />
-            <rect x="52" y="60" width="24" height="11" rx="1.5" className="rf-coffee-glass" />
+            <rect x="48" y="54" width="28" height="14" rx="2" className="rf-coffee-wood" />
+            <rect x="50" y="56" width="24" height="10" rx="1.5" className="rf-coffee-glass" />
           </g>
           {/* Aparador */}
           <g className="rf-shadow">
@@ -380,7 +380,8 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
             <circle cx="84" cy="14" r="3" className="rf-gold-ornament" />
             <rect x="92" y="10" width="12" height="8" rx="1" className="rf-mirror-pane" />
           </g>
-          <Plant x={12} y={124} r={8} />
+          {/* Planta en el saliente inferior central */}
+          <Plant x={84} y={124} r={7} />
         </Svg>
       );
 
@@ -406,28 +407,28 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
           </g>
           {/* Estantería con libros */}
           <g className="rf-shadow">
-            <rect x="4" y="26" width="14" height="62" className="rf-bookshelf-frame" />
+            <rect x="4" y="24" width="14" height="62" className="rf-bookshelf-frame" />
             {Array.from({ length: 12 }, (_, i) => (
-              <rect key={i} x="6" y={28 + i * 5} width="10" height="3.6" className={`rf-book--${i % 5}`} />
+              <rect key={i} x="6" y={26 + i * 5} width="10" height="3.6" className={`rf-book--${i % 5}`} />
             ))}
           </g>
           {/* Escritorio caoba */}
           <g className="rf-shadow">
-            <path d="M66,92 Q96,94 102,132 L82,136 Q78,108 58,106 Z" className="rf-desk-mahogany" />
-            <path d="M68,95 Q92,97 97,128" className="rf-desk-sheen" />
+            <path d="M74,90 Q104,92 108,136 L88,140 Q84,108 66,106 Z" className="rf-desk-mahogany" />
+            <path d="M76,94 Q100,96 104,132" className="rf-desk-sheen" />
             <rect
-              x="78"
-              y="106"
+              x="86"
+              y="108"
               width="9"
               height="6"
               rx="1"
               className="rf-desk-paper"
-              transform="rotate(20 82 109)"
+              transform="rotate(20 90 111)"
             />
           </g>
           {/* Sillón de lectura */}
-          <Sofa x={26} y={76} w={22} h={20} variant="walnut" n={1} />
-          <Plant x={14} y={132} r={8} />
+          <Sofa x={30} y={76} w={22} h={20} variant="walnut" n={1} />
+          <Plant x={14} y={112} r={7} />
         </Svg>
       );
 
@@ -481,8 +482,8 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
               <circle cx="18" cy={ty + 7} r="3.8" className="rf-lamp-shade" />
             </g>
           ))}
-          <Plant x={128} y={14} r={8} />
-          <Plant x={128} y={116} r={8} />
+          <Plant x={122} y={14} r={7} />
+          <Plant x={122} y={116} r={7} />
         </Svg>
       );
 
@@ -526,8 +527,8 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
           </g>
           {/* Refrigerador */}
           <g className="rf-shadow">
-            <rect x="92" y="8" width="28" height="26" rx="2" className="rf-fridge-body" />
-            <path d="M92 21H120" className="rf-fridge-seam" />
+            <rect x="88" y="16" width="26" height="24" rx="2" className="rf-fridge-body" />
+            <path d="M88 28H114" className="rf-fridge-seam" />
           </g>
           <Plant x={14} y={20} r={7} />
         </Svg>
@@ -571,7 +572,7 @@ export function RoomFurniture({ theme }: RoomFurnitureProps) {
             <circle cx="65" cy="78" r="5" className="rf-centerpiece" />
             <circle cx="65" cy="138" r="5" className="rf-centerpiece" />
           </g>
-          <Plant x={14} y={14} r={8} />
+          <Plant x={24} y={14} r={7} />
         </Svg>
       );
 

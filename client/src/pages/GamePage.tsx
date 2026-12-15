@@ -16,12 +16,14 @@ import {
   ArrowLeft,
   Send,
   X,
-  Footprints
+  Footprints,
+  HelpCircle
 } from 'lucide-react';
 import { CHARACTERS, MAP_OPTIONS } from '../types/game';
-import { getBoardByMapId } from '../data/boards';
+import { getBoardByMapId, type BoardDoor } from '../data/boards';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
 import { Dice3D } from '../components/Dice3D';
+import { RoomFurniture } from '../components/RoomFurniture';
 import '../styles/GamePage.css';
 
 interface GameLocationState {
@@ -93,23 +95,6 @@ function keyOf(x: number, y: number): string {
   return `${x},${y}`;
 }
 
-function pointInPolygon(
-  x: number,
-  y: number,
-  polygon: { x: number; y: number }[]
-): boolean {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const a = polygon[i];
-    const b = polygon[j];
-    const crosses =
-      (a.y > y) !== (b.y > y) &&
-      x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
-    if (crosses) inside = !inside;
-  }
-  return inside;
-}
-
 function formatRoomName(room: {
   id: string;
   name: string;
@@ -123,6 +108,72 @@ function formatRoomName(room: {
     return 'Habitación de Huéspedes';
   }
   return room.name;
+}
+
+function getBoxRects(box: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rects?: { x: number; y: number; w: number; h: number }[];
+}): { x: number; y: number; w: number; h: number }[] {
+  return box.rects && box.rects.length > 0
+    ? box.rects
+    : [{ x: box.x, y: box.y, w: box.w, h: box.h }];
+}
+
+function getBoxPolygon(box: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  polygon?: [number, number][];
+}): [number, number][] {
+  if (box.polygon && box.polygon.length > 0) {
+    return box.polygon;
+  }
+  return [
+    [box.x, box.y],
+    [box.x + box.w, box.y],
+    [box.x + box.w, box.y + box.h],
+    [box.x, box.y + box.h]
+  ];
+}
+
+function buildPolygonClipPath(
+  polygon: [number, number][],
+  bbox: { x: number; y: number; w: number; h: number }
+): string {
+  const pts = polygon.map(([gx, gy]) => {
+    const px = ((gx - bbox.x) / bbox.w) * 100;
+    const py = ((gy - bbox.y) / bbox.h) * 100;
+    return `${px}% ${py}%`;
+  });
+  return `polygon(${pts.join(', ')})`;
+}
+
+function buildBoardDoorRule(
+  selector: string,
+  door: BoardDoor,
+  cols: number,
+  rows: number
+): string {
+  const cellW = (1 / cols) * 100;
+  const cellH = (1 / rows) * 100;
+
+  // door.side es el lado de la HABITACIÓN donde está la puerta; (x, y) es la
+  // casilla de pasillo pegada a ese lado, así que la barra va en su borde
+  // contiguo a la habitación.
+  if (door.side === 'top') {
+    return `${selector} { left: ${(door.x / cols) * 100}%; top: calc(${((door.y + 1) / rows) * 100}% - 3px); width: ${cellW}%; height: 6px; }`;
+  }
+  if (door.side === 'bottom') {
+    return `${selector} { left: ${(door.x / cols) * 100}%; top: calc(${(door.y / rows) * 100}% - 3px); width: ${cellW}%; height: 6px; }`;
+  }
+  if (door.side === 'left') {
+    return `${selector} { left: calc(${((door.x + 1) / cols) * 100}% - 3px); top: ${(door.y / rows) * 100}%; width: 6px; height: ${cellH}%; }`;
+  }
+  return `${selector} { left: calc(${(door.x / cols) * 100}% - 3px); top: ${(door.y / rows) * 100}%; width: 6px; height: ${cellH}%; }`;
 }
 
 export function GamePage() {
@@ -141,14 +192,11 @@ export function GamePage() {
   const myChar = CHARACTERS.find((c) => c.id === myCharId) ?? CHARACTERS[0];
 
   const [tokens, setTokens] = useState<TokenState[]>(() =>
-    board.startPositions.map((sp) => ({
+    (board.startPositions ?? []).map((sp) => ({
       charId: sp.charId,
       x: sp.x,
       y: sp.y,
-      inRoomId:
-        board.rooms.find((room) =>
-          pointInPolygon(sp.x + 0.5, sp.y + 0.5, room.shape)
-        )?.id ?? null
+      inRoomId: null
     }))
   );
 
@@ -192,61 +240,79 @@ export function GamePage() {
 
   const gridMeta = useMemo(() => {
     const insideRoom = new Set<string>();
+    const blockedSet = new Set<string>();
     const intrigueSet = new Set<string>();
     const doorToRoom = new Map<string, string>();
     const startMap = new Map<string, string>();
-    const walkableSet = new Set<string>();
 
-    board.rooms.forEach((room) => {
-      for (let ry = 0; ry < board.rows; ry++) {
-        for (let rx = 0; rx < board.cols; rx++) {
-          if (pointInPolygon(rx + 0.5, ry + 0.5, room.shape)) {
+    (board.rooms ?? []).forEach((room) => {
+      getBoxRects(room).forEach((rect) => {
+        for (let rx = rect.x; rx < rect.x + rect.w; rx++) {
+          for (let ry = rect.y; ry < rect.y + rect.h; ry++) {
             insideRoom.add(keyOf(rx, ry));
           }
         }
-      }
-      room.doors.forEach((d) => {
+      });
+      (room.doors ?? []).forEach((d) => {
         doorToRoom.set(keyOf(d.x, d.y), room.id);
       });
     });
 
-    for (let py = 0; py < board.rows; py++) {
-      for (let px = 0; px < board.cols; px++) {
-        if (pointInPolygon(px + 0.5, py + 0.5, board.pool.shape)) {
+    getBoxRects(board.pool).forEach((rect) => {
+      for (let px = rect.x; px < rect.x + rect.w; px++) {
+        for (let py = rect.y; py < rect.y + rect.h; py++) {
           insideRoom.add(keyOf(px, py));
         }
       }
-    }
-    board.pool.doors.forEach((d) => {
+    });
+    (board.pool.doors ?? []).forEach((d) => {
       doorToRoom.set(keyOf(d.x, d.y), board.pool.id);
     });
 
-    board.walkableRows.forEach((row, y) => {
-      for (let x = 0; x < row.length; x++) {
-        if (row[x] === '#') walkableSet.add(keyOf(x, y));
-      }
-    });
-    board.rooms.forEach((room) =>
-      room.doors.forEach((door) => walkableSet.add(keyOf(door.x, door.y)))
+    (board.blockedTiles ?? []).forEach((b) => blockedSet.add(keyOf(b.x, b.y)));
+    (board.intrigueTiles ?? []).forEach((t) => intrigueSet.add(keyOf(t.x, t.y)));
+    (board.startPositions ?? []).forEach((s) =>
+      startMap.set(keyOf(s.x, s.y), s.charId)
     );
-    board.pool.doors.forEach((door) => walkableSet.add(keyOf(door.x, door.y)));
-    board.intrigueTiles.forEach((t) => {
-      intrigueSet.add(keyOf(t.x, t.y));
-      walkableSet.add(keyOf(t.x, t.y));
-    });
-    board.startPositions.forEach((s) => {
-      startMap.set(keyOf(s.x, s.y), s.charId);
-      walkableSet.add(keyOf(s.x, s.y));
-    });
 
-    return { insideRoom, intrigueSet, doorToRoom, startMap, walkableSet };
+    return { insideRoom, blockedSet, intrigueSet, doorToRoom, startMap };
   }, [board]);
 
   const dynamicBoardCss = useMemo(() => {
+    const poolPoly = getBoxPolygon(board.pool);
     const rules: string[] = [
       `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate(${pan.x}px, ${pan.y}px) scale(${zoom}); }`,
-      `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`
+      `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`,
+      `.board-pool--dynamic { left: ${(board.pool.x / board.cols) * 100}%; top: ${(board.pool.y / board.rows) * 100}%; width: ${(board.pool.w / board.cols) * 100}%; height: ${(board.pool.h / board.rows) * 100}%; clip-path: ${buildPolygonClipPath(poolPoly, board.pool)}; }`
     ];
+
+    (board.rooms ?? []).forEach((room) => {
+      const roomPoly = getBoxPolygon(room);
+      rules.push(
+        `.board-room--${room.id} { left: ${(room.x / board.cols) * 100}%; top: ${(room.y / board.rows) * 100}%; width: ${(room.w / board.cols) * 100}%; height: ${(room.h / board.rows) * 100}%; clip-path: ${buildPolygonClipPath(roomPoly, room)}; }`
+      );
+      (room.doors ?? []).forEach((door, idx) => {
+        rules.push(
+          buildBoardDoorRule(
+            `.board-door--${room.id}-${idx}`,
+            door,
+            board.cols,
+            board.rows
+          )
+        );
+      });
+    });
+
+    (board.pool.doors ?? []).forEach((door, idx) => {
+      rules.push(
+        buildBoardDoorRule(
+          `.board-pool-door--${idx}`,
+          door,
+          board.cols,
+          board.rows
+        )
+      );
+    });
 
     tokens.forEach((tok) => {
       rules.push(
@@ -284,7 +350,7 @@ export function GamePage() {
     if (myToken.inRoomId) {
       if (myToken.inRoomId === board.pool.id) return validTargets;
       const currentRoom = board.rooms.find((r) => r.id === myToken.inRoomId);
-      currentRoom?.doors.forEach((door) => {
+      (currentRoom?.doors ?? []).forEach((door) => {
         const k = keyOf(door.x, door.y);
         if (!occupiedHallway.has(k)) {
           visited.set(k, 1);
@@ -328,7 +394,7 @@ export function GamePage() {
 
         const nk = keyOf(nx, ny);
         if (gridMeta.insideRoom.has(nk)) continue;
-        if (!gridMeta.walkableSet.has(nk)) continue;
+        if (gridMeta.blockedSet.has(nk)) continue;
         if (occupiedHallway.has(nk)) continue;
 
         const nextDist = curr.dist + 1;
@@ -706,17 +772,13 @@ export function GamePage() {
         <style ref={dynamicStyleRef} />
 
         <div className="board-canvas board-canvas--dynamic">
-          <img
-            className="board-reference-image"
-            src="/maps/mansion-board.png"
-            alt="Plano original de la Mansión Cluedo"
-            draggable={false}
-          />
+          {/* 1. Cuadrícula base de pasillos */}
           <div className="board-grid board-grid--dynamic">
             {Array.from({ length: board.rows }, (_, y) =>
               Array.from({ length: board.cols }, (_, x) => {
                 const k = keyOf(x, y);
                 const isInside = gridMeta.insideRoom.has(k);
+                const isBlocked = gridMeta.blockedSet.has(k);
                 const isIntrigue = gridMeta.intrigueSet.has(k);
                 const isDoor = gridMeta.doorToRoom.has(k);
                 const startCharId = gridMeta.startMap.get(k);
@@ -731,6 +793,7 @@ export function GamePage() {
                     className={[
                       'board-cell',
                       isInside ? 'board-cell--hidden' : '',
+                      isBlocked ? 'board-cell--blocked' : '',
                       isIntrigue ? 'board-cell--intrigue' : '',
                       isDoor ? 'board-cell--door' : '',
                       isReachable ? 'board-cell--reachable' : ''
@@ -739,6 +802,9 @@ export function GamePage() {
                       .join(' ')}
                     aria-label={`Casilla ${x}, ${y}`}
                   >
+                    {isIntrigue && !isInside && (
+                      <HelpCircle className="board-cell-icon" />
+                    )}
                     {startCharId && !isInside && (
                       <span
                         className={`board-start-dot char-bg--${startCharId}`}
@@ -750,6 +816,83 @@ export function GamePage() {
             )}
           </div>
 
+          {/* 2. Habitaciones poligonales con mobiliario cenital */}
+          {(board.rooms ?? []).map((room) => {
+            const targetRoom = room.secretPassageTo
+              ? board.rooms.find((r) => r.id === room.secretPassageTo)
+              : null;
+
+            return (
+              <div
+                key={room.id}
+                className={`board-room-box board-room--${room.id}`}
+              >
+                <RoomFurniture theme={room.theme} />
+
+                <div className="board-room-content">
+                  <div className="board-room-plaque">
+                    <span className="board-room-name">
+                      {formatRoomName(room)}
+                    </span>
+                  </div>
+                  {targetRoom && (
+                    <span className="board-room-passage">
+                      ⇄ {formatRoomName(targetRoom)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* 3. Piscina Central */}
+          <div className="board-room-box board-room-box--pool board-pool--dynamic">
+            <RoomFurniture theme="pool" />
+            <div className="board-room-content">
+              <span className="board-pool-logo">CLUEDO</span>
+            </div>
+          </div>
+
+          {/* 4. Muros perimetrales SVG exactos y aberturas de puertas */}
+          <svg
+            className="board-walls-overlay"
+            viewBox={`0 0 ${board.cols} ${board.rows}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {(board.rooms ?? []).map((room) => (
+              <polygon
+                key={`wall-${room.id}`}
+                className="board-room-wall-poly"
+                points={getBoxPolygon(room)
+                  .map(([gx, gy]) => `${gx},${gy}`)
+                  .join(' ')}
+              />
+            ))}
+            <polygon
+              className="board-pool-wall-poly"
+              points={getBoxPolygon(board.pool)
+                .map(([gx, gy]) => `${gx},${gy}`)
+                .join(' ')}
+            />
+          </svg>
+
+          {(board.rooms ?? []).map((room) =>
+            (room.doors ?? []).map((_, idx) => (
+              <span
+                key={`door-${room.id}-${idx}`}
+                className={`board-room-door-gap board-door--${room.id}-${idx}`}
+              />
+            ))
+          )}
+          {(board.pool.doors ?? []).map((_, idx) => (
+            <span
+              key={`pool-door-${idx}`}
+              className={`board-room-door-gap board-pool-door--${idx}`}
+            />
+          ))}
+
+          {/* 5. Las 8 Fichas de Sospechosos */}
           {tokens.map((tok) => {
             const char = CHARACTERS.find((c) => c.id === tok.charId);
             if (!char) return null;
@@ -762,10 +905,9 @@ export function GamePage() {
                   }`}
                 title={char.name}
               >
-                <span
-                  className={`board-token-piece char-bg--${char.id}`}
-                  aria-label={char.name}
-                />
+                <span className={`board-token-piece char-bg--${char.id}`}>
+                  {char.name.slice(0, 2).toUpperCase()}
+                </span>
               </div>
             );
           })}
@@ -871,7 +1013,7 @@ export function GamePage() {
               <h3 className="notes-group-title">
                 Habitaciones ({mapMeta.name})
               </h3>
-              {board.rooms.map((r) => {
+              {(board.rooms ?? []).map((r) => {
                 const k = `room-${r.id}`;
                 return (
                   <button

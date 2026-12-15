@@ -7,6 +7,11 @@
   --bg-surface-elevated: #27121a;
   --bg-input: #0d0407;
   --bg-overlay: rgba(10, 3, 6, 0.88);
+  --game-page-bg: radial-gradient(
+    circle at 50% 45%,
+    var(--bg-wine-deep) 0%,
+    var(--bg-app) 78%
+  );
   --accent-glow: radial-gradient(
     circle at top,
     rgba(136, 19, 55, 0.38),
@@ -21,6 +26,52 @@
   --accent-primary-border: rgba(249, 115, 22, 0.45);
   --accent-gold: #d4af37;
   --accent-gold-border: rgba(212, 175, 55, 0.35);
+  --accent-gold-soft: rgba(212, 175, 55, 0.12);
+  --accent-gold-subtle: rgba(212, 175, 55, 0.08);
+  --accent-gold-ring: rgba(212, 175, 55, 0.25);
+
+  /* Topbar, HUD y Cajones Flotantes */
+  --hud-topbar-bg: rgba(15, 6, 9, 0.85);
+  --hud-btn-bg: rgba(34, 12, 18, 0.8);
+  --hud-btn-hover-bg: rgba(58, 19, 29, 0.9);
+  --hud-pill-bg: rgba(24, 9, 13, 0.9);
+  --hud-pill-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --hud-dot-border: rgba(255, 255, 255, 0.6);
+  --hud-time-border: rgba(185, 28, 28, 0.75);
+  --hud-time-bg: linear-gradient(
+    180deg,
+    rgba(42, 12, 18, 0.95),
+    rgba(20, 7, 10, 0.95)
+  );
+  --hud-dice-bg: rgba(18, 7, 10, 0.88);
+  --hud-dice-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --hud-dice-active-shadow:
+    0 0 0 3px rgba(212, 175, 55, 0.22), 0 14px 32px rgba(0, 0, 0, 0.75);
+  --hud-passage-bg: rgba(24, 9, 13, 0.95);
+  --hud-passage-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  --hud-deck-bg: linear-gradient(
+    180deg,
+    rgba(45, 52, 68, 0.92),
+    rgba(20, 24, 34, 0.96)
+  );
+  --hud-badge-bg: rgba(15, 10, 12, 0.75);
+  --hud-side-btn-bg: rgba(20, 8, 11, 0.92);
+  --hud-side-btn-active-bg: rgba(54, 17, 26, 0.96);
+  --hud-side-btn-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --hud-rumors-bg: linear-gradient(
+    180deg,
+    rgba(66, 73, 88, 0.95),
+    rgba(28, 32, 42, 0.98)
+  );
+  --hud-rumors-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  --drawer-bg: rgba(20, 8, 12, 0.97);
+  --drawer-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+  --drawer-card-bg: rgba(36, 13, 19, 0.9);
+  --notes-group-ink: #7c1d2b;
+  --notes-row-hover: rgba(30, 41, 59, 0.08);
+  --chat-msg-bg: rgba(255, 255, 255, 0.05);
+  --chat-input-bg: rgba(12, 4, 6, 0.85);
+  --btn-disabled-border: rgba(255, 255, 255, 0.2);
 
   /* Cartas Boca Abajo (Rumor e Intriga - Difuminado Monocromático Azulado) */
   --card-back-dark: #0d1117;
@@ -37,9 +88,10 @@
 
   /* Dados y Bloc de Notas (Papel y Tinta) */
   --paper-bg: #f8fafc;
-  --paper-surface: #f1f5f9;
-  --paper-ink: #1e293b;
-  --paper-divider: rgba(30, 41, 59, 0.22);
+  --paper-surface: #e8dcc0;
+  --paper-ink: #1f1712;
+  --paper-divider: rgba(31, 23, 18, 0.22);
+  --paper-border: rgba(31, 23, 18, 0.35);
   --dice-bg: #ffffff;
   --dice-highlight: #fffdf8;
   --dice-shade: #d8cfc0;
@@ -57,14 +109,14 @@
   --color-success-soft: rgba(16, 185, 129, 0.14);
   --color-success-border: rgba(16, 185, 129, 0.4);
   --color-intrigue: #a855f7;
-  --color-time: #e11d48;
+  --color-time: #ef4444;
 
   /* Textos (Papel Envejecido / Crema Hueso) */
-  --text-primary: #e8dcc0;
+  --text-primary: #f5efe6;
   --text-secondary: #cbbba0;
-  --text-muted: #968670;
+  --text-muted: #cbbba8;
   --text-on-accent: #ffffff;
-  --text-ink-dark: #0f172a;
+  --text-ink-dark: #16080b;
 
   /* Bordes */
   --border-subtle: #381822;
@@ -93,11 +145,11 @@
   --title-modal-fluid: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
 
   /* Radios tipo Placa Antigua (Esquinas Sutiles) y Sombras */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-full: 9999px;
-  --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.55);
   --shadow-modal: 0 28px 60px rgba(0, 0, 0, 0.85);
   --shadow-accent: 0 8px 22px -4px rgba(249, 115, 22, 0.35);
   --transition-fast: 150ms ease;
@@ -146,15 +198,15 @@
     inset -1px -1px 0 rgba(60, 45, 30, 0.25);
   --tile-intrigue-bg: #c4ab86;
   --tile-intrigue-ink: #2b2116;
-  --tile-door-bg: #e6d8ba;
+  --tile-door-bg: #d8b56c;
   --tile-door-shadow: inset 0 0 0 2px rgba(122, 106, 83, 0.7);
 
   /* Muros, Placas y Fichas 3D */
-  --room-wall-border: #3b2a1e;
+  --room-wall-border: #2b1d14;
   --room-wall-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.22),
     inset 0 0 16px rgba(0, 0, 0, 0.55), 5px 7px 12px rgba(0, 0, 0, 0.55);
-  --room-pool-border: #cfd6de;
+  --room-pool-border: #1e3a5f;
   --room-pool-shadow:
     inset 0 0 14px rgba(0, 0, 0, 0.35), 4px 6px 12px rgba(0, 0, 0, 0.5);
   --room-plaque-border: rgba(255, 255, 255, 0.35);
@@ -172,6 +224,37 @@
   );
   --token-piece-shadow:
     0 3px 5px rgba(0, 0, 0, 0.65), inset 0 -3px 4px rgba(0, 0, 0, 0.38);
+
+  /* Pisos y Mobiliario de Habitaciones (.furn-*) */
+  --furn-floor-spa: #d4e2e3;
+  --furn-floor-theater: #3b1118;
+  --furn-floor-lounge: #a8693a;
+  --furn-floor-obs: #1e293b;
+  --furn-floor-patio: #c9733f;
+  --furn-floor-hall: #c58a2c;
+  --furn-floor-kitchen: #eee4cd;
+  --furn-floor-dining: #97592e;
+  --furn-floor-guest: #e4aa7a;
+  --furn-floor-pool: #1fa5df;
+  --furn-water-light: #8fe3ff;
+  --furn-water-deep: #0a6fa8;
+  --furn-carpet-beige: #cdb48c;
+  --furn-carpet-red: #8e1a1a;
+  --furn-carpet-green: #5f7a2c;
+  --furn-carpet-border: #8d7048;
+  --furn-wood-dark: #2a1608;
+  --furn-wood-mahogany: #7f1d1d;
+  --furn-wood-light: #a8693a;
+  --furn-leather-brown: #4a2208;
+  --furn-fabric-white: #f8fafc;
+  --furn-fabric-red: #a61b1b;
+  --furn-fabric-blue: #1d4ed8;
+  --furn-fabric-pink: #ec4899;
+  --furn-fabric-green: #1f7a3a;
+  --furn-metal-silver: #cbd5e1;
+  --furn-metal-bronze: #b45309;
+  --furn-sky-glass: #bae6fd;
+  --furn-plant-green: #35a352;
 
   /* Mobiliario Cenital SVG (RoomFurniture) */
   --rf-shadow-filter: url(#rf-shadow);
@@ -295,7 +378,7 @@
   --rf-egg-shell: #f8fafc;
   --rf-egg-stroke: #64748b;
   --rf-egg-seat: #c8202a;
-  --rf-mirror-tint: #7aa7c9;
+  --rf-mirror-pane: #bae6fd;
   --rf-scope-body: #1e293b;
   --rf-scope-trim: #64748b;
   --rf-scope-brass: #b45309;
@@ -344,5 +427,5 @@
   --rf-pillow-stroke: #cbd5e1;
   --rf-pool-coping: #f8fafc;
   --rf-pool-stroke: #94a3b8;
-  --rf-ladder: #cbd5e1;
+  --rf-ladder: #e2e8f0;
 }
