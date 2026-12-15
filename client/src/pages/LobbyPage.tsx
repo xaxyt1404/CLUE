@@ -24,6 +24,7 @@ import { RulesModal } from '../components/RulesModal';
 import { QrInviteModal } from '../components/QrInviteModal';
 import { MapPreviewModal } from '../components/MapPreviewModal';
 import { Dice3D } from '../components/Dice3D';
+import { SuspectCard } from '../components/SuspectCard';
 import '../styles/LobbyPage.css';
 
 interface LobbyPlayer {
@@ -65,6 +66,7 @@ export function LobbyPage() {
   ]);
 
   const [inspectedCharId, setInspectedCharId] = useState<string>('scarlett');
+  const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
   const [previewMapId, setPreviewMapId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -127,6 +129,21 @@ export function LobbyPage() {
     setPlayers((prev) =>
       prev.map((p) => (p.id === currentUserId ? { ...p, characterId: charId } : p))
     );
+  };
+
+  const handleToggleCardFlip = (charId: string) => {
+    setFlippedCards((prev) => ({ ...prev, [charId]: !prev[charId] }));
+  };
+
+  const allCardsFlipped = CHARACTERS.every((c) => Boolean(flippedCards[c.id]));
+
+  const handleFlipAllCards = () => {
+    const nextValue = !allCardsFlipped;
+    const nextMap: Record<string, boolean> = {};
+    CHARACTERS.forEach((c) => {
+      nextMap[c.id] = nextValue;
+    });
+    setFlippedCards(nextMap);
   };
 
   const handleVoteMap = (mapId: string) => {
@@ -386,8 +403,8 @@ export function LobbyPage() {
 
                   <span
                     className={`lobby-player-badge ${player.isReady
-                      ? 'lobby-player-badge--ready'
-                      : 'lobby-player-badge--waiting'
+                        ? 'lobby-player-badge--ready'
+                        : 'lobby-player-badge--waiting'
                       }`}
                   >
                     {player.isReady ? 'Listo' : 'Pendiente'}
@@ -408,42 +425,40 @@ export function LobbyPage() {
           </button>
         </section>
 
-        {/* Sospechosos + expediente */}
+        {/* Cartas de Sospechosos + expediente */}
         <section className="lobby-panel lobby-panel--suspects">
           <div className="lobby-panel-header">
             <h2 className="lobby-panel-title">
               <Sparkles size={16} className="lobby-panel-icon" />
               <span>Elige tu Sospechoso</span>
             </h2>
-            <span className="lobby-count-pill">Pulsa para ver poder</span>
+            <button
+              type="button"
+              onClick={handleFlipAllCards}
+              className="lobby-flip-all-btn"
+            >
+              <RotateCcw size={12} />
+              <span>{allCardsFlipped ? 'Ver frentes' : 'Voltear todas'}</span>
+            </button>
           </div>
 
           <div className="lobby-chars-grid">
             {CHARACTERS.map((char) => {
               const owner = players.find((p) => p.characterId === char.id);
               const isMine = owner?.id === currentUserId;
-              const isTakenByOther = Boolean(owner && !isMine);
               const isInspected = inspectedChar.id === char.id;
 
               return (
-                <button
+                <SuspectCard
                   key={char.id}
-                  type="button"
-                  onClick={() => handleSelectOrInspectCharacter(char.id)}
-                  className={`lobby-char-card ${isMine ? 'lobby-char-card--selected' : ''
-                    } ${!isMine && isInspected ? 'lobby-char-card--inspected' : ''} ${isTakenByOther ? 'lobby-char-card--taken' : ''
-                    }`}
-                >
-                  <div className={`lobby-char-avatar char-bg--${char.id}`}>
-                    {char.name.charAt(0)}
-                  </div>
-                  <span className={`lobby-char-name char-text--${char.id}`}>{char.name}</span>
-                  <span
-                    className={`lobby-char-status ${isMine ? 'lobby-char-status--mine' : ''}`}
-                  >
-                    {isMine ? 'Tu personaje' : owner ? owner.name : 'Disponible'}
-                  </span>
-                </button>
+                  character={char}
+                  isMine={isMine}
+                  isInspected={isInspected}
+                  ownerName={owner ? owner.name : null}
+                  isFlipped={Boolean(flippedCards[char.id])}
+                  onSelect={() => handleSelectOrInspectCharacter(char.id)}
+                  onToggleFlip={() => handleToggleCardFlip(char.id)}
+                />
               );
             })}
           </div>

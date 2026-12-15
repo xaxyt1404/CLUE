@@ -1,0 +1,518 @@
+.pcard-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.pcard-slot--taken {
+  opacity: 0.78;
+}
+
+/* Contenedor 3D rectangular horizontal (proporción naipe físico) */
+.pcard-flipper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.62 / 1;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pcard-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--pcard-stock-bg);
+  border: 5px solid var(--pcard-stock-bg);
+  box-shadow: var(--pcard-physical-shadow);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pcard-face--front {
+  z-index: 2;
+}
+
+.pcard-face--back {
+  z-index: 1;
+  transform: perspective(1100px) rotateY(180deg);
+}
+
+.pcard-flipper--flipped .pcard-face--front {
+  z-index: 1;
+  transform: perspective(1100px) rotateY(-180deg);
+}
+
+.pcard-flipper--flipped .pcard-face--back {
+  z-index: 2;
+  transform: perspective(1100px) rotateY(0deg);
+}
+
+.pcard-slot--selected .pcard-face {
+  box-shadow: var(--pcard-selected-glow);
+}
+
+.pcard-slot--inspected .pcard-face {
+  box-shadow: var(--pcard-inspected-glow);
+}
+
+/* ==================== CARA FRONTAL ==================== */
+.pcard-front-artwork {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) - 5px);
+}
+
+.pcard-block {
+  position: absolute;
+  border-radius: 2px;
+}
+
+.pcard-block--a {
+  inset: -14% 34% -14% -16%;
+  transform: rotate(-16deg);
+}
+
+.pcard-block--b {
+  top: -15%;
+  right: -8%;
+  width: 62%;
+  height: 76%;
+  transform: rotate(-16deg);
+}
+
+.pcard-block--c {
+  bottom: -16%;
+  right: 4%;
+  width: 54%;
+  height: 52%;
+  transform: rotate(-16deg);
+}
+
+/* Papelito inclinado con la frase y rasgo */
+.pcard-quote-slip {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  width: 66%;
+  padding: 0.45rem 0.55rem;
+  background-color: var(--pcard-paper-slip);
+  color: var(--pcard-paper-ink);
+  box-shadow: var(--pcard-paper-shadow);
+  transform: translateY(-50%) rotate(-12deg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  text-align: center;
+  z-index: 2;
+}
+
+.pcard-quote-text {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(0.64rem, 2.2cqi, 0.92rem);
+  line-height: 1.18;
+  color: var(--pcard-paper-ink);
+}
+
+.pcard-quote-name {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: clamp(0.6rem, 2cqi, 0.84rem);
+  letter-spacing: 0.05em;
+  color: var(--pcard-paper-ink);
+}
+
+.pcard-quote-trait {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(0.54rem, 1.8cqi, 0.76rem);
+  line-height: 1.14;
+  color: var(--pcard-paper-muted);
+}
+
+.pcard-quote-trait {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(0.5rem, 0.42rem + 0.24vw, 0.64rem);
+  line-height: 1.1;
+  color: var(--pcard-paper-muted);
+}
+
+/* Corte diagonal del retrato (derecha en frente, izquierda en reverso) */
+.pcard-portrait-wedge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44%;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) - 5px);
+}
+
+.pcard-portrait-wedge--right {
+  right: 0;
+  clip-path: polygon(30% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.pcard-portrait-wedge--left {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 70% 100%, 0% 100%);
+}
+
+.pcard-portrait-svg,
+.pcard-portrait-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.pcard-portrait-wedge--left .pcard-portrait-svg,
+.pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1);
+}
+
+/* ==================== CARA TRASERA (PODER) ==================== */
+.pcard-back-notes {
+  position: absolute;
+  inset: 5% 5% 5% 35%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+.pcard-power-slip {
+  width: 95%;
+  padding: 0.48rem 0.58rem;
+  box-shadow: var(--pcard-paper-shadow);
+  transform: rotate(5deg);
+  text-align: center;
+}
+
+.pcard-power-text {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.6rem, 2.1cqi, 0.88rem);
+  line-height: 1.2;
+}
+
+/* ==================== PALETAS POR PERSONAJE ==================== */
+.pcard-theme--scarlett .pcard-block--a {
+  background-color: var(--pcard-scarlett-a);
+}
+.pcard-theme--scarlett .pcard-block--b {
+  background-color: var(--pcard-scarlett-b);
+}
+.pcard-theme--scarlett .pcard-block--c {
+  background-color: var(--pcard-scarlett-c);
+}
+.pcard-theme--scarlett .pcard-power-slip {
+  background: var(--pcard-scarlett-note);
+  color: var(--pcard-scarlett-note-ink);
+}
+
+.pcard-theme--mustard .pcard-block--a {
+  background-color: var(--pcard-mustard-a);
+}
+.pcard-theme--mustard .pcard-block--b {
+  background-color: var(--pcard-mustard-b);
+}
+.pcard-theme--mustard .pcard-block--c {
+  background-color: var(--pcard-mustard-c);
+}
+.pcard-theme--mustard .pcard-power-slip {
+  background: var(--pcard-mustard-note);
+  color: var(--pcard-mustard-note-ink);
+}
+
+.pcard-theme--white .pcard-block--a {
+  background-color: var(--pcard-white-a);
+}
+.pcard-theme--white .pcard-block--b {
+  background-color: var(--pcard-white-b);
+}
+.pcard-theme--white .pcard-block--c {
+  background-color: var(--pcard-white-c);
+}
+.pcard-theme--white .pcard-power-slip {
+  background: var(--pcard-white-note);
+  color: var(--pcard-white-note-ink);
+}
+
+.pcard-theme--green .pcard-block--a {
+  background-color: var(--pcard-green-a);
+}
+.pcard-theme--green .pcard-block--b {
+  background-color: var(--pcard-green-b);
+}
+.pcard-theme--green .pcard-block--c {
+  background-color: var(--pcard-green-c);
+}
+.pcard-theme--green .pcard-power-slip {
+  background: var(--pcard-green-note);
+  color: var(--pcard-green-note-ink);
+}
+
+.pcard-theme--peacock .pcard-block--a {
+  background-color: var(--pcard-peacock-a);
+}
+.pcard-theme--peacock .pcard-block--b {
+  background-color: var(--pcard-peacock-b);
+}
+.pcard-theme--peacock .pcard-block--c {
+  background-color: var(--pcard-peacock-c);
+}
+.pcard-theme--peacock .pcard-power-slip {
+  background: var(--pcard-peacock-note);
+  color: var(--pcard-peacock-note-ink);
+}
+
+.pcard-theme--plum .pcard-block--a {
+  background-color: var(--pcard-plum-a);
+}
+.pcard-theme--plum .pcard-block--b {
+  background-color: var(--pcard-plum-b);
+}
+.pcard-theme--plum .pcard-block--c {
+  background-color: var(--pcard-plum-c);
+}
+.pcard-theme--plum .pcard-power-slip {
+  background: var(--pcard-plum-note);
+  color: var(--pcard-plum-note-ink);
+}
+
+.pcard-theme--rose .pcard-block--a {
+  background-color: var(--pcard-rose-a);
+}
+.pcard-theme--rose .pcard-block--b {
+  background-color: var(--pcard-rose-b);
+}
+.pcard-theme--rose .pcard-block--c {
+  background-color: var(--pcard-rose-c);
+}
+.pcard-theme--rose .pcard-power-slip {
+  background: var(--pcard-rose-note);
+  color: var(--pcard-rose-note-ink);
+}
+
+.pcard-theme--brunette .pcard-block--a {
+  background-color: var(--pcard-brunette-a);
+}
+.pcard-theme--brunette .pcard-block--b {
+  background-color: var(--pcard-brunette-b);
+}
+.pcard-theme--brunette .pcard-block--c {
+  background-color: var(--pcard-brunette-c);
+}
+.pcard-theme--brunette .pcard-power-slip {
+  background: var(--pcard-brunette-note);
+  color: var(--pcard-brunette-note-ink);
+}
+
+/* ==================== COLORES Y TRAZOS DE RETRATO ==================== */
+.pcard-stop-studio-hi {
+  stop-color: var(--portrait-bg-studio);
+}
+.pcard-stop-studio-lo {
+  stop-color: var(--portrait-bg-shadow);
+}
+
+.pcard-fill-skin-light {
+  fill: var(--portrait-skin-light);
+}
+.pcard-fill-skin-light-shade {
+  fill: var(--portrait-skin-light-shade);
+}
+.pcard-fill-skin-warm {
+  fill: var(--portrait-skin-warm);
+}
+.pcard-fill-skin-tan {
+  fill: var(--portrait-skin-tan);
+}
+.pcard-fill-skin-tan-shade {
+  fill: var(--portrait-skin-tan-shade);
+}
+.pcard-fill-skin-deep {
+  fill: var(--portrait-skin-deep);
+}
+
+.pcard-fill-hair-black {
+  fill: var(--portrait-hair-black);
+}
+.pcard-fill-hair-black-hi {
+  fill: var(--portrait-hair-black-hi);
+}
+.pcard-fill-hair-dark {
+  fill: var(--portrait-hair-dark);
+}
+.pcard-fill-hair-blonde {
+  fill: var(--portrait-hair-blonde);
+}
+.pcard-fill-hair-blonde-shade {
+  fill: var(--portrait-hair-blonde-shade);
+}
+.pcard-fill-hair-auburn {
+  fill: var(--portrait-hair-auburn);
+}
+.pcard-fill-hair-auburn-hi {
+  fill: var(--portrait-hair-auburn-hi);
+}
+
+.pcard-fill-suit-dark {
+  fill: var(--portrait-suit-dark);
+}
+.pcard-fill-shirt-white {
+  fill: var(--portrait-shirt-white);
+}
+.pcard-fill-lip-rose {
+  fill: var(--portrait-lip-rose);
+}
+.pcard-fill-eye {
+  fill: var(--portrait-eye-iris);
+}
+
+.pcard-fill-scarlett {
+  fill: var(--char-scarlett);
+}
+.pcard-fill-mustard {
+  fill: var(--char-mustard);
+}
+.pcard-fill-green {
+  fill: var(--char-green);
+}
+.pcard-fill-peacock {
+  fill: var(--char-peacock);
+}
+.pcard-fill-plum {
+  fill: var(--char-plum);
+}
+.pcard-fill-rose {
+  fill: var(--char-rose);
+}
+.pcard-fill-brunette {
+  fill: var(--char-brunette);
+}
+
+.pcard-stroke-brow-dark {
+  fill: none;
+  stroke: var(--portrait-hair-black);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-brow-thick {
+  fill: none;
+  stroke: var(--portrait-hair-dark);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-brow-blonde {
+  fill: none;
+  stroke: var(--portrait-hair-blonde-shade);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-brow-auburn {
+  fill: none;
+  stroke: var(--portrait-hair-auburn);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-nose-light {
+  fill: none;
+  stroke: var(--portrait-skin-light-shade);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-nose-warm {
+  fill: none;
+  stroke: var(--portrait-skin-warm-shade);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-nose-tan {
+  fill: none;
+  stroke: var(--portrait-skin-tan-shade);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-nose-deep {
+  fill: none;
+  stroke: var(--portrait-skin-deep-shade);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-mouth-dark {
+  fill: none;
+  stroke: var(--portrait-lip-natural);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-lip-line {
+  fill: none;
+  stroke: var(--portrait-hair-black);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.pcard-stroke-glasses {
+  fill: none;
+  stroke: var(--portrait-hair-black);
+  stroke-width: 2.2;
+}
+
+/* ==================== BOTÓN INFERIOR DE SELECCIÓN ==================== */
+.pcard-select-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.48rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pcard-select-btn--mine {
+  border-color: var(--accent-gold);
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+.pcard-select-btn--taken {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .pcard-select-btn {
+    min-height: 2.4rem;
+  }
+}

@@ -103,20 +103,22 @@
 
   /* Dados y Bloc de Notas (Papel y Tinta) */
   --paper-bg: #f8fafc;
-  --paper-surface: #e8dcc0;
-  --paper-ink: #1f1712;
-  --paper-divider: rgba(31, 23, 18, 0.22);
-  --paper-border: rgba(31, 23, 18, 0.35);
-  --dice-bg: #ffffff;
-  --dice-highlight: #fffdf8;
-  --dice-shade: #d8cfc0;
-  --dice-border: rgba(120, 105, 85, 0.45);
-  --dice-pip: #0f172a;
-  --dice-pip-highlight: #3d2b24;
-  --dice-intrigue-pip: #ea580c;
-  --dice-shadow-inner-light: inset 0 2px 4px rgba(255, 255, 255, 0.85);
-  --dice-shadow-inner-dark: inset 0 -2px 5px rgba(45, 32, 20, 0.25);
-  --dice-pip-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.75);
+  --paper-surface: #f1f5f9;
+  --paper-ink: #1e293b;
+  --paper-divider: rgba(30, 41, 59, 0.22);
+  --dice-bg: #ebe3d3;
+  --dice-highlight: #fbf8f1;
+  --dice-shade: #cfc3ae;
+  --dice-border: #b8aa93;
+  --dice-pip: #1c120c;
+  --dice-pip-highlight: #3b261a;
+  --dice-intrigue-pip: #1c120c;
+  --dice-shadow-inner-light: inset 0 2px 3px rgba(255, 255, 255, 0.9);
+  --dice-shadow-inner-dark: inset 0 -3px 6px rgba(58, 42, 26, 0.35);
+  --dice-edge-bevel: inset 0 0 0 2px rgba(255, 252, 245, 0.55);
+  --dice-pip-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.65);
+  --dice-drop-shadow: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.65));
 
   /* Colores Semánticos */
   --color-danger: #f43f5e;
@@ -215,6 +217,127 @@
   --tile-intrigue-ink: #2b2116;
   --tile-door-bg: #d8b56c;
   --tile-door-shadow: inset 0 0 0 2px rgba(122, 106, 83, 0.7);
+
+  /* Peones Físicos 3D (Base, Cuello y Cúpula Brillante) */
+  --pawn-rim-border: rgba(12, 7, 5, 0.88);
+  --pawn-base-sheen: radial-gradient(
+    circle at 30% 26%,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.08) 42%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  --pawn-base-shadow:
+    0 5px 7px rgba(0, 0, 0, 0.72), 0 2px 3px rgba(0, 0, 0, 0.9),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.55);
+  --pawn-collar-border: rgba(0, 0, 0, 0.48);
+  --pawn-collar-sheen: radial-gradient(
+    circle at 34% 28%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(0, 0, 0, 0.34) 88%
+  );
+  --pawn-collar-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.55), inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+  --pawn-cap-border: rgba(0, 0, 0, 0.42);
+  --pawn-cap-sheen: radial-gradient(
+    circle at 32% 26%,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.22) 38%,
+    rgba(0, 0, 0, 0.36) 100%
+  );
+  --pawn-cap-shadow:
+    0 3px 4px rgba(0, 0, 0, 0.6), inset 0 1px 1.5px rgba(255, 255, 255, 0.75);
+  --pawn-mine-ring:
+    0 0 0 2px var(--accent-gold), 0 0 12px rgba(249, 115, 22, 0.75);
+
+  /* Cartas Físicas de Sospechosos (Frente y Reverso) */
+  --pcard-stock-bg: #f8f7f4;
+  --pcard-stock-border: #e5e1d8;
+  --pcard-paper-slip: #fbfaf7;
+  --pcard-paper-ink: #1b1614;
+  --pcard-paper-muted: #4b423d;
+  --pcard-paper-shadow: 0 4px 10px rgba(0, 0, 0, 0.34);
+  --pcard-physical-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.65), 0 2px 5px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+  --pcard-selected-glow:
+    0 0 0 2.5px var(--accent-primary), 0 12px 26px rgba(249, 115, 22, 0.42);
+  --pcard-inspected-glow:
+    0 0 0 2px var(--accent-gold), 0 12px 24px rgba(212, 175, 55, 0.32);
+
+  /* Paletas de bloques geométricos y notas de poder por sospechoso */
+  --pcard-scarlett-a: #991b1b;
+  --pcard-scarlett-b: #dc2626;
+  --pcard-scarlett-c: #f87171;
+  --pcard-scarlett-note: linear-gradient(145deg, #fca5a5 0%, #ef4444 100%);
+  --pcard-scarlett-note-ink: #1c0707;
+
+  --pcard-mustard-a: #a16207;
+  --pcard-mustard-b: #eab308;
+  --pcard-mustard-c: #fde047;
+  --pcard-mustard-note: linear-gradient(145deg, #fef08a 0%, #facc15 100%);
+  --pcard-mustard-note-ink: #231904;
+
+  --pcard-white-a: #cbd5e1;
+  --pcard-white-b: #e2e8f0;
+  --pcard-white-c: #f8fafc;
+  --pcard-white-note: linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%);
+  --pcard-white-note-ink: #1e293b;
+
+  --pcard-green-a: #065f46;
+  --pcard-green-b: #10b981;
+  --pcard-green-c: #6ee7b7;
+  --pcard-green-note: linear-gradient(145deg, #a7f3d0 0%, #34d399 100%);
+  --pcard-green-note-ink: #042219;
+
+  --pcard-peacock-a: #1e3a8a;
+  --pcard-peacock-b: #2563eb;
+  --pcard-peacock-c: #60a5fa;
+  --pcard-peacock-note: linear-gradient(145deg, #bfdbfe 0%, #60a5fa 100%);
+  --pcard-peacock-note-ink: #0b193d;
+
+  --pcard-plum-a: #4c1d95;
+  --pcard-plum-b: #7c3aed;
+  --pcard-plum-c: #a78bfa;
+  --pcard-plum-note: linear-gradient(145deg, #ddd6fe 0%, #a78bfa 100%);
+  --pcard-plum-note-ink: #1e0b42;
+
+  --pcard-rose-a: #9d174d;
+  --pcard-rose-b: #ec4899;
+  --pcard-rose-c: #f9a8d4;
+  --pcard-rose-note: linear-gradient(145deg, #fbcfe8 0%, #f472b6 100%);
+  --pcard-rose-note-ink: #36071d;
+
+  --pcard-brunette-a: #451a03;
+  --pcard-brunette-b: #92400e;
+  --pcard-brunette-c: #d97706;
+  --pcard-brunette-note: linear-gradient(145deg, #fde68a 0%, #d97706 100%);
+  --pcard-brunette-note-ink: #240d02;
+
+  /* Tonos y luces de retrato de estudio para los 8 sospechosos */
+  --portrait-bg-studio: #ece7df;
+  --portrait-bg-shadow: #cfc7ba;
+  --portrait-skin-light: #f4cdb8;
+  --portrait-skin-light-shade: #dca68b;
+  --portrait-skin-warm: #e4ad8b;
+  --portrait-skin-warm-shade: #c28360;
+  --portrait-skin-tan: #c88762;
+  --portrait-skin-tan-shade: #9e6140;
+  --portrait-skin-deep: #7d4b33;
+  --portrait-skin-deep-shade: #56301e;
+  --portrait-hair-black: #171316;
+  --portrait-hair-black-hi: #342c32;
+  --portrait-hair-dark: #2c1e18;
+  --portrait-hair-dark-hi: #4d362b;
+  --portrait-hair-blonde: #e7ce84;
+  --portrait-hair-blonde-shade: #bfa154;
+  --portrait-hair-auburn: #7f2d1d;
+  --portrait-hair-auburn-hi: #a8432f;
+  --portrait-suit-dark: #1f242d;
+  --portrait-shirt-white: #f8fafc;
+  --portrait-lip-rose: #b84a58;
+  --portrait-lip-natural: #9e5a52;
+  --portrait-eye-iris: #2a1d17;
 
   /* Muros, Placas y Fichas 3D */
   --room-wall-border: #2b1d14;

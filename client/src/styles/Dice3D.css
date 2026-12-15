@@ -1,15 +1,17 @@
 .die3d-scene {
-  --die-size: 2rem;
+  --die-size: 2.15rem;
   --die-half: calc(var(--die-size) / 2);
   width: var(--die-size);
   height: var(--die-size);
-  perspective: 320px;
+  perspective: 420px;
+  transform-style: preserve-3d;
+  filter: var(--dice-drop-shadow);
   flex-shrink: 0;
 }
 
 .die3d-scene--md {
-  --die-size: 3.1rem;
-  perspective: 480px;
+  --die-size: 3.35rem;
+  perspective: 620px;
 }
 
 .die3d-cube {
@@ -18,38 +20,35 @@
   height: 100%;
   transform-style: preserve-3d;
   will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* En reposo antes de lanzar: vista isométrica de 3 caras como en el video */
-.die3d-cube--idle {
-  opacity: 0.85;
-  transition: transform 0.3s ease;
-}
-
-/* Giro 3D continuo y fluido de 2 segundos que desacelera justo en la cara final */
+/* Giro 3D continuo de 2 segundos */
 .die3d-cube--rolling {
   transition: transform 2s cubic-bezier(0.16, 0.88, 0.32, 1);
 }
 
-/* Caras del cubo */
+/* Caras macizas del dado marfil con bisel cerrado (sin huecos en esquinas) */
 .die3d-face {
   position: absolute;
   inset: 0;
-  border-radius: 22%;
+  border-radius: 12%;
   background: radial-gradient(
-    circle at 30% 30%,
+    circle at 28% 25%,
     var(--dice-highlight) 0%,
-    var(--dice-bg) 72%,
+    var(--dice-bg) 62%,
     var(--dice-shade) 100%
   );
   border: 1px solid var(--dice-border);
-  box-shadow: var(--dice-shadow-inner-light), var(--dice-shadow-inner-dark);
+  box-shadow:
+    var(--dice-edge-bevel), var(--dice-shadow-inner-light),
+    var(--dice-shadow-inner-dark);
   backface-visibility: hidden;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   place-items: center;
-  padding: 16%;
+  padding: 15%;
 }
 
 .die3d-face--1 {
@@ -71,15 +70,15 @@
   transform: rotateY(180deg) translateZ(var(--die-half));
 }
 
-/* Puntos clásicos del dado */
+/* Puntos oscuros hundidos con brillo en el borde inferior */
 .die3d-pip {
-  width: 72%;
-  height: 72%;
+  width: 74%;
+  height: 74%;
   border-radius: var(--radius-full);
   background: radial-gradient(
-    circle at 35% 35%,
+    circle at 40% 65%,
     var(--dice-pip-highlight) 0%,
-    var(--dice-pip) 75%
+    var(--dice-pip) 72%
   );
   box-shadow: var(--dice-pip-shadow);
   opacity: 0;
@@ -89,22 +88,17 @@
   opacity: 1;
 }
 
-/* Cara opcional de intriga (solo para los dados de turno en la mesa) */
+/* Cara 1 con símbolo de intriga grabado en tinta oscura */
 .die3d-face--intrigue {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 12%;
 }
 
-.die3d-intrigue-mark {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.05rem;
-  line-height: 1;
-  color: var(--dice-intrigue-pip);
-}
-
-.die3d-scene--md .die3d-intrigue-mark {
-  font-size: 1.65rem;
+.die3d-intrigue-svg {
+  width: 82%;
+  height: 82%;
+  fill: var(--dice-intrigue-pip);
+  filter: drop-shadow(0 1px 0 var(--dice-highlight));
 }

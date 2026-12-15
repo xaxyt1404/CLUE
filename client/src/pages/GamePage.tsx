@@ -17,7 +17,6 @@ import {
   Send,
   X,
   Footprints,
-  HelpCircle,
   Crosshair,
   Maximize2
 } from 'lucide-react';
@@ -803,11 +802,13 @@ export function GamePage() {
               rolling={turnPhase === 'ROLLING'}
               intrigueOnOne
               size={isDiceCentered ? 'md' : 'sm'}
+              dieIndex={0}
             />
             <Dice3D
               value={diceValues[1]}
               rolling={turnPhase === 'ROLLING'}
               size={isDiceCentered ? 'md' : 'sm'}
+              dieIndex={1}
             />
           </div>
           {turnPhase === 'READY_TO_ROLL' && (
@@ -910,7 +911,14 @@ export function GamePage() {
                     aria-label={`Casilla ${x}, ${y}`}
                   >
                     {isIntrigue && !isInside && (
-                      <HelpCircle className="board-cell-icon" />
+                      <svg
+                        viewBox="0 0 64 64"
+                        className="board-cell-intrigue-svg"
+                        aria-label="Casilla de Intriga"
+                      >
+                        <path d="M21 23c1.5-6.5 7.5-10.5 14.5-10 7.2.5 12.2 5.4 11.8 11.6-.4 5.4-4.2 8.4-8.8 11.2-3.4 2-5.1 4.1-5.3 7.4h-6.6c-.2-4.8 1.9-8.3 6.3-11.1 3.7-2.4 6.2-4.4 6.4-7.8.2-3.1-2.1-5.5-5.6-5.7-3.4-.2-6.1 1.7-7 5.2L21 23z" />
+                        <polygon points="26,51 35,48 33,55 24,57" />
+                      </svg>
                     )}
                     {startCharId && !isInside && (
                       <span
@@ -999,7 +1007,7 @@ export function GamePage() {
             />
           ))}
 
-          {/* 5. Las 8 Fichas de Sospechosos */}
+          {/* 5. Las 8 Fichas de Sospechosos (peones físicos en vista cenital) */}
           {tokens.map((tok) => {
             const char = CHARACTERS.find((c) => c.id === tok.charId);
             if (!char) return null;
@@ -1019,7 +1027,8 @@ export function GamePage() {
                 title={char.name}
               >
                 <span className={`board-token-piece char-bg--${char.id}`}>
-                  {char.name.slice(0, 2).toUpperCase()}
+                  <span className="board-token-collar" />
+                  <span className="board-token-cap" />
                 </span>
               </div>
             );
