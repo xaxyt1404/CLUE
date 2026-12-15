@@ -154,7 +154,7 @@ export function LandingPage() {
                   className="landing-code-input"
                 />
                 <button type="submit" className="landing-join-submit">
-                  Entrar
+                  Unirse
                 </button>
               </form>
             )}

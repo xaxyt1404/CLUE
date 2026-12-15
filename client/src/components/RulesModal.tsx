@@ -37,7 +37,7 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
                 <span className="rules-highlight"> quién</span> cometió el crimen, <span className="rules-highlight">con qué</span> arma y <span className="rules-highlight">dónde</span> ocurrió.
               </li>
               <li>
-                Las pistas restantes se reparten en secreto entre los jugadores. Usa tu <span className="rules-highlight">Bloc de Notas</span> para ir descartando cartas hasta deducir la solución.
+                Las pistas restantes se reparten en secreto entre los jugadores. Lleva el registro <span className="rules-highlight">100 % manual</span> en tu <span className="rules-highlight">Bloc de Notas</span> (no se rellena automáticamente) para ir descartando cartas hasta deducir la solución.
               </li>
             </ul>
           </section>
@@ -91,7 +91,7 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
                 La ficha del sospechoso nombrado viaja a esa habitación (si es un jugador activo se queda allí; si no tiene jugador o está eliminado, vuelve a su inicio al acabar el turno).
               </li>
               <li>
-                Quienes tengan alguna carta nombrada disponen de unos segundos para enseñarla en secreto (la sala verá quién mostró carta, pero no cuál). Si se agota el tiempo, el sistema mostrará una automáticamente.
+                Quienes tengan alguna carta nombrada disponen de unos segundos para enseñarla en secreto (la sala verá quién mostró carta, pero no cuál; deberás anotarla manualmente en tu bloc). Si se agota el tiempo, el sistema mostrará una automáticamente.
               </li>
             </ul>
           </section>
@@ -137,7 +137,7 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
 
         <div className="rules-footer">
           <button type="button" onClick={onClose} className="rules-confirm-btn">
-            ¡Entendido, a investigar!
+            ¡Entendido, a jugar!
           </button>
         </div>
       </div>
