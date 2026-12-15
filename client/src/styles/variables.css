@@ -18,6 +18,21 @@
     transparent 62%
   );
 
+  /* Iluminación Cenital y Viñeta Inmersiva de Mesa */
+  --board-spotlight-glow: radial-gradient(
+    circle at 50% 48%,
+    rgba(212, 175, 55, 0.14) 0%,
+    transparent 56%
+  );
+  --board-vignette-overlay: radial-gradient(
+    circle at 50% 50%,
+    transparent 54%,
+    rgba(6, 2, 4, 0.68) 100%
+  );
+  --board-canvas-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.88), 0 0 44px rgba(212, 175, 55, 0.15),
+    inset 0 0 24px rgba(0, 0, 0, 0.55);
+
   /* Sobre Confidencial (Escándalo - Naranja Vibrante) y Filetes Dorados */
   --accent-primary: #f97316;
   --accent-primary-hover: #ea580c;
@@ -224,6 +239,8 @@
   );
   --token-piece-shadow:
     0 3px 5px rgba(0, 0, 0, 0.65), inset 0 -3px 4px rgba(0, 0, 0, 0.38);
+  --token-active-glow-gold: rgba(212, 175, 55, 0.7);
+  --token-active-glow-primary: rgba(249, 115, 22, 0.85);
 
   /* Pisos y Mobiliario de Habitaciones (.furn-*) */
   --furn-floor-spa: #d4e2e3;

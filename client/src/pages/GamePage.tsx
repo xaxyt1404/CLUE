@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   useParams,
   useLocation,
@@ -17,7 +17,9 @@ import {
   Send,
   X,
   Footprints,
-  HelpCircle
+  HelpCircle,
+  Crosshair,
+  Maximize2
 } from 'lucide-react';
 import { CHARACTERS, MAP_OPTIONS } from '../types/game';
 import { getBoardByMapId, type BoardDoor } from '../data/boards';
@@ -161,9 +163,6 @@ function buildBoardDoorRule(
   const cellW = (1 / cols) * 100;
   const cellH = (1 / rows) * 100;
 
-  // door.side es el lado de la HABITACIÓN donde está la puerta; (x, y) es la
-  // casilla de pasillo pegada a ese lado, así que la barra va en su borde
-  // contiguo a la habitación.
   if (door.side === 'top') {
     return `${selector} { left: ${(door.x / cols) * 100}%; top: calc(${((door.y + 1) / rows) * 100}% - 3px); width: ${cellW}%; height: 6px; }`;
   }
@@ -174,6 +173,11 @@ function buildBoardDoorRule(
     return `${selector} { left: calc(${((door.x + 1) / cols) * 100}% - 3px); top: ${(door.y / rows) * 100}%; width: 6px; height: ${cellH}%; }`;
   }
   return `${selector} { left: calc(${(door.x / cols) * 100}% - 3px); top: ${(door.y / rows) * 100}%; width: 6px; height: ${cellH}%; }`;
+}
+
+function getDefaultFollowZoom(): number {
+  if (typeof window === 'undefined') return 1.55;
+  return window.innerWidth < 768 ? 1.95 : 1.55;
 }
 
 export function GamePage() {
@@ -210,16 +214,28 @@ export function GamePage() {
   const [stepsRemaining, setStepsRemaining] = useState<number>(0);
   const [timeCardsCount] = useState<number>(0);
 
-  const [zoom, setZoom] = useState<number>(1);
+  const [cameraMode, setCameraMode] = useState<'follow' | 'overview'>('follow');
+  const [zoom, setZoom] = useState<number>(() => getDefaultFollowZoom());
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
   const dragRef = useRef<{
     dragging: boolean;
+    moved: boolean;
     startX: number;
     startY: number;
     origX: number;
     origY: number;
-  }>({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+  }>({
+    dragging: false,
+    moved: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0
+  });
 
+  const boardCanvasRef = useRef<HTMLDivElement | null>(null);
   const dynamicStyleRef = useRef<HTMLStyleElement | null>(null);
 
   const [activeDrawer, setActiveDrawer] = useState<
@@ -237,6 +253,38 @@ export function GamePage() {
     }
   ]);
   const [chatInput, setChatInput] = useState('');
+
+  const myToken = tokens.find((t) => t.charId === myCharId) ?? tokens[0];
+
+  const focusOnCoords = useCallback(
+    (tileX: number, tileY: number, customZoom?: number) => {
+      const canvasEl = boardCanvasRef.current;
+      if (!canvasEl) return;
+
+      const targetZoom = customZoom ?? getDefaultFollowZoom();
+      const baseWidth = canvasEl.clientWidth;
+      const baseHeight = canvasEl.clientHeight;
+      if (baseWidth === 0 || baseHeight === 0) return;
+
+      const normX = (tileX + 0.5) / board.cols - 0.5;
+      const normY = (tileY + 0.5) / board.rows - 0.5;
+
+      setZoom(targetZoom);
+      setPan({
+        x: Math.round(-normX * baseWidth * targetZoom),
+        y: Math.round(-normY * baseHeight * targetZoom)
+      });
+    },
+    [board.cols, board.rows]
+  );
+
+  useEffect(() => {
+    if (cameraMode !== 'follow' || !myToken) return;
+    const frameId = requestAnimationFrame(() => {
+      focusOnCoords(myToken.x, myToken.y);
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [cameraMode, myToken?.x, myToken?.y, focusOnCoords]);
 
   const gridMeta = useMemo(() => {
     const insideRoom = new Set<string>();
@@ -280,8 +328,10 @@ export function GamePage() {
 
   const dynamicBoardCss = useMemo(() => {
     const poolPoly = getBoxPolygon(board.pool);
+    const tiltDeg = cameraMode === 'follow' && !isDragging ? 5 : 0;
+
     const rules: string[] = [
-      `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate(${pan.x}px, ${pan.y}px) scale(${zoom}); }`,
+      `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}) rotateX(${tiltDeg}deg); }`,
       `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`,
       `.board-pool--dynamic { left: ${(board.pool.x / board.cols) * 100}%; top: ${(board.pool.y / board.rows) * 100}%; width: ${(board.pool.w / board.cols) * 100}%; height: ${(board.pool.h / board.rows) * 100}%; clip-path: ${buildPolygonClipPath(poolPoly, board.pool)}; }`
     ];
@@ -321,15 +371,13 @@ export function GamePage() {
     });
 
     return rules.join('\n');
-  }, [board, pan.x, pan.y, zoom, tokens]);
+  }, [board, pan.x, pan.y, zoom, tokens, cameraMode, isDragging]);
 
   useEffect(() => {
     if (dynamicStyleRef.current) {
       dynamicStyleRef.current.textContent = dynamicBoardCss;
     }
   }, [dynamicBoardCss]);
-
-  const myToken = tokens.find((t) => t.charId === myCharId) ?? tokens[0];
 
   const reachableTiles = useMemo(() => {
     if (turnPhase !== 'MOVING' || stepsRemaining <= 0 || !myToken) {
@@ -420,6 +468,7 @@ export function GamePage() {
       setDiceValues([d1, d2]);
       setStepsRemaining(total);
       setTurnPhase('MOVING');
+      setCameraMode('follow');
 
       const gotIntrigue = d1 === 1;
       setMessages((prev) => [
@@ -441,6 +490,7 @@ export function GamePage() {
 
     const targetRoomId = gridMeta.doorToRoom.get(k);
     const isIntrigue = gridMeta.intrigueSet.has(k);
+    setCameraMode('follow');
 
     if (targetRoomId) {
       if (targetRoomId === board.pool.id) {
@@ -530,6 +580,7 @@ export function GamePage() {
 
     const cx = destRoom.x + Math.floor(destRoom.w / 2);
     const cy = destRoom.y + Math.floor(destRoom.h / 2);
+    setCameraMode('follow');
     setTokens((prev) =>
       prev.map((t) =>
         t.charId === myCharId
@@ -553,6 +604,20 @@ export function GamePage() {
     setDiceValues([null, null]);
     setStepsRemaining(0);
     setTurnPhase('READY_TO_ROLL');
+    setCameraMode('follow');
+  };
+
+  const toggleCameraMode = () => {
+    if (cameraMode === 'follow') {
+      setCameraMode('overview');
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+    } else {
+      setCameraMode('follow');
+      if (myToken) {
+        focusOnCoords(myToken.x, myToken.y);
+      }
+    }
   };
 
   const cycleNoteCell = (itemKey: string) => {
@@ -584,8 +649,10 @@ export function GamePage() {
     if (btn && !btn.disabled) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDragging(true);
     dragRef.current = {
       dragging: true,
+      moved: false,
       startX: e.clientX,
       startY: e.clientY,
       origX: pan.x,
@@ -595,9 +662,15 @@ export function GamePage() {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (!dragRef.current.dragging) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (!dragRef.current.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+      dragRef.current.moved = true;
+      setCameraMode('overview');
+    }
     setPan({
-      x: dragRef.current.origX + (e.clientX - dragRef.current.startX),
-      y: dragRef.current.origY + (e.clientY - dragRef.current.startY)
+      x: dragRef.current.origX + dx,
+      y: dragRef.current.origY + dy
     });
   };
 
@@ -609,11 +682,13 @@ export function GamePage() {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     dragRef.current.dragging = false;
+    setIsDragging(false);
   };
 
   const handleWheelZoom = (e: React.WheelEvent<HTMLElement>) => {
-    const step = e.deltaY < 0 ? 0.12 : -0.12;
-    setZoom((z) => Math.min(2.2, Math.max(0.75, +(z + step).toFixed(2))));
+    const step = e.deltaY < 0 ? 0.14 : -0.14;
+    setCameraMode('overview');
+    setZoom((z) => Math.min(2.4, Math.max(0.85, +(z + step).toFixed(2))));
   };
 
   const currentRoomObj = myToken?.inRoomId
@@ -666,9 +741,10 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() =>
-              setZoom((z) => Math.max(0.75, +(z - 0.15).toFixed(2)))
-            }
+            onClick={() => {
+              setCameraMode('overview');
+              setZoom((z) => Math.max(0.85, +(z - 0.15).toFixed(2)));
+            }}
             aria-label="Alejar tablero"
           >
             <ZoomOut size={15} />
@@ -677,9 +753,10 @@ export function GamePage() {
           <button
             type="button"
             className="game-zoom-btn"
-            onClick={() =>
-              setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))
-            }
+            onClick={() => {
+              setCameraMode('overview');
+              setZoom((z) => Math.min(2.4, +(z + 0.15).toFixed(2)));
+            }}
             aria-label="Acercar tablero"
           >
             <ZoomIn size={15} />
@@ -688,10 +765,13 @@ export function GamePage() {
             type="button"
             className="game-zoom-btn"
             onClick={() => {
-              setZoom(1);
-              setPan({ x: 0, y: 0 });
+              setCameraMode('follow');
+              if (myToken) {
+                focusOnCoords(myToken.x, myToken.y);
+              }
             }}
-            aria-label="Restablecer vista"
+            aria-label="Centrar en mi ficha"
+            title="Centrar en mi ficha"
           >
             <RotateCcw size={14} />
           </button>
@@ -761,8 +841,32 @@ export function GamePage() {
         </button>
       </aside>
 
+      <button
+        type="button"
+        className="hud-camera-pill"
+        onClick={toggleCameraMode}
+        title={
+          cameraMode === 'follow'
+            ? 'Ver tablero completo'
+            : 'Enfocar mi ficha'
+        }
+      >
+        {cameraMode === 'follow' ? (
+          <>
+            <Maximize2 size={13} />
+            <span>Mapa</span>
+          </>
+        ) : (
+          <>
+            <Crosshair size={13} />
+            <span>Mi Ficha</span>
+          </>
+        )}
+      </button>
+
       <section
-        className="board-viewport"
+        className={`board-viewport ${isDragging ? 'board-viewport--dragging' : ''
+          }`}
         onWheel={handleWheelZoom}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -771,7 +875,10 @@ export function GamePage() {
       >
         <style ref={dynamicStyleRef} />
 
-        <div className="board-canvas board-canvas--dynamic">
+        <div
+          ref={boardCanvasRef}
+          className="board-canvas board-canvas--dynamic"
+        >
           {/* 1. Cuadrícula base de pasillos */}
           <div className="board-grid board-grid--dynamic">
             {Array.from({ length: board.rows }, (_, y) =>
@@ -901,8 +1008,14 @@ export function GamePage() {
             return (
               <div
                 key={tok.charId}
-                className={`board-token board-token--${tok.charId} ${isMine ? 'board-token--mine' : ''
-                  }`}
+                className={[
+                  'board-token',
+                  `board-token--${tok.charId}`,
+                  isMine ? 'board-token--mine' : '',
+                  isMine ? 'board-token--active-turn' : ''
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 title={char.name}
               >
                 <span className={`board-token-piece char-bg--${char.id}`}>

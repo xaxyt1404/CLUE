@@ -346,8 +346,12 @@ export const MANSION_BOARD: BoardLayout = {
     { x: 20, y: 17 },
     { x: 21, y: 17 },
     { x: 22, y: 17 },
-    // Esquinas de salida inferiores (sin cambios)
+    // Esquinas y salientes exteriores cerrados
+    { x: 23, y: 8 },
+    { x: 23, y: 15 },
     { x: 6, y: 24 },
+    { x: 7, y: 24 },
+    { x: 15, y: 24 },
     { x: 16, y: 24 }
   ],
   // Las 12 casillas "?" del original
@@ -370,10 +374,10 @@ export const MANSION_BOARD: BoardLayout = {
     { charId: 'mustard', x: 0, y: 16 },
     { charId: 'white', x: 6, y: 0 },
     { charId: 'green', x: 17, y: 0 },
-    { charId: 'peacock', x: 23, y: 8 },
+    { charId: 'peacock', x: 21, y: 8 },
     { charId: 'plum', x: 15, y: 24 },
     { charId: 'rose', x: 0, y: 7 },
-    { charId: 'brunette', x: 23, y: 15 }
+    { charId: 'brunette', x: 21, y: 15 }
   ]
 };
 

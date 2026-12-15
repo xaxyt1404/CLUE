@@ -300,31 +300,87 @@
   color: var(--accent-gold);
 }
 
+/* Botón rápido de cámara (Seguir Ficha / Mapa Completo) */
+.hud-camera-pill {
+  position: absolute;
+  bottom: 4.85rem;
+  right: 1rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--bg-overlay);
+  backdrop-filter: blur(8px);
+  color: var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.hud-camera-pill:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-1px);
+}
+
 /* =========================================
    3. ÁREA CENTRAL DEL TABLERO
    ========================================= */
 .board-viewport {
-  position: relative;
   flex: 1;
-  width: 100%;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0.5rem 6.5rem 4.3rem;
+  perspective: 1400px;
+  background:
+    var(--board-spotlight-glow),
+    radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-app) 88%);
   touch-action: none;
+  cursor: grab;
+}
+
+/* Viñeta cinematográfica en los bordes de la mesa */
+.board-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: var(--board-vignette-overlay);
+}
+
+.board-viewport:active {
+  cursor: grabbing;
 }
 
 .board-canvas {
   position: relative;
-  width: min(86vw, 72dvh);
+  width: 56rem;
+  min-width: 56rem;
+  aspect-ratio: 24 / 25;
   border-radius: var(--radius-md);
-  border: 2px solid var(--accent-gold);
+  border: 3px solid var(--board-table-border);
   background-color: var(--board-table-bg);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   transform-origin: center center;
   transition: transform 0.08s ease-out;
+  -webkit-font-smoothing: antialiased;
+}
+
+.board-viewport--dragging .board-canvas {
+  transition: none;
 }
 
 .board-grid {
@@ -669,6 +725,26 @@
   box-shadow:
     0 0 0 2px var(--accent-primary),
     var(--token-piece-shadow);
+}
+
+.board-token--active-turn .board-token-piece {
+  animation: activeTokenPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes activeTokenPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--accent-gold),
+      0 0 12px var(--token-active-glow-gold),
+      var(--token-piece-shadow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px var(--accent-primary),
+      0 0 20px var(--token-active-glow-primary),
+      var(--token-piece-shadow);
+  }
 }
 
 /* =========================================
