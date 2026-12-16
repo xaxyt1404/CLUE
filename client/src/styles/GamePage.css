@@ -149,7 +149,7 @@
 }
 
 /* =========================================
-   2. HUD LATERAL (TIEMPO, DADOS, INTRIGA)
+   2. HUD LATERAL (TIEMPO, DADOS)
    ========================================= */
 .hud-time-deck {
   position: absolute;
@@ -162,13 +162,15 @@
   gap: 0.35rem;
 }
 
-.hud-time-label {
+.hud-intrigue-remaining {
+  max-width: 6.4rem;
+  text-align: center;
   font-family: var(--font-heading);
   font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--text-primary);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: var(--hud-intrigue-shadow);
   pointer-events: none;
 }
 
@@ -183,7 +185,7 @@
   align-items: flex-end;
   gap: 0.5rem;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: var(--transition-dice-dock);
   will-change: transform;
 }
 
@@ -230,7 +232,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background-color: var(--hud-panel-bg);
+  background-color: var(--hud-dice-bg);
   backdrop-filter: blur(8px);
 }
 
@@ -283,30 +285,6 @@
   }
 }
 
-/* Mazo de Intriga debajo de los dados en la esquina derecha */
-.hud-intrigue-dock {
-  position: absolute;
-  top: 11.4rem;
-  right: 0.85rem;
-  z-index: 18;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.hud-intrigue-remaining {
-  max-width: 6.2rem;
-  text-align: center;
-  font-family: var(--font-heading);
-  font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--text-primary);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-}
-
 /* =========================================
    3. ÁREA CENTRAL DEL TABLERO
    ========================================= */
@@ -325,7 +303,6 @@
   cursor: grab;
 }
 
-/* Viñeta cinematográfica en los bordes de la mesa */
 .board-viewport::after {
   content: "";
   position: absolute;
@@ -410,15 +387,17 @@
   background-color: var(--board-reachable-bg);
   border-color: var(--color-success);
   cursor: pointer;
-  animation: pulseCell 1.2s infinite alternate;
+  animation: pulseCell 1.1s infinite alternate ease-in-out;
 }
 
 @keyframes pulseCell {
-  from {
-    opacity: 0.72;
+  0% {
+    opacity: 0.7;
+    transform: scale(0.98);
   }
-  to {
+  100% {
     opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -670,9 +649,7 @@
   position: absolute;
   padding: 2px;
   z-index: 6;
-  transition:
-    left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: var(--transition-token-move);
   pointer-events: none;
 }
 
@@ -715,27 +692,29 @@
 }
 
 .board-token--active-turn .board-token-piece {
-  animation: activeTokenPulse 1.6s infinite ease-in-out;
+  animation: activeTokenPulse 1.5s infinite ease-in-out;
 }
 
 @keyframes activeTokenPulse {
   0%,
   100% {
+    transform: scale(1);
     box-shadow:
       0 0 0 2px var(--accent-gold),
       0 0 12px var(--token-active-glow-gold),
       var(--pawn-base-shadow);
   }
   50% {
+    transform: scale(1.06);
     box-shadow:
       0 0 0 3.5px var(--accent-primary),
-      0 0 18px var(--token-active-glow-primary),
+      0 0 20px var(--token-active-glow-primary),
       var(--pawn-base-shadow);
   }
 }
 
 /* =========================================
-   4. DOCK INFERIOR (NOTAS, RUMORES, CHAT)
+   4. DOCK INFERIOR (BLOC, INTRIGA, RUMOR, CHAT)
    ========================================= */
 .hud-bottom-dock {
   position: absolute;
@@ -748,6 +727,7 @@
   gap: 0.75rem;
 }
 
+/* Logo del Bloc: figura negra sobre fondo blanco usando variables.css */
 .hud-notepad-card-btn {
   display: inline-flex;
   align-items: center;
@@ -757,13 +737,13 @@
   padding: 0;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--accent-gold-border);
-  background: var(--icard-back-bg, #ffffff);
+  background: var(--notepad-icon-card-bg);
   box-shadow: var(--hud-side-btn-shadow);
   cursor: pointer;
   overflow: hidden;
   flex-shrink: 0;
   transition:
-    transform var(--transition-fast),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 }
@@ -773,18 +753,18 @@
   box-shadow:
     0 0 0 2px var(--accent-gold),
     var(--hud-side-btn-shadow);
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(1.03);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hud-notepad-card-btn:hover {
     border-color: var(--accent-gold);
-    transform: translateY(-3px);
+    transform: translateY(-4px) scale(1.03);
   }
 }
 
 .hud-notepad-card-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .hud-notepad-card-svg {
@@ -793,28 +773,25 @@
   display: block;
 }
 
-.notepad-icon-bg,
-.notepad-icon-book,
-.notepad-icon-ring,
-.notepad-icon-lens-outer,
-.notepad-icon-handle {
-  fill: var(--icard-back-bg, #ffffff);
+.notepad-icon-bg {
+  fill: var(--notepad-icon-card-bg);
 }
 
 .notepad-icon-book,
 .notepad-icon-ring,
 .notepad-icon-lens-outer,
 .notepad-icon-handle {
-  stroke: var(--text-ink-dark);
-  stroke-width: 6.5;
+  fill: var(--notepad-icon-paper);
+  stroke: var(--notepad-icon-ink);
+  stroke-width: var(--notepad-icon-stroke-bold);
   stroke-linejoin: round;
 }
 
 .notepad-icon-lens-inner,
 .notepad-icon-glint {
   fill: none;
-  stroke: var(--text-ink-dark);
-  stroke-width: 3.4;
+  stroke: var(--notepad-icon-ink);
+  stroke-width: var(--notepad-icon-stroke-fine);
   stroke-linecap: round;
 }
 
@@ -845,14 +822,15 @@
   height: 3.55rem;
   padding: 0;
   justify-content: center;
+  flex-shrink: 0;
   transition:
-    transform var(--transition-fast),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     border-color var(--transition-fast),
     background-color var(--transition-fast);
 }
 
 .hud-side-btn--icon.hud-side-btn--active {
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(1.03);
 }
 
 .hud-side-btn--active {
@@ -862,52 +840,86 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hud-side-btn--icon:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px) scale(1.03);
   }
 }
+
 .hud-side-btn--icon:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
-.hud-rumors-card {
+/* Mazo de Intriga en el HUD inferior central junto a Rumores */
+.hud-intrigue-dock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-width: 11.5rem;
+  flex-shrink: 0;
+}
+
+.hud-intrigue-dock .icard--xs {
+  width: 5.4rem;
   height: 3.55rem;
-  padding: 0.45rem 1.25rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--accent-gold);
-  background: var(--hud-rumors-bg);
-  color: var(--text-primary);
-  box-shadow: var(--hud-rumors-shadow);
-  cursor: pointer;
-  transition: transform var(--transition-fast);
+  aspect-ratio: auto;
+  border-radius: 0.45rem;
 }
 
-.hud-rumors-card--open {
-  transform: translateY(-3px);
+.hud-intrigue-dock .icard-sheet {
+  border-radius: max(0.2rem, calc(0.45rem - 2.2cqw));
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .hud-rumors-card:hover {
-    transform: translateY(-3px);
-  }
+/* Baraja de Rumores en el HUD inferior central */
+.hud-rumors-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
 }
 
-.hud-rumors-eyebrow {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
+.hud-rumors-dock .rcard--xs {
+  width: 5.4rem;
+  height: 3.55rem;
+  aspect-ratio: auto;
+  border-radius: 0.45rem;
 }
 
-.hud-rumors-title {
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+.hud-rumors-dock .rcard-sheet {
+  border-radius: max(0.2rem, calc(0.45rem - 2.2cqw));
+}
+
+.hud-rumors-dock .rcard-back-top {
+  clip-path: polygon(0 0, 100% 0, 100% 68%, 0 82%);
+}
+
+.hud-rumors-dock .rcard-back-bottom {
+  clip-path: polygon(0 82%, 100% 68%, 100% 100%, 0 100%);
+}
+
+.hud-rumors-dock .rcard-back-logo {
+  top: 24%;
+  left: 6cqw;
+  font-size: 28cqw;
+  transform: rotate(-3deg);
+}
+
+.hud-rumors-dock .rcard-back-label {
+  left: 6cqw;
+  bottom: 8cqw;
+  font-size: max(0.38rem, 7.5cqw);
+}
+
+.hud-rumors-dock .rcard-qmark--back {
+  right: 4cqw;
+  bottom: 4cqw;
+  width: 24cqw;
+  height: 75%;
+}
+
+.hud-rumors-dock .rcard-count-pill {
+  top: 6cqw;
+  right: 6cqw;
+  left: auto;
+  bottom: auto;
 }
 
 /* =========================================
@@ -915,7 +927,7 @@
    ========================================= */
 .game-drawer {
   position: absolute;
-  bottom: 4.8rem;
+  bottom: 6.2rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;
@@ -930,6 +942,34 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  animation: drawerPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawerPopIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.game-drawer--closing {
+  pointer-events: none;
+  animation: drawerPopOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawerPopOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
 }
 
 .game-drawer--notepad {
@@ -990,26 +1030,18 @@
   padding: 0.25rem 0;
 }
 
-.clue-hand-card {
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-gold-border);
-  background: var(--drawer-card-bg);
+.rumors-cards-row {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.35rem 0.15rem 0.65rem;
 }
 
-.clue-hand-cat {
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent-gold);
-}
-
-.clue-hand-name {
-  font-size: 0.86rem;
-  line-height: 1.25;
+.rumors-cards-row .rcard--md {
+  width: 8.5rem;
+  flex: 0 0 8.5rem;
 }
 
 /* Chat */
@@ -1070,8 +1102,8 @@
   cursor: pointer;
   box-shadow:
     inset 0 0 0 2.5px var(--color-success),
-    0 0 18px rgba(34, 197, 94, 0.45);
-  animation: pulseCell 1.2s infinite alternate;
+    var(--board-reachable-glow);
+  animation: pulseCell 1.1s infinite alternate ease-in-out;
 }
 
 .board-room-enter-badge {
@@ -1085,14 +1117,14 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--board-enter-badge-shadow);
 }
 
 .game-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(5, 8, 17, 0.78);
+  background: var(--modal-backdrop-bg);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -1103,7 +1135,7 @@
 .game-modal-card {
   width: 100%;
   max-width: 24.5rem;
-  background: linear-gradient(165deg, #131b2e 0%, #0b101d 100%);
+  background: var(--drawer-bg);
   border: 1px solid var(--accent-gold-border);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
@@ -1112,10 +1144,23 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .game-modal-card--danger {
-  border-color: rgba(239, 68, 68, 0.55);
+  border-color: var(--modal-danger-border);
+  background: var(--modal-danger-bg);
 }
 
 .game-modal-title {
@@ -1177,7 +1222,7 @@
 }
 
 .game-modal-btn--danger {
-  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  background: var(--btn-danger-bg);
   color: var(--text-primary);
 }
 
@@ -1193,6 +1238,7 @@
 .intrigue-fan-row .icard--md {
   width: 8.6rem;
   min-height: 5.8rem;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intrigue-fan-card--0 {
@@ -1209,6 +1255,12 @@
 }
 .intrigue-fan-card--4 {
   transform: rotate(14deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intrigue-fan-row .icard--md:hover {
+    transform: translateY(-6px) scale(1.04);
+  }
 }
 
 .intrigue-revealed-stage {
@@ -1228,5 +1280,10 @@
 
   .hand-cards-grid {
     gap: 0.85rem;
+  }
+
+  .rumors-cards-row .rcard--md {
+    width: 7.2rem;
+    flex: 0 0 7.2rem;
   }
 }

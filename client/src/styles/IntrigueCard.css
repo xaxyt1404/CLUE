@@ -5,7 +5,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--icard-radius);
+  border-radius: 1rem;
   background: var(--icard-frame);
   box-shadow: var(--shadow-card);
   color: var(--icard-ink);
@@ -38,10 +38,14 @@ button.icard:not(:disabled) {
     0 0 14px var(--accent-gold-ring);
 }
 
-/* Tamaños: solo cambia el ancho, el alto sale del aspect-ratio */
+/* Tamaños: el radio interior se ajusta según el radio exterior y el inset de 2.2cqw */
 .icard--xs {
   width: 6.4rem;
   border-radius: 0.5rem;
+}
+
+.icard--xs .icard-sheet {
+  border-radius: max(0.22rem, calc(0.5rem - 2.2cqw));
 }
 
 .icard--sm {
@@ -49,12 +53,26 @@ button.icard:not(:disabled) {
   border-radius: 0.6rem;
 }
 
+.icard--sm .icard-sheet {
+  border-radius: max(0.26rem, calc(0.6rem - 2.2cqw));
+}
+
 .icard--md {
   width: 100%;
+  border-radius: 1rem;
+}
+
+.icard--md .icard-sheet {
+  border-radius: max(0.3rem, calc(1rem - 2.2cqw));
 }
 
 .icard--lg {
   width: min(100%, 24rem);
+  border-radius: 1rem;
+}
+
+.icard--lg .icard-sheet {
+  border-radius: max(0.3rem, calc(1rem - 2.2cqw));
 }
 
 @media (max-width: 640px) {
@@ -67,7 +85,7 @@ button.icard:not(:disabled) {
 .icard-sheet {
   position: absolute;
   inset: 2.2cqw;
-  border-radius: 3.6cqw;
+  border-radius: max(0.3rem, calc(1rem - 2.2cqw));
   background: var(--icard-paper);
   overflow: hidden;
 }
@@ -315,6 +333,24 @@ button.icard:not(:disabled) {
   position: absolute;
   left: 3.5cqw;
   bottom: 3cqw;
+  padding: 0.5cqw 2cqw;
+  border: 1px solid var(--accent-gold-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--accent-gold);
+  font-family: var(--font-evidence);
+  font-size: max(0.5rem, 4cqw);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* ---------- Contador (mazo / carta de Tiempo) ---------- */
+.icard-count-pill {
+  position: absolute;
+  left: 3.5cqw;
+  bottom: 3cqw;
+  z-index: 3;
   padding: 0.5cqw 2cqw;
   border: 1px solid var(--accent-gold-border);
   border-radius: var(--radius-sm);

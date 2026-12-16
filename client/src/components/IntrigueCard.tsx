@@ -185,7 +185,7 @@ export function IntrigueCard({
           <div className="icard-photo">
             <ClockFace />
           </div>
-          {timeStep ? (
+          {typeof timeStep === 'number' ? (
             <span className="icard-count-pill">
               {`${timeStep}/${maxTimeSteps}`}
             </span>

@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
   useParams,
   useLocation,
@@ -25,8 +25,15 @@ import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
 import { Dice3D } from '../components/Dice3D';
 import { RoomFurniture } from '../components/RoomFurniture';
 import { IntrigueCard } from '../components/IntrigueCard';
+import { RumorCard } from '../components/RumorCard';
 import { DetectiveNotepad, type NotepadMarks } from '../components/DetectiveNotepad';
+import { buildRumorDeck, type RumorCardData } from '../types/rumorCards';
 import '../styles/GamePage.css';
+
+type DrawerType = 'none' | 'notes' | 'rumors' | 'intrigue' | 'chat';
+
+const DRAWER_CLOSE_MS = 200;
+const BOARD_DYNAMIC_STYLE_ID = 'game-board-dynamic-style';
 
 interface GameLocationState {
   mapId?: string;
@@ -52,12 +59,6 @@ interface ChatMessage {
   text: string;
   system?: boolean;
 }
-
-const INITIAL_CLUE_CARDS = [
-  { id: 'c1', category: 'Sospechoso', name: 'Coronel Mostaza' },
-  { id: 'c2', category: 'Arma', name: 'Candelabro' },
-  { id: 'c3', category: 'Habitación', name: 'Teatro' }
-];
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -200,6 +201,23 @@ export function GamePage() {
     [board.rooms]
   );
 
+  const rumorDeck = useMemo(() => {
+    const activeRooms = (board.rooms ?? []).map((room) => ({
+      id: room.id,
+      name: formatRoomName(room)
+    }));
+    return buildRumorDeck(mapId, activeRooms);
+  }, [board.rooms, mapId]);
+
+  const myRumorCards = useMemo<RumorCardData[]>(() => {
+    const suspect =
+      rumorDeck.find((c) => c.category === 'suspect' && c.id === 'mustard') ??
+      rumorDeck.find((c) => c.category === 'suspect');
+    const weapon = rumorDeck.find((c) => c.category === 'weapon');
+    const room = rumorDeck.find((c) => c.category === 'room');
+    return [suspect, weapon, room].filter((c): c is RumorCardData => Boolean(c));
+  }, [rumorDeck]);
+
   const myCharId = navState.myCharacterId ?? 'scarlett';
   const myChar = CHARACTERS.find((c) => c.id === myCharId) ?? CHARACTERS[0];
 
@@ -222,7 +240,6 @@ export function GamePage() {
   ]);
   const [stepsRemaining, setStepsRemaining] = useState<number>(0);
 
-  // Sobre confidencial sellado al iniciar partida
   const [confidentialEnvelope] = useState(() => {
     const suspect = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)].id;
     const weapon = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
@@ -230,7 +247,6 @@ export function GamePage() {
     return { suspect, weapon, room };
   });
 
-  // Mazo barajado de 26 cartas (8 de Tiempo + 18 de Acción)
   const [intrigueDeck, setIntrigueDeck] = useState<IntrigueCardData[]>(() => {
     const timeCards: IntrigueCardData[] = Array.from({ length: 8 }, (_, i) => ({
       id: `time-${i + 1}`,
@@ -255,7 +271,6 @@ export function GamePage() {
   const [myIntrigueHand, setMyIntrigueHand] = useState<IntrigueCardData[]>([]);
   const [isEliminated, setIsEliminated] = useState(false);
 
-  // Modales de juego
   const [rumorModalRoomId, setRumorModalRoomId] = useState<string | null>(null);
   const [rumorSuspect, setRumorSuspect] = useState<string>(CHARACTERS[0].id);
   const [rumorWeapon, setRumorWeapon] = useState<string>(WEAPONS[0]);
@@ -276,7 +291,6 @@ export function GamePage() {
   const [revealedDrawnCard, setRevealedDrawnCard] =
     useState<IntrigueCardData | null>(null);
 
-  // Zoom y desplazamiento manual del tablero
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -295,11 +309,9 @@ export function GamePage() {
     origY: 0
   });
 
-  const dynamicStyleRef = useRef<HTMLStyleElement | null>(null);
-
-  const [activeDrawer, setActiveDrawer] = useState<
-    'none' | 'notes' | 'rumors' | 'intrigue' | 'chat'
-  >('none');
+  const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
+  const [closingDrawer, setClosingDrawer] = useState<DrawerType>('none');
+  const drawerTimerRef = useRef<number | null>(null);
 
   const [notesState, setNotesState] = useState<NotepadMarks>({});
 
@@ -312,6 +324,60 @@ export function GamePage() {
     }
   ]);
   const [chatInput, setChatInput] = useState('');
+
+  const clearDrawerTimer = useCallback(() => {
+    if (drawerTimerRef.current !== null) {
+      window.clearTimeout(drawerTimerRef.current);
+      drawerTimerRef.current = null;
+    }
+  }, []);
+
+  const closeDrawerImmediate = useCallback(() => {
+    clearDrawerTimer();
+    setClosingDrawer('none');
+    setActiveDrawer('none');
+  }, [clearDrawerTimer]);
+
+  const closeDrawerAnimated = useCallback(() => {
+    clearDrawerTimer();
+    if (activeDrawer === 'none') {
+      setClosingDrawer('none');
+      return;
+    }
+    const drawerToClose = activeDrawer;
+    setClosingDrawer(drawerToClose);
+    drawerTimerRef.current = window.setTimeout(() => {
+      setActiveDrawer((curr) => (curr === drawerToClose ? 'none' : curr));
+      setClosingDrawer((curr) => (curr === drawerToClose ? 'none' : curr));
+      drawerTimerRef.current = null;
+    }, DRAWER_CLOSE_MS);
+  }, [activeDrawer, clearDrawerTimer]);
+
+  const handleDrawerToggle = useCallback(
+    (target: Exclude<DrawerType, 'none'>) => {
+      clearDrawerTimer();
+      if (activeDrawer === target) {
+        setClosingDrawer(target);
+        drawerTimerRef.current = window.setTimeout(() => {
+          setActiveDrawer((curr) => (curr === target ? 'none' : curr));
+          setClosingDrawer((curr) => (curr === target ? 'none' : curr));
+          drawerTimerRef.current = null;
+        }, DRAWER_CLOSE_MS);
+        return;
+      }
+      setClosingDrawer('none');
+      setActiveDrawer(target);
+    },
+    [activeDrawer, clearDrawerTimer]
+  );
+
+  useEffect(() => {
+    return () => {
+      clearDrawerTimer();
+      const styleEl = document.getElementById(BOARD_DYNAMIC_STYLE_ID);
+      if (styleEl) styleEl.remove();
+    };
+  }, [clearDrawerTimer]);
 
   const myToken = tokens.find((t) => t.charId === myCharId) ?? tokens[0];
 
@@ -411,9 +477,14 @@ export function GamePage() {
     return groups;
   }, [tokens]);
 
-  const dynamicBoardCss = useMemo(() => {
-    const poolPoly = getBoxPolygon(board.pool);
+  const dynamicBoardClass = useMemo(
+    () =>
+      `board-canvas--dynamic board-cols--${board.cols} board-rows--${board.rows} board-zoom--${Math.round(zoom * 100)}`,
+    [board.cols, board.rows, zoom]
+  );
 
+  const dynamicCssText = useMemo(() => {
+    const poolPoly = getBoxPolygon(board.pool);
     const rules: string[] = [
       `.board-canvas--dynamic { aspect-ratio: ${board.cols} / ${board.rows}; transform: translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom}); }`,
       `.board-grid--dynamic { grid-template-columns: repeat(${board.cols}, 1fr); grid-template-rows: repeat(${board.rows}, 1fr); }`,
@@ -463,10 +534,16 @@ export function GamePage() {
   }, [board, pan.x, pan.y, zoom, tokens, tokenGrouping]);
 
   useEffect(() => {
-    if (dynamicStyleRef.current) {
-      dynamicStyleRef.current.textContent = dynamicBoardCss;
+    let styleEl = document.getElementById(
+      BOARD_DYNAMIC_STYLE_ID
+    ) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = BOARD_DYNAMIC_STYLE_ID;
+      document.head.appendChild(styleEl);
     }
-  }, [dynamicBoardCss]);
+    styleEl.textContent = dynamicCssText;
+  }, [dynamicCssText]);
 
   const reachableTiles = useMemo(() => {
     if (
@@ -636,7 +713,7 @@ export function GamePage() {
     setDiceValues([d1, d2]);
     setRollCount((c) => c + 1);
     setTurnPhase('ROLLING');
-    setActiveDrawer('none');
+    closeDrawerImmediate();
 
     setTimeout(() => {
       setTurnPhase('SHOWING_RESULT');
@@ -975,7 +1052,7 @@ export function GamePage() {
 
   const handleWheelZoom = (e: React.WheelEvent<HTMLElement>) => {
     const step = e.deltaY < 0 ? 0.14 : -0.14;
-    setZoom((z) => Math.min(2.4, Math.max(0.85, +(z + step).toFixed(2))));
+    setZoom((z) => Math.min(2.4, Math.max(0.35, +(z + step).toFixed(2))));
   };
 
   const currentRoomObj = myToken?.inRoomId
@@ -1061,7 +1138,7 @@ export function GamePage() {
             type="button"
             className="game-zoom-btn"
             onClick={() =>
-              setZoom((z) => Math.max(0.85, +(z - 0.15).toFixed(2)))
+              setZoom((z) => Math.max(0.35, +(z - 0.15).toFixed(2)))
             }
             aria-label="Alejar tablero"
           >
@@ -1088,7 +1165,11 @@ export function GamePage() {
           timeStep={timeRevealed}
           maxTimeSteps={8}
         />
-        <span className="hud-time-label">TIEMPO</span>
+        <span className="hud-intrigue-remaining">
+          {intrigueDeck.length === 1
+            ? 'queda 1 carta de intriga'
+            : `quedan ${intrigueDeck.length} cartas de intriga`}
+        </span>
       </aside>
 
       <div
@@ -1140,25 +1221,6 @@ export function GamePage() {
           )}
       </div>
 
-      {/* Mazo de Intriga lateral usando diseño de carta */}
-      <aside className="hud-intrigue-dock" aria-label="Mazo de Intriga">
-        <IntrigueCard
-          variant="back"
-          size="xs"
-          badgeText={String(myIntrigueHand.length)}
-          playable={myIntrigueHand.length > 0}
-          className={activeDrawer === 'intrigue' ? 'icard--open' : ''}
-          onClick={() =>
-            setActiveDrawer((d) => (d === 'intrigue' ? 'none' : 'intrigue'))
-          }
-        />
-        <span className="hud-intrigue-remaining">
-          {intrigueDeck.length === 1
-            ? 'queda 1 carta de intriga'
-            : `quedan ${intrigueDeck.length} cartas de intriga`}
-        </span>
-      </aside>
-
       <section
         className={`board-viewport ${isDragging ? 'board-viewport--dragging' : ''
           }`}
@@ -1168,10 +1230,7 @@ export function GamePage() {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        <style ref={dynamicStyleRef} />
-
-        <div className="board-canvas board-canvas--dynamic">
-          {/* 1. Cuadrícula base de pasillos */}
+        <div className={`board-canvas ${dynamicBoardClass}`}>
           <div className="board-grid board-grid--dynamic">
             {Array.from({ length: board.rows }, (_, y) =>
               Array.from({ length: board.cols }, (_, x) => {
@@ -1222,7 +1281,6 @@ export function GamePage() {
             )}
           </div>
 
-          {/* 2. Habitaciones poligonales con mobiliario cenital */}
           {(board.rooms ?? []).map((room) => {
             const targetRoom = room.secretPassageTo
               ? board.rooms.find((r) => r.id === room.secretPassageTo)
@@ -1261,7 +1319,6 @@ export function GamePage() {
             );
           })}
 
-          {/* 3. Piscina Central */}
           <div
             onClick={() =>
               reachableTiles.has(`room:${board.pool.id}`) &&
@@ -1281,7 +1338,6 @@ export function GamePage() {
             </div>
           </div>
 
-          {/* 4. Muros perimetrales SVG exactos y aberturas de puertas */}
           <svg
             className="board-walls-overlay"
             viewBox={`0 0 ${board.cols} ${board.rows}`}
@@ -1320,7 +1376,6 @@ export function GamePage() {
             />
           ))}
 
-          {/* 5. Las 8 Fichas de Sospechosos */}
           {tokens.map((tok) => {
             const char = CHARACTERS.find((c) => c.id === tok.charId);
             if (!char) return null;
@@ -1354,9 +1409,7 @@ export function GamePage() {
           type="button"
           className={`hud-notepad-card-btn ${activeDrawer === 'notes' ? 'hud-notepad-card-btn--active' : ''
             }`}
-          onClick={() =>
-            setActiveDrawer((d) => (d === 'notes' ? 'none' : 'notes'))
-          }
+          onClick={() => handleDrawerToggle('notes')}
           aria-label="Abrir Bloc de Notas"
           title="Bloc de Notas"
         >
@@ -1365,16 +1418,78 @@ export function GamePage() {
             className="hud-notepad-card-svg"
             aria-hidden="true"
           >
-            <rect className="notepad-icon-bg" x="4" y="4" width="112" height="112" rx="18" />
-            <rect className="notepad-icon-book" x="34" y="18" width="62" height="84" rx="9" />
-            <rect className="notepad-icon-ring" x="19" y="27" width="21" height="9" rx="4.5" />
-            <rect className="notepad-icon-ring" x="19" y="42" width="21" height="9" rx="4.5" />
-            <rect className="notepad-icon-ring" x="19" y="57" width="21" height="9" rx="4.5" />
-            <rect className="notepad-icon-ring" x="19" y="72" width="21" height="9" rx="4.5" />
-            <rect className="notepad-icon-ring" x="19" y="87" width="21" height="9" rx="4.5" />
-            <circle className="notepad-icon-lens-outer" cx="66" cy="58" r="21" />
-            <circle className="notepad-icon-lens-inner" cx="66" cy="58" r="13.5" />
-            <path className="notepad-icon-glint" d="M66 49.5 A8.5 8.5 0 0 1 74.5 58" />
+            <rect
+              className="notepad-icon-bg"
+              x="4"
+              y="4"
+              width="112"
+              height="112"
+              rx="18"
+            />
+            <rect
+              className="notepad-icon-book"
+              x="34"
+              y="18"
+              width="62"
+              height="84"
+              rx="9"
+            />
+            <rect
+              className="notepad-icon-ring"
+              x="19"
+              y="27"
+              width="21"
+              height="9"
+              rx="4.5"
+            />
+            <rect
+              className="notepad-icon-ring"
+              x="19"
+              y="42"
+              width="21"
+              height="9"
+              rx="4.5"
+            />
+            <rect
+              className="notepad-icon-ring"
+              x="19"
+              y="57"
+              width="21"
+              height="9"
+              rx="4.5"
+            />
+            <rect
+              className="notepad-icon-ring"
+              x="19"
+              y="72"
+              width="21"
+              height="9"
+              rx="4.5"
+            />
+            <rect
+              className="notepad-icon-ring"
+              x="19"
+              y="87"
+              width="21"
+              height="9"
+              rx="4.5"
+            />
+            <circle
+              className="notepad-icon-lens-outer"
+              cx="66"
+              cy="58"
+              r="21"
+            />
+            <circle
+              className="notepad-icon-lens-inner"
+              cx="66"
+              cy="58"
+              r="13.5"
+            />
+            <path
+              className="notepad-icon-glint"
+              d="M66 49.5 A8.5 8.5 0 0 1 74.5 58"
+            />
             <path
               className="notepad-icon-handle"
               d="M81.5 73.5 L98.5 90.5 A6.2 6.2 0 0 1 89.7 99.3 L72.7 82.3 Z"
@@ -1382,27 +1497,35 @@ export function GamePage() {
           </svg>
         </button>
 
-        <button
-          type="button"
-          className={`hud-rumors-card ${activeDrawer === 'rumors' ? 'hud-rumors-card--open' : ''
+        <div className="hud-intrigue-dock" aria-label="Mazo de Intriga">
+          <IntrigueCard
+            variant="back"
+            size="xs"
+            badgeText={String(myIntrigueHand.length)}
+            playable={myIntrigueHand.length > 0}
+            className={activeDrawer === 'intrigue' ? 'icard--open' : ''}
+            onClick={() => handleDrawerToggle('intrigue')}
+          />
+        </div>
+
+        <div
+          className={`hud-rumors-dock ${activeDrawer === 'rumors' ? 'hud-rumors-dock--open' : ''
             }`}
-          onClick={() =>
-            setActiveDrawer((d) => (d === 'rumors' ? 'none' : 'rumors'))
-          }
         >
-          <span className="hud-rumors-eyebrow">PISTAS PRIVADAS</span>
-          <strong className="hud-rumors-title">
-            RUMORES ({INITIAL_CLUE_CARDS.length})
-          </strong>
-        </button>
+          <RumorCard
+            variant="back"
+            size="xs"
+            badgeText={String(myRumorCards.length)}
+            selected={activeDrawer === 'rumors'}
+            onClick={() => handleDrawerToggle('rumors')}
+          />
+        </div>
 
         <button
           type="button"
           className={`hud-side-btn hud-side-btn--icon ${activeDrawer === 'chat' ? 'hud-side-btn--active' : ''
             }`}
-          onClick={() =>
-            setActiveDrawer((d) => (d === 'chat' ? 'none' : 'chat'))
-          }
+          onClick={() => handleDrawerToggle('chat')}
           aria-label="Abrir Chat"
           title="Chat"
         >
@@ -1410,9 +1533,11 @@ export function GamePage() {
         </button>
       </footer>
 
-      {/* Drawer: Bloc de Notas */}
-      {activeDrawer === 'notes' && (
-        <div className="game-drawer game-drawer--notepad">
+      {(activeDrawer === 'notes' || closingDrawer === 'notes') && (
+        <div
+          className={`game-drawer game-drawer--notepad ${closingDrawer === 'notes' ? 'game-drawer--closing' : ''
+            }`}
+        >
           <div className="game-drawer-header">
             <div>
               <h2 className="game-drawer-title">Libreta de Pistas</h2>
@@ -1423,7 +1548,7 @@ export function GamePage() {
             <button
               type="button"
               className="game-drawer-close"
-              onClick={() => setActiveDrawer('none')}
+              onClick={closeDrawerAnimated}
               aria-label="Cerrar bloc de notas"
             >
               <X size={18} />
@@ -1438,44 +1563,50 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Drawer: Cartas de Rumor */}
-      {activeDrawer === 'rumors' && (
-        <div className="game-drawer">
+      {(activeDrawer === 'rumors' || closingDrawer === 'rumors') && (
+        <div
+          className={`game-drawer ${closingDrawer === 'rumors' ? 'game-drawer--closing' : ''
+            }`}
+        >
           <div className="game-drawer-header">
             <div>
-              <h2 className="game-drawer-title">Tus Cartas de Rumor</h2>
+              <h2 className="game-drawer-title">Tus Pistas</h2>
               <p className="game-drawer-sub">
-                Solo tú puedes ver estas pistas
+                Solo tú puedes ver estas cartas (Por ahora)
               </p>
             </div>
             <button
               type="button"
               className="game-drawer-close"
-              onClick={() => setActiveDrawer('none')}
+              onClick={closeDrawerAnimated}
             >
               <X size={18} />
             </button>
           </div>
           <div className="hand-cards-grid">
-            {INITIAL_CLUE_CARDS.map((card) => (
-              <div key={card.id} className="clue-hand-card">
-                <span className="clue-hand-cat">{card.category}</span>
-                <strong className="clue-hand-name">{card.name}</strong>
-              </div>
+            {myRumorCards.map((card) => (
+              <RumorCard
+                key={`${card.category}-${card.id}`}
+                variant="front"
+                card={card}
+                size="md"
+              />
             ))}
           </div>
         </div>
       )}
 
-      {/* Drawer: Cartas de Intriga */}
-      {activeDrawer === 'intrigue' && (
-        <div className="game-drawer">
+      {(activeDrawer === 'intrigue' || closingDrawer === 'intrigue') && (
+        <div
+          className={`game-drawer ${closingDrawer === 'intrigue' ? 'game-drawer--closing' : ''
+            }`}
+        >
           <div className="game-drawer-header">
-            <h2 className="game-drawer-title">Cartas de Intriga en Mano</h2>
+            <h2 className="game-drawer-title">Cartas de Intriga</h2>
             <button
               type="button"
               className="game-drawer-close"
-              onClick={() => setActiveDrawer('none')}
+              onClick={closeDrawerAnimated}
               aria-label="Cerrar cartas de intriga"
             >
               <X size={18} />
@@ -1496,15 +1627,17 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Drawer: Chat */}
-      {activeDrawer === 'chat' && (
-        <div className="game-drawer game-drawer--chat">
+      {(activeDrawer === 'chat' || closingDrawer === 'chat') && (
+        <div
+          className={`game-drawer game-drawer--chat ${closingDrawer === 'chat' ? 'game-drawer--closing' : ''
+            }`}
+        >
           <div className="game-drawer-header">
             <h2 className="game-drawer-title">Bitácora y Chat de Sala</h2>
             <button
               type="button"
               className="game-drawer-close"
-              onClick={() => setActiveDrawer('none')}
+              onClick={closeDrawerAnimated}
             >
               <X size={18} />
             </button>
@@ -1536,7 +1669,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Modal 1: Formular Rumor */}
       {rumorModalRoomId && (
         <div className="game-modal-backdrop">
           <div className="game-modal-card">
@@ -1594,18 +1726,9 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Modal de Resolución de Rumor */}
       {rumorResponseState && (
-        <div
-          className="game-modal-backdrop"
-          onClick={() =>
-            !rumorResponseState.active && setRumorResponseState(null)
-          }
-        >
-          <div
-            className="game-modal-card"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="game-modal-backdrop">
+          <div className="game-modal-card">
             <h3 className="game-modal-title">Resolución de Rumor</h3>
             <p className="game-modal-sub">
               {rumorResponseState.active
@@ -1625,7 +1748,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Modal 2: Acusación Final en la Piscina */}
       {poolAccusationOpen && (
         <div className="game-modal-backdrop">
           <div className="game-modal-card game-modal-card--danger">
@@ -1687,7 +1809,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Modal 3: Abanico de Cartas de Intriga */}
       {intrigueFanOpen && (
         <div className="game-modal-backdrop">
           <div className="game-modal-card">
@@ -1728,7 +1849,6 @@ export function GamePage() {
         </div>
       )}
 
-      {/* Modal 4: Resultado de Victoria o Eliminación */}
       {matchOutcome && (
         <div className="game-modal-backdrop">
           <div className="game-modal-card">
