@@ -319,13 +319,16 @@ button.icard:not(:disabled) {
 
 .icard-back-label {
   position: absolute;
-  right: 3cqw;
+  left: 61.5cqw;
+  right: 2.5cqw;
   bottom: 3cqw;
+  text-align: right;
   font-family: var(--font-heading);
-  font-size: max(0.4rem, 5.2cqw);
+  font-size: max(0.36rem, 4.3cqw);
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   color: var(--icard-navy);
+  white-space: nowrap;
 }
 
 /* ---------- Contador (mazo / carta de Tiempo) ---------- */

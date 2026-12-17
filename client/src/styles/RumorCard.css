@@ -125,6 +125,20 @@
   object-position: center;
 }
 
+/* Armas: PNG con transparencia sobre el fondo beige de la carta */
+.rcard--weapon .rcard-photo {
+  background: linear-gradient(
+    160deg,
+    var(--rcard-paper) 0%,
+    var(--rcard-weapon) 100%
+  );
+}
+
+.rcard-photo-img--weapon {
+  object-fit: contain;
+  object-position: center top;
+}
+
 .rcard-placeholder {
   background: linear-gradient(
     135deg,

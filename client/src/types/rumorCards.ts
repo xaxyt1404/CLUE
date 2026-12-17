@@ -71,7 +71,7 @@ export const WEAPON_CARDS: RumorCardData[] = WEAPONS.map((weapon) => ({
   id: WEAPON_IMAGE_IDS[weapon],
   category: 'weapon',
   name: weapon,
-  image: `/img/rumor/weapons/${WEAPON_IMAGE_IDS[weapon]}.webp`
+  image: `/rumor/weapons/${WEAPON_IMAGE_IDS[weapon]}.png`
 }));
 
 export function buildRoomCards(
