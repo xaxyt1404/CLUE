@@ -184,7 +184,7 @@ export const INTRIGUE_ACTION_TEMPLATES: Omit<IntrigueCard, 'id'>[] = [
     type: 'ACTION',
     title: 'Toma otro turno',
     timing: 'Al terminar tu movimiento o rumor',
-    description: 'Obtienes un turno adicional completo inmediatamente.',
+    description: 'Obtienes un turno adicional inmediatamente.',
   },
   {
     type: 'ACTION',

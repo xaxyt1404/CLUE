@@ -172,7 +172,6 @@ export function LobbyPage() {
     const availableChars = CHARACTERS.filter((c) => !usedCharIds.has(c.id));
     const randomChar = availableChars[Math.floor(Math.random() * availableChars.length)];
     const botName = BOT_NAMES[(players.length - 1) % BOT_NAMES.length];
-    const randomMap = MAP_OPTIONS[Math.floor(Math.random() * MAP_OPTIONS.length)];
 
     setPlayers((prev) => [
       ...prev,
@@ -182,7 +181,7 @@ export function LobbyPage() {
         isHost: false,
         isBot: true,
         characterId: randomChar?.id ?? null,
-        votedMapId: randomMap.id,
+        votedMapId: 'mansion',
         isReady: true,
         diceRoll: null,
         isRollingDice: false
@@ -405,8 +404,8 @@ export function LobbyPage() {
 
                   <span
                     className={`lobby-player-badge ${player.isReady
-                        ? 'lobby-player-badge--ready'
-                        : 'lobby-player-badge--waiting'
+                      ? 'lobby-player-badge--ready'
+                      : 'lobby-player-badge--waiting'
                       }`}
                   >
                     {player.isReady ? 'Listo' : 'Pendiente'}

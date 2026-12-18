@@ -83,6 +83,8 @@
   border-radius: max(0.25rem, calc(1rem - 2.2cqw));
   background: var(--rcard-paper);
   overflow: hidden;
+  /* Fuerza aislamiento de capa limpia sin re-muestrear la foto */
+  isolation: isolate;
 }
 
 .rcard--front.rcard--xs .rcard-sheet {
@@ -95,15 +97,15 @@
 
 /* ==========================================================
    FRENTE (VERTICAL 2:3)
-   Foto arriba, franja diagonal, zona de color abajo y nota
-   inclinada con la categoría y el nombre.
+   Foto arriba sin clip-path, franja diagonal suavizada por
+   encima, zona de color abajo y nota inclinada.
    ========================================================== */
 
 .rcard-photo {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: var(--rcard-gray-light);
-  clip-path: polygon(0 0, 100% 0, 100% 27%, 0 41%);
 }
 
 .rcard-photo-img,
@@ -112,12 +114,15 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 45%;
+  height: 61%;
 }
 
 .rcard-photo-img {
   object-fit: cover;
   object-position: center 12%;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .rcard-photo-img--weapon,
@@ -147,25 +152,43 @@
   );
 }
 
+/* Franja diagonal blanca mediante skewY (sin dientes de sierra) */
 .rcard-slash {
   position: absolute;
-  inset: 0;
+  top: 44%;
+  left: -10%;
+  width: 120%;
+  height: 3.5%;
+  z-index: 3;
+  display: none;
   background: var(--rcard-paper);
-  clip-path: polygon(0 41%, 100% 27%, 100% 30.5%, 0 44.5%);
+  transform: skewY(-11.8deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
-/* Zona inferior: blanco arriba, color de la carta abajo */
+/* Zona inferior inclinada mediante skewY que tapa la parte baja de la foto */
 .rcard-lower {
   position: absolute;
-  inset: 0;
-  clip-path: polygon(0 44.5%, 100% 30.5%, 100% 100%, 0 100%);
+  top: 58%;
+  left: 0;
+  width: 100%;
+  height: 85%;
+  z-index: 2;
+  transform: skewY(-11.8deg);
+  transform-origin: top left;
+  border-top: 2.2cqw solid var(--rcard-paper);
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .rcard-lower::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, var(--rcard-paper) 20%, transparent 100%);
+  inset: -15% 0 0 0;
+  background: linear-gradient(180deg, var(--rcard-paper) 16%, transparent 95%);
+  transform: skewY(11.8deg);
 }
 
 /* Color de acento por personaje (un solo color base por clase) */
@@ -209,16 +232,17 @@
   background-color: var(--rcard-room);
 }
 
-/* Nota inclinada: color arriba que se funde a blanco */
+/* Nota inclinada reducida: color arriba que se funde a blanco */
 .rcard-note {
   position: absolute;
-  top: 43%;
-  left: 10%;
-  width: 76%;
-  height: 50%;
+  top: 60%;
+  left: 14%;
+  width: 68%;
+  height: 34%;
+  z-index: 4;
   display: flex;
   flex-direction: column;
-  padding: 3cqw 4cqw 4cqw;
+  padding: 2.2cqw 3cqw 2.8cqw;
   box-shadow: var(--rcard-shadow-note);
   transform: rotate(7deg);
   overflow: hidden;
@@ -238,10 +262,10 @@
 }
 
 .rcard-note-category {
-  padding-bottom: 1.8cqw;
+  padding-bottom: 1.4cqw;
   border-bottom: 0.3cqw solid var(--rcard-ink);
   font-family: var(--font-heading);
-  font-size: max(0.34rem, 4.4cqw);
+  font-size: max(0.32rem, 3.8cqw);
   font-weight: 800;
   letter-spacing: 0.02em;
   text-align: center;
@@ -253,7 +277,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-handwritten);
-  font-size: max(0.5rem, 10cqw);
+  font-size: max(0.52rem, 10.5cqw);
   font-weight: 700;
   line-height: 1;
   text-align: center;

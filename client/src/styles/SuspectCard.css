@@ -15,6 +15,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1.62 / 1;
+  perspective: 1100px;
   cursor: pointer;
   border-radius: var(--radius-md);
   -webkit-tap-highlight-color: transparent;
@@ -31,6 +32,7 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  isolation: isolate;
 }
 
 .pcard-face--front {
@@ -39,17 +41,17 @@
 
 .pcard-face--back {
   z-index: 1;
-  transform: perspective(1100px) rotateY(180deg);
+  transform: rotateY(180deg);
 }
 
 .pcard-flipper--flipped .pcard-face--front {
   z-index: 1;
-  transform: perspective(1100px) rotateY(-180deg);
+  transform: rotateY(-180deg);
 }
 
 .pcard-flipper--flipped .pcard-face--back {
   z-index: 2;
-  transform: perspective(1100px) rotateY(0deg);
+  transform: rotateY(0deg);
 }
 
 .pcard-slot--selected .pcard-face {
@@ -61,11 +63,20 @@
 }
 
 /* ==================== CARA FRONTAL ==================== */
+/* El arte frontal pasa por encima del retrato con skewX para lograr
+   un corte diagonal perfectamente suavizado sin usar clip-path en la foto */
 .pcard-front-artwork {
   position: absolute;
-  inset: 0;
+  top: -4%;
+  bottom: -4%;
+  left: -14%;
+  width: 78%;
+  z-index: 2;
   overflow: hidden;
-  border-radius: calc(var(--radius-md) - 5px);
+  background-color: var(--pcard-stock-bg);
+  transform: skewX(-12deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .pcard-block {
@@ -74,37 +85,37 @@
 }
 
 .pcard-block--a {
-  inset: -14% 34% -14% -16%;
-  transform: rotate(-16deg);
+  inset: -14% 12% -14% -16%;
+  transform: skewX(12deg) rotate(-16deg);
 }
 
 .pcard-block--b {
   top: -15%;
-  right: -8%;
-  width: 62%;
+  right: -12%;
+  width: 66%;
   height: 76%;
-  transform: rotate(-16deg);
+  transform: skewX(12deg) rotate(-16deg);
 }
 
 .pcard-block--c {
   bottom: -16%;
-  right: 4%;
-  width: 54%;
+  right: 2%;
+  width: 58%;
   height: 52%;
-  transform: rotate(-16deg);
+  transform: skewX(12deg) rotate(-16deg);
 }
 
-/* Papelito inclinado con la frase y rasgo */
+/* Papelito inclinado con la frase y rasgo (compensa el skewX del padre) */
 .pcard-quote-slip {
   position: absolute;
-  left: 5%;
+  left: 22%;
   top: 50%;
-  width: 66%;
+  width: 74%;
   padding: 0.45rem 0.55rem;
   background-color: var(--pcard-paper-slip);
   color: var(--pcard-paper-ink);
   box-shadow: var(--pcard-paper-shadow);
-  transform: translateY(-50%) rotate(-12deg);
+  transform: skewX(12deg) translateY(-50%) rotate(-12deg);
   display: flex;
   flex-direction: column;
   gap: 0.18rem;
@@ -136,25 +147,23 @@
   color: var(--pcard-paper-muted);
 }
 
-/* Corte diagonal del retrato (derecha en frente, izquierda en reverso) */
+/* Retrato sin clip-path para conservar nitidez completa */
 .pcard-portrait-wedge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 44%;
-  z-index: 3;
+  width: 48%;
+  z-index: 1;
   overflow: hidden;
   border-radius: calc(var(--radius-md) - 5px);
 }
 
 .pcard-portrait-wedge--right {
   right: 0;
-  clip-path: polygon(30% 0, 100% 0, 100% 100%, 0% 100%);
 }
 
 .pcard-portrait-wedge--left {
   left: 0;
-  clip-path: polygon(0 0, 100% 0, 70% 100%, 0% 100%);
 }
 
 .pcard-portrait-svg,
@@ -164,30 +173,44 @@
   display: block;
   object-fit: cover;
   object-position: center top;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: scale(1.12) translateX(4%);
+  transform-origin: center top;
 }
 
 .pcard-portrait-wedge--left .pcard-portrait-svg,
 .pcard-portrait-wedge--left .pcard-portrait-img {
-  transform: scaleX(-1);
+  transform: scaleX(-1) scale(1.12) translateX(4%);
 }
 
 /* ==================== CARA TRASERA (PODER) ==================== */
+/* Fondo inclinado en el reverso para mantener la diagonal limpia */
 .pcard-back-notes {
   position: absolute;
-  inset: 5% 5% 5% 35%;
+  top: -4%;
+  bottom: -4%;
+  right: -12%;
+  width: 78%;
+  padding: 8% 18% 8% 12%;
+  background-color: var(--pcard-stock-bg);
+  transform: skewX(12deg);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 0.35rem;
   z-index: 2;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .pcard-power-slip {
   width: 95%;
   padding: 0.45rem 0.55rem;
   box-shadow: var(--pcard-paper-shadow);
-  transform: rotate(4deg);
+  transform: skewX(-12deg) rotate(4deg);
   text-align: center;
 }
 
@@ -205,7 +228,7 @@
   background-color: var(--pcard-paper-slip);
   color: var(--pcard-paper-muted);
   box-shadow: var(--pcard-paper-shadow);
-  transform: rotate(-3deg);
+  transform: skewX(-12deg) rotate(-3deg);
   text-align: center;
   font-family: var(--font-body);
   font-size: clamp(0.5rem, 1.5cqi, 0.68rem);
@@ -326,164 +349,54 @@
   color: var(--pcard-brunette-note-ink);
 }
 
-/* ==================== COLORES Y TRAZOS DE RETRATO ==================== */
-.pcard-stop-studio-hi {
-  stop-color: var(--portrait-bg-studio);
+/* ==================== ENCUADRE FINO POR PERSONAJE ==================== */
+/* Frente */
+.pcard-theme--scarlett .pcard-portrait-img {
+  transform: scale(1.1) translateX(3%);
 }
-.pcard-stop-studio-lo {
-  stop-color: var(--portrait-bg-shadow);
+.pcard-theme--mustard .pcard-portrait-img {
+  transform: scale(1.1) translateX(2%);
 }
-
-.pcard-fill-skin-light {
-  fill: var(--portrait-skin-light);
+.pcard-theme--white .pcard-portrait-img {
+  transform: scale(1.14) translateX(8%);
 }
-.pcard-fill-skin-light-shade {
-  fill: var(--portrait-skin-light-shade);
+.pcard-theme--green .pcard-portrait-img {
+  transform: scale(1.12) translateX(5%);
 }
-.pcard-fill-skin-warm {
-  fill: var(--portrait-skin-warm);
+.pcard-theme--peacock .pcard-portrait-img {
+  transform: scale(1.12) translateX(6%);
 }
-.pcard-fill-skin-tan {
-  fill: var(--portrait-skin-tan);
+.pcard-theme--plum .pcard-portrait-img {
+  transform: scale(1.12) translateX(7%);
 }
-.pcard-fill-skin-tan-shade {
-  fill: var(--portrait-skin-tan-shade);
+.pcard-theme--rose .pcard-portrait-img {
+  transform: scale(1.12) translateX(6%);
 }
-.pcard-fill-skin-deep {
-  fill: var(--portrait-skin-deep);
-}
-
-.pcard-fill-hair-black {
-  fill: var(--portrait-hair-black);
-}
-.pcard-fill-hair-black-hi {
-  fill: var(--portrait-hair-black-hi);
-}
-.pcard-fill-hair-dark {
-  fill: var(--portrait-hair-dark);
-}
-.pcard-fill-hair-blonde {
-  fill: var(--portrait-hair-blonde);
-}
-.pcard-fill-hair-blonde-shade {
-  fill: var(--portrait-hair-blonde-shade);
-}
-.pcard-fill-hair-auburn {
-  fill: var(--portrait-hair-auburn);
-}
-.pcard-fill-hair-auburn-hi {
-  fill: var(--portrait-hair-auburn-hi);
+.pcard-theme--brunette .pcard-portrait-img {
+  transform: scale(1.12) translateX(5%);
 }
 
-.pcard-fill-suit-dark {
-  fill: var(--portrait-suit-dark);
+/* Reverso (espejo) */
+.pcard-theme--scarlett .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.1) translateX(3%);
 }
-.pcard-fill-shirt-white {
-  fill: var(--portrait-shirt-white);
+.pcard-theme--mustard .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.1) translateX(2%);
 }
-.pcard-fill-lip-rose {
-  fill: var(--portrait-lip-rose);
+.pcard-theme--white .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.14) translateX(8%);
 }
-.pcard-fill-eye {
-  fill: var(--portrait-eye-iris);
+.pcard-theme--green .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.12) translateX(5%);
 }
-
-.pcard-fill-scarlett {
-  fill: var(--char-scarlett);
+.pcard-theme--peacock .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.12) translateX(6%);
 }
-.pcard-fill-mustard {
-  fill: var(--char-mustard);
+.pcard-theme--plum .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.12) translateX(7%);
 }
-.pcard-fill-green {
-  fill: var(--char-green);
-}
-.pcard-fill-peacock {
-  fill: var(--char-peacock);
-}
-.pcard-fill-plum {
-  fill: var(--char-plum);
-}
-.pcard-fill-rose {
-  fill: var(--char-rose);
-}
-.pcard-fill-brunette {
-  fill: var(--char-brunette);
-}
-
-.pcard-stroke-brow-dark {
-  fill: none;
-  stroke: var(--portrait-hair-black);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-brow-thick {
-  fill: none;
-  stroke: var(--portrait-hair-dark);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-brow-blonde {
-  fill: none;
-  stroke: var(--portrait-hair-blonde-shade);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-brow-auburn {
-  fill: none;
-  stroke: var(--portrait-hair-auburn);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-nose-light {
-  fill: none;
-  stroke: var(--portrait-skin-light-shade);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-nose-warm {
-  fill: none;
-  stroke: var(--portrait-skin-warm-shade);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-nose-tan {
-  fill: none;
-  stroke: var(--portrait-skin-tan-shade);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-nose-deep {
-  fill: none;
-  stroke: var(--portrait-skin-deep-shade);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-mouth-dark {
-  fill: none;
-  stroke: var(--portrait-lip-natural);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-lip-line {
-  fill: none;
-  stroke: var(--portrait-hair-black);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-
-.pcard-stroke-glasses {
-  fill: none;
-  stroke: var(--portrait-hair-black);
-  stroke-width: 2.2;
+.pcard-theme--rose .pcard-portrait-wedge--left .pcard-portrait-img {
+  transform: scaleX(-1) scale(1.12) translateX(6%);
 }
 
 /* ==================== ACCIONES INFERIORES DE LA CARTA ==================== */

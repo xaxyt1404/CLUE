@@ -12,7 +12,7 @@
 }
 
 /* =========================================
-   1. BARRA SUPERIOR (TOPBAR)
+   1. BARRA SUPERIOR (TOPBAR - SIN ACCIONES)
    ========================================= */
 .game-topbar {
   position: relative;
@@ -82,34 +82,6 @@
   font-weight: 500;
 }
 
-.game-next-turn-btn {
-  margin-left: 0.35rem;
-  padding: 0.22rem 0.65rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--accent-gold);
-  background: var(--accent-primary);
-  color: var(--text-on-accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.game-rumor-now-btn {
-  margin-left: 0.35rem;
-  padding: 0.22rem 0.65rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-success);
-  background: var(--color-success);
-  color: var(--text-ink-dark);
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
 .game-zoom-controls {
   display: inline-flex;
   align-items: center;
@@ -174,7 +146,6 @@
   pointer-events: none;
 }
 
-/* Dados 3D: centro al tirar, esquina superior derecha al mover */
 .hud-dice-dock {
   position: absolute;
   top: 4.1rem;
@@ -263,26 +234,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-gold);
-}
-
-.hud-passage-btn {
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-full);
-  border: 1.5px solid var(--accent-gold);
-  background: var(--hud-passage-bg);
-  color: var(--accent-gold);
-  font-family: var(--font-heading);
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--hud-passage-shadow);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hud-passage-btn:hover {
-    background: var(--accent-gold);
-    color: var(--text-ink-dark);
-  }
 }
 
 /* =========================================
@@ -481,7 +432,6 @@
 .furn-carpet-green {
   fill: var(--furn-carpet-green);
 }
-
 .furn-wood-dark {
   fill: var(--furn-wood-dark);
 }
@@ -494,7 +444,6 @@
 .furn-leather-brown {
   fill: var(--furn-leather-brown);
 }
-
 .furn-fabric-white {
   fill: var(--furn-fabric-white);
 }
@@ -510,7 +459,6 @@
 .furn-fabric-green {
   fill: var(--furn-fabric-green);
 }
-
 .furn-metal-silver {
   fill: var(--furn-metal-silver);
 }
@@ -531,17 +479,14 @@
   stroke: var(--furn-wood-dark);
   stroke-width: 1.5;
 }
-
 .furn-stroke-carpet {
   stroke: var(--furn-carpet-border);
   stroke-width: 1.6;
 }
-
 .furn-stroke-pool {
   stroke: var(--furn-fabric-white);
   stroke-width: 2.5;
 }
-
 .furn-telescope-tube {
   stroke: var(--furn-wood-dark);
   stroke-width: 5;
@@ -644,7 +589,7 @@
   text-shadow: var(--pool-logo-shadow);
 }
 
-/* Fichas de Sospechosos (Peones físicos moldeados en 3 niveles) */
+/* Fichas de Sospechosos */
 .board-token {
   position: absolute;
   padding: 2px;
@@ -714,7 +659,108 @@
 }
 
 /* =========================================
-   4. DOCK INFERIOR (BLOC, INTRIGA, RUMOR, CHAT)
+   4. HUD DE ACCIONES ENCIMA DEL FOOTER
+   ========================================= */
+.hud-action-dock {
+  position: absolute;
+  bottom: 4.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.hud-action-pair {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.hud-end-turn-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hud-countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--hud-pill-bg);
+  color: var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: var(--hud-pill-shadow);
+}
+
+.hud-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-gold);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: var(--hud-side-btn-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.hud-action-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-action-btn--rumor {
+  background: var(--color-success);
+  border-color: var(--color-success-border);
+  color: var(--text-ink-dark);
+}
+
+.hud-action-btn--passage {
+  background: var(--hud-passage-bg);
+  color: var(--accent-gold);
+  box-shadow: var(--hud-passage-shadow);
+}
+
+.hud-action-btn--end {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-action-btn--passage:hover {
+    background: var(--accent-gold);
+    color: var(--text-ink-dark);
+  }
+  .hud-action-btn--end:hover {
+    background: var(--accent-primary-hover);
+  }
+}
+
+/* =========================================
+   5. DOCK INFERIOR (BLOC, INTRIGA, RUMOR, CHAT)
    ========================================= */
 .hud-bottom-dock {
   position: absolute;
@@ -727,7 +773,6 @@
   gap: 0.75rem;
 }
 
-/* Logo del Bloc: figura negra sobre fondo blanco usando variables.css */
 .hud-notepad-card-btn {
   display: inline-flex;
   align-items: center;
@@ -776,7 +821,6 @@
 .notepad-icon-bg {
   fill: var(--notepad-icon-card-bg);
 }
-
 .notepad-icon-book,
 .notepad-icon-ring,
 .notepad-icon-lens-outer,
@@ -786,7 +830,6 @@
   stroke-width: var(--notepad-icon-stroke-bold);
   stroke-linejoin: round;
 }
-
 .notepad-icon-lens-inner,
 .notepad-icon-glint {
   fill: none;
@@ -848,7 +891,6 @@
   transform: scale(0.95);
 }
 
-/* Mazo de Intriga en el HUD inferior central junto a Rumores */
 .hud-intrigue-dock {
   display: flex;
   flex-direction: column;
@@ -867,7 +909,6 @@
   border-radius: max(0.2rem, calc(0.45rem - 2.2cqw));
 }
 
-/* Baraja de Rumores en el HUD inferior central */
 .hud-rumors-dock {
   display: flex;
   flex-direction: column;
@@ -923,7 +964,7 @@
 }
 
 /* =========================================
-   5. CAJONES FLOTANTES (DRAWERS)
+   6. CAJONES FLOTANTES (DRAWERS)
    ========================================= */
 .game-drawer {
   position: absolute;
@@ -1020,7 +1061,6 @@
   }
 }
 
-/* Cartas en mano / rumor */
 .hand-cards-grid {
   display: flex;
   flex-wrap: wrap;
@@ -1030,21 +1070,6 @@
   padding: 0.25rem 0;
 }
 
-.rumors-cards-row {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding: 0.35rem 0.15rem 0.65rem;
-}
-
-.rumors-cards-row .rcard--md {
-  width: 8.5rem;
-  flex: 0 0 8.5rem;
-}
-
-/* Chat */
 .chat-messages {
   flex: 1;
   min-height: 9rem;
@@ -1095,7 +1120,7 @@
 }
 
 /* =========================================
-   6. HABITACIONES ALCANZABLES Y MODALES
+   7. HABITACIONES ALCANZABLES Y MODALES
    ========================================= */
 .board-room-box--reachable {
   pointer-events: auto;
@@ -1158,11 +1183,6 @@
   }
 }
 
-.game-modal-card--danger {
-  border-color: var(--modal-danger-border);
-  background: var(--modal-danger-bg);
-}
-
 .game-modal-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1176,31 +1196,6 @@
   font-size: 0.82rem;
   color: var(--text-muted);
   line-height: 1.4;
-}
-
-.game-modal-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-}
-
-.game-modal-select {
-  width: 100%;
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-app);
-  border: 1px solid var(--accent-gold-border);
-  color: var(--text-primary);
-  font-size: 0.86rem;
-}
-
-.game-modal-actions {
-  margin-top: 0.45rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }
 
 .game-modal-btn {
@@ -1221,12 +1216,6 @@
   color: var(--text-on-accent);
 }
 
-.game-modal-btn--danger {
-  background: var(--btn-danger-bg);
-  color: var(--text-primary);
-}
-
-/* Abanico y carta revelada de Intriga */
 .intrigue-fan-row {
   display: flex;
   flex-wrap: wrap;
@@ -1272,6 +1261,15 @@
 }
 
 @media (max-width: 640px) {
+  .hud-action-dock {
+    bottom: 4.85rem;
+  }
+
+  .hud-action-pair {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
   .game-drawer {
     width: min(95vw, 24rem);
     max-height: 70dvh;
@@ -1280,10 +1278,5 @@
 
   .hand-cards-grid {
     gap: 0.85rem;
-  }
-
-  .rumors-cards-row .rcard--md {
-    width: 7.2rem;
-    flex: 0 0 7.2rem;
   }
 }
