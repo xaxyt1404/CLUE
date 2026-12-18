@@ -1,0 +1,121 @@
+.idraw-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: var(--bg-overlay);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  transition:
+    opacity 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.idraw-backdrop--fade {
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  pointer-events: none;
+}
+
+.idraw-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--accent-gold);
+  background-color: var(--bg-surface);
+  background-image: var(--accent-glow);
+  box-shadow: var(--shadow-modal);
+}
+
+.idraw-title {
+  font-family: var(--font-heading);
+  font-size: var(--title-modal-fluid);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.idraw-sub {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.idraw-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1rem 0 0.5rem;
+  flex-wrap: wrap;
+}
+
+.idraw-fan-slot {
+  flex: 0 0 auto;
+  width: clamp(6.2rem, 16vw, 8.8rem);
+  transition: transform var(--transition-fast);
+}
+
+.idraw-fan-slot .icard--md {
+  width: 100%;
+}
+
+.idraw-fan-slot:hover {
+  transform: translateY(-0.5rem) scale(1.04);
+}
+
+/* Escenario central: entrada suave + zoom al voltear */
+.idraw-stage-card {
+  width: min(82vw, 24rem);
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  z-index: 90;
+  transform: scale(0.92);
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.idraw-stage-card--centering {
+  transform: scale(1);
+}
+
+.idraw-stage-card--revealed {
+  transform: scale(1.1);
+}
+
+.idraw-stage-card--flying {
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.idraw-flipper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.idraw-flipper--flipped {
+  transform: rotateY(180deg);
+}
+
+.idraw-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.idraw-face--front {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}

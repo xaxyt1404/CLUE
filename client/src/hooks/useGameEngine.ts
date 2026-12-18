@@ -324,15 +324,21 @@ export function useGameEngine({
   }, [intrigueDeck.length, isEliminated]);
 
   const handlePickFanCard = useCallback(
-    (pickIndex = 0) => {
-      if (intrigueDeck.length === 0) return;
+    (pickIndex = 0): IntrigueCardData | null => {
+      if (intrigueDeck.length === 0) return null;
       const safeIndex = Math.max(0, Math.min(pickIndex, intrigueDeck.length - 1));
       const drawn = intrigueDeck[safeIndex];
       const rest = intrigueDeck.filter((_, idx) => idx !== safeIndex);
 
       setIntrigueDeck(rest);
       setRevealedDrawnCard(drawn);
+      return drawn;
+    },
+    [intrigueDeck]
+  );
 
+  const commitDrawnCard = useCallback(
+    (drawn: IntrigueCardData) => {
       if (drawn.type === 'TIME') {
         const nextTime = timeRevealed + 1;
         setTimeRevealed(nextTime);
@@ -350,8 +356,9 @@ export function useGameEngine({
       } else {
         setMyIntrigueHand((prev) => [...prev, drawn]);
       }
+      setRevealedDrawnCard(null);
     },
-    [intrigueDeck, timeRevealed, onAppendMessage]
+    [timeRevealed, onAppendMessage]
   );
 
   const gridMeta = useMemo(() => {
@@ -929,6 +936,7 @@ export function useGameEngine({
     handleOpenRumorFromHud,
     handleConfirmInquiry,
     handleEndTurn,
-    handlePickFanCard
+    handlePickFanCard,
+    commitDrawnCard
   };
 }

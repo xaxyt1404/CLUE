@@ -6,11 +6,9 @@ import {
   useSearchParams
 } from 'react-router-dom';
 import {
-  MessageSquare,
   ZoomIn,
   ZoomOut,
   ArrowLeft,
-  Send,
   X,
   Footprints,
   Search,
@@ -25,9 +23,11 @@ import {
   formatRoomName,
   type ChatMessage
 } from '../hooks/useGameEngine';
+import { type IntrigueCard as IntrigueCardData } from '../types/game';
 import { GameBoard } from '../components/GameBoard';
 import { Dice3D } from '../components/Dice3D';
 import { IntrigueCard } from '../components/IntrigueCard';
+import { IntrigueDrawOverlay } from '../components/IntrigueDrawOverlay';
 import { RumorCard } from '../components/RumorCard';
 import { RumorInquiryModal } from '../components/RumorInquiryModal';
 import { DetectiveNotepad, type NotepadMarks } from '../components/DetectiveNotepad';
@@ -97,6 +97,11 @@ export function GamePage() {
   const drawerTimerRef = useRef<number | null>(null);
   const [notesState, setNotesState] = useState<NotepadMarks>({});
 
+  const timeDeckRef = useRef<HTMLElement | null>(null);
+  const intrigueDeckRef = useRef<HTMLDivElement | null>(null);
+  const [plusOneTarget, setPlusOneTarget] = useState<'TIME' | 'ACTION' | null>(null);
+  const plusOneTimerRef = useRef<number | null>(null);
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'm1',
@@ -157,7 +162,14 @@ export function GamePage() {
     [activeDrawer, clearDrawerTimer]
   );
 
-  useEffect(() => () => clearDrawerTimer(), [clearDrawerTimer]);
+  useEffect(() => {
+    return () => {
+      clearDrawerTimer();
+      if (plusOneTimerRef.current !== null) {
+        window.clearTimeout(plusOneTimerRef.current);
+      }
+    };
+  }, [clearDrawerTimer]);
 
   const engine = useGameEngine({
     board,
@@ -167,6 +179,21 @@ export function GamePage() {
     onBeforeRoll: closeDrawerImmediate,
     onAppendMessage: appendMessage
   });
+
+  const handleLandDrawnCard = useCallback(
+    (card: IntrigueCardData) => {
+      engine.commitDrawnCard(card);
+      setPlusOneTarget(card.type === 'TIME' ? 'TIME' : 'ACTION');
+      if (plusOneTimerRef.current !== null) {
+        window.clearTimeout(plusOneTimerRef.current);
+      }
+      plusOneTimerRef.current = window.setTimeout(() => {
+        setPlusOneTarget(null);
+        plusOneTimerRef.current = null;
+      }, 950);
+    },
+    [engine]
+  );
 
   const myToken = useMemo(
     () => engine.tokens.find((t) => t.charId === myCharId) ?? engine.tokens[0],
@@ -261,7 +288,7 @@ export function GamePage() {
         </div>
       </header>
 
-      <aside className="hud-time-deck" aria-label="Mazo de Tiempo">
+      <aside ref={timeDeckRef} className="hud-time-deck" aria-label="Mazo de Tiempo">
         <IntrigueCard
           variant="time"
           size="xs"
@@ -273,6 +300,7 @@ export function GamePage() {
             ? 'queda 1 carta de intriga'
             : `quedan ${engine.intrigueDeck.length} cartas de intriga`}
         </span>
+        {plusOneTarget === 'TIME' && <span className="hud-plus-one">+1</span>}
       </aside>
 
       <div
@@ -282,8 +310,8 @@ export function GamePage() {
         <button
           type="button"
           className={`hud-dice-trigger ${engine.turnPhase === 'READY_TO_ROLL' && !engine.isEliminated
-            ? 'hud-dice-trigger--active'
-            : ''
+              ? 'hud-dice-trigger--active'
+              : ''
             }`}
           onClick={engine.handleRollTurnDice}
           disabled={engine.turnPhase !== 'READY_TO_ROLL' || engine.isEliminated}
@@ -404,7 +432,7 @@ export function GamePage() {
           </svg>
         </button>
 
-        <div className="hud-intrigue-dock" aria-label="Mazo de Intriga">
+        <div ref={intrigueDeckRef} className="hud-intrigue-dock" aria-label="Mazo de Intriga">
           <IntrigueCard
             variant="back"
             size="xs"
@@ -413,6 +441,7 @@ export function GamePage() {
             className={activeDrawer === 'intrigue' ? 'icard--open' : ''}
             onClick={() => handleDrawerToggle('intrigue')}
           />
+          {plusOneTarget === 'ACTION' && <span className="hud-plus-one">+1</span>}
         </div>
 
         <div
@@ -436,7 +465,7 @@ export function GamePage() {
           aria-label="Abrir Chat"
           title="Chat"
         >
-          <MessageSquare size={18} />
+          <span aria-hidden="true">💬</span>
         </button>
       </footer>
 
@@ -582,49 +611,15 @@ export function GamePage() {
         </div>
       )}
 
-      {engine.intrigueFanOpen && (
-        <div className="game-modal-backdrop">
-          <div className="game-modal-card">
-            <h3 className="game-modal-title">Roba una Carta de Intriga</h3>
-
-            {!engine.revealedDrawnCard ? (
-              <div className="intrigue-fan-row">
-                {engine.intrigueDeck.slice(0, 5).map((_, idx) => (
-                  <IntrigueCard
-                    key={idx}
-                    variant="back"
-                    size="md"
-                    className={`intrigue-fan-card intrigue-fan-card--${idx}`}
-                    onClick={() => engine.handlePickFanCard(idx)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="intrigue-revealed-stage">
-                <IntrigueCard
-                  variant={
-                    engine.revealedDrawnCard.type === 'TIME' ? 'time' : 'action'
-                  }
-                  card={engine.revealedDrawnCard}
-                  size="lg"
-                  timeStep={
-                    engine.revealedDrawnCard.type === 'TIME'
-                      ? engine.timeRevealed
-                      : undefined
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => engine.setIntrigueFanOpen(false)}
-                  className="game-modal-btn game-modal-btn--primary"
-                >
-                  Aceptar
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <IntrigueDrawOverlay
+        isOpen={engine.intrigueFanOpen}
+        deckCount={engine.intrigueDeck.length}
+        timeTargetRef={timeDeckRef}
+        intrigueTargetRef={intrigueDeckRef}
+        onPickCard={engine.handlePickFanCard}
+        onLandCard={handleLandDrawnCard}
+        onFinish={() => engine.setIntrigueFanOpen(false)}
+      />
 
       {engine.matchOutcome && (
         <div className="game-modal-backdrop">

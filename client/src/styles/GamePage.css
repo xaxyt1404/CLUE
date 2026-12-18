@@ -470,6 +470,7 @@
 }
 
 .hud-intrigue-dock {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -539,6 +540,38 @@
   right: 6cqw;
   left: auto;
   bottom: auto;
+}
+
+/* Badge +1 al aterrizar carta de intriga o tiempo */
+.hud-plus-one {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.25rem;
+  z-index: 35;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  pointer-events: none;
+  animation: hudPlusOneFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes hudPlusOneFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.95);
+  }
 }
 
 /* =========================================
@@ -648,57 +681,8 @@
   padding: 0.25rem 0;
 }
 
-.chat-messages {
-  flex: 1;
-  min-height: 9rem;
-  max-height: 15rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-}
-
-.chat-msg {
-  padding: 0.35rem 0.55rem;
-  border-radius: var(--radius-sm);
-  background: var(--chat-msg-bg);
-}
-
-.chat-msg--system {
-  color: var(--accent-gold);
-  background: var(--accent-gold-subtle);
-}
-
-.chat-form {
-  display: flex;
-  gap: 0.45rem;
-}
-
-.chat-input {
-  flex: 1;
-  padding: 0.45rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-gold-border);
-  background: var(--chat-input-bg);
-  color: var(--text-primary);
-  font-size: 0.82rem;
-}
-
-.chat-send-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-gold);
-  background: var(--accent-primary);
-  color: var(--text-on-accent);
-  cursor: pointer;
-}
-
 /* =========================================
-   6. MODALES Y ABANICO DE INTRIGA
+   6. MODALES DE ESTADO DE PARTIDA
    ========================================= */
 .game-modal-backdrop {
   position: fixed;
@@ -769,50 +753,6 @@
 .game-modal-btn--primary {
   background: var(--accent-primary);
   color: var(--text-on-accent);
-}
-
-.intrigue-fan-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  padding: 1rem 0 0.5rem;
-}
-
-.intrigue-fan-row .icard--md {
-  width: 8.6rem;
-  min-height: 5.8rem;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.intrigue-fan-card--0 {
-  transform: rotate(-14deg);
-}
-.intrigue-fan-card--1 {
-  transform: rotate(-7deg);
-}
-.intrigue-fan-card--2 {
-  transform: rotate(0deg);
-}
-.intrigue-fan-card--3 {
-  transform: rotate(7deg);
-}
-.intrigue-fan-card--4 {
-  transform: rotate(14deg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .intrigue-fan-row .icard--md:hover {
-    transform: translateY(-6px) scale(1.04);
-  }
-}
-
-.intrigue-revealed-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.85rem;
-  padding-top: 0.25rem;
 }
 
 @media (max-width: 640px) {
