@@ -71,7 +71,7 @@ export function RumorInquiryModal({
   const modalSubtitle =
     mode === 'accusation'
       ? 'Elige sospechoso y arma para contrastar con el sobre confidencial.'
-      : `Toca cada espacio para elegir una carta.`;
+      : 'Toca cada espacio para elegir una carta.';
   const buttonText =
     submitLabel ??
     (mode === 'accusation' ? 'Abrir Sobre Confidencial' : 'Terminado');
@@ -139,27 +139,20 @@ export function RumorInquiryModal({
           {/* 1. Habitación fija */}
           <div className="rinq-slot-col">
             <span className="rinq-slot-caption">Habitación</span>
-            <div className="rinq-card-frame rinq-card-frame--fixed">
-              <RumorCard variant="front" card={selectedRoom} />
-            </div>
+            <RumorCard variant="front" card={selectedRoom} size="md" />
           </div>
 
-          {/* 2. Contorno Sospechoso ("¿Quién fue?") */}
+          {/* 2. Sospechoso ("¿Quién fue?") */}
           <div className="rinq-slot-col">
             <span className="rinq-slot-caption">Sospechoso</span>
             {selectedSuspect ? (
-              <button
-                type="button"
+              <RumorCard
+                variant="front"
+                card={selectedSuspect}
+                size="md"
+                selected
                 onClick={() => setActivePicker('suspect')}
-                className="rinq-card-frame rinq-card-frame--picked"
-                aria-label={`Cambiar sospechoso: ${selectedSuspect.name}`}
-              >
-                <RumorCard
-                  variant="front"
-                  card={selectedSuspect}
-                  selected
-                />
-              </button>
+              />
             ) : (
               <div className="rinq-card-frame">
                 <button
@@ -174,22 +167,17 @@ export function RumorInquiryModal({
             )}
           </div>
 
-          {/* 3. Contorno Arma ("¿Con qué lo hizo?") */}
+          {/* 3. Arma ("¿Con qué lo hizo?") */}
           <div className="rinq-slot-col">
             <span className="rinq-slot-caption">Arma</span>
             {selectedWeapon ? (
-              <button
-                type="button"
+              <RumorCard
+                variant="front"
+                card={selectedWeapon}
+                size="md"
+                selected
                 onClick={() => setActivePicker('weapon')}
-                className="rinq-card-frame rinq-card-frame--picked"
-                aria-label={`Cambiar arma: ${selectedWeapon.name}`}
-              >
-                <RumorCard
-                  variant="front"
-                  card={selectedWeapon}
-                  selected
-                />
-              </button>
+              />
             ) : (
               <div className="rinq-card-frame">
                 <button
@@ -258,7 +246,7 @@ export function RumorInquiryModal({
                       key={`${card.category}-${card.id}`}
                       variant="front"
                       card={card}
-                      size="sm"
+                      size="md"
                       selected={isCurrent}
                       onClick={() => handlePickCard(card)}
                     />

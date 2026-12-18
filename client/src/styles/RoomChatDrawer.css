@@ -1,0 +1,93 @@
+.room-chat-header {
+  margin-bottom: 0.5rem;
+}
+
+.room-chat-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-gold-border);
+  background-color: var(--bg-wine-deep);
+}
+
+.room-chat-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.room-chat-tab:hover {
+  color: var(--text-primary);
+}
+
+.room-chat-tab--active {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--accent-gold-border);
+  color: var(--accent-gold);
+}
+
+.room-chat-badge {
+  padding: 0.05rem 0.38rem;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-evidence);
+  font-size: 0.64rem;
+}
+
+.room-chat-badge--alert {
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+.room-chat-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.room-chat-empty {
+  margin: auto 0;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.room-chat-bubble {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-wine-card);
+  padding: 0.45rem 0.65rem;
+}
+
+.room-chat-sender {
+  color: var(--accent-gold);
+}
+
+.room-event-item {
+  border-left: 2px solid var(--accent-gold-border);
+  padding-left: 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}

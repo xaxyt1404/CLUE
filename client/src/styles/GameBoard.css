@@ -1,0 +1,340 @@
+/* =========================================
+   ÁREA CENTRAL DEL TABLERO (GAMEBOARD)
+   ========================================= */
+.board-viewport {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  perspective: 1400px;
+  background:
+    var(--board-spotlight-glow),
+    radial-gradient(circle at center, var(--bg-surface) 0%, var(--bg-app) 88%);
+  touch-action: none;
+  cursor: grab;
+}
+
+.board-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: var(--board-vignette-overlay);
+}
+
+.board-viewport:active,
+.board-viewport--dragging {
+  cursor: grabbing;
+}
+
+.board-canvas {
+  position: relative;
+  width: 56rem;
+  min-width: 56rem;
+  aspect-ratio: 24 / 25;
+  border-radius: var(--radius-md);
+  border: 3px solid var(--board-table-border);
+  background-color: var(--board-table-bg);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  transform-origin: center center;
+  transition: transform 0.08s ease-out;
+  -webkit-font-smoothing: antialiased;
+}
+
+.board-viewport--dragging .board-canvas {
+  transition: none;
+}
+
+/* Cuadrícula y casillas */
+.board-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+}
+
+.board-cell {
+  position: relative;
+  border: 1px solid var(--tile-stone-border-alpha);
+  background-color: var(--tile-stone-bg);
+  background-image: var(--tile-stone-sheen);
+  box-shadow: var(--tile-stone-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: grab;
+}
+
+.board-viewport:active .board-cell:disabled,
+.board-viewport--dragging .board-cell:disabled {
+  cursor: grabbing;
+}
+
+.board-cell:nth-child(2n) {
+  background-color: var(--tile-stone-alt);
+}
+
+.board-cell--hidden {
+  visibility: hidden;
+}
+
+.board-cell--blocked {
+  background: var(--bg-app);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.board-cell--intrigue {
+  background-color: var(--tile-intrigue-bg);
+  color: var(--tile-intrigue-ink);
+}
+
+.board-cell--door {
+  background-color: var(--tile-door-bg);
+  box-shadow: var(--tile-door-shadow);
+}
+
+.board-cell--reachable {
+  background-color: var(--board-reachable-bg);
+  border-color: var(--color-success);
+  cursor: pointer;
+  animation: pulseCell 1.1s infinite alternate ease-in-out;
+}
+
+@keyframes pulseCell {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.board-cell-intrigue-svg {
+  width: 68%;
+  height: 68%;
+  fill: var(--tile-intrigue-ink);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 var(--dice-highlight));
+}
+
+.board-start-dot {
+  width: 56%;
+  height: 56%;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--text-ink-dark);
+}
+
+/* Habitaciones poligonales y Piscina */
+.board-room-box {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.board-room-box--reachable {
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 2.5px var(--color-success),
+    var(--board-reachable-glow);
+  animation: pulseCell 1.1s infinite alternate ease-in-out;
+}
+
+.room-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.board-walls-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.board-room-wall-poly {
+  fill: none;
+  stroke: var(--room-wall-border);
+  stroke-width: 0.24;
+  stroke-linejoin: miter;
+}
+
+.board-pool-wall-poly {
+  fill: none;
+  stroke: var(--room-pool-border);
+  stroke-width: 0.24;
+  stroke-linejoin: miter;
+}
+
+.board-room-door-gap {
+  position: absolute;
+  background-color: var(--tile-door-bg);
+  border-radius: var(--radius-sm);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.board-room-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  padding: 0 0.15rem;
+  pointer-events: none;
+}
+
+.board-room-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 92%;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--room-plaque-border);
+  background: var(--room-plaque-bg);
+  box-shadow: var(--room-plaque-shadow);
+}
+
+.board-room-name {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--room-plaque-text);
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.board-room-passage {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 92%;
+  margin-top: 0.25rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold);
+  background-color: var(--room-passage-bg);
+  font-family: var(--font-evidence);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+.board-room-enter-badge {
+  margin-top: 0.25rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--text-ink-dark);
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--board-enter-badge-shadow);
+}
+
+.board-pool-logo {
+  font-family: var(--font-display);
+  font-size: clamp(0.68rem, 1.25vw, 0.96rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--text-on-accent);
+  text-shadow: var(--pool-logo-shadow);
+}
+
+/* Fichas de Sospechosos */
+.board-token {
+  position: absolute;
+  padding: 2px;
+  z-index: 6;
+  transition: var(--transition-token-move);
+  pointer-events: none;
+}
+
+.board-token-piece {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--pawn-rim-border);
+  background-image: var(--pawn-base-sheen);
+  box-shadow: var(--pawn-base-shadow);
+}
+
+.board-token-collar {
+  position: absolute;
+  inset: 20%;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--pawn-collar-border);
+  background-image: var(--pawn-collar-sheen);
+  box-shadow: var(--pawn-collar-shadow);
+}
+
+.board-token-cap {
+  position: relative;
+  width: 46%;
+  height: 46%;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--pawn-cap-border);
+  background-image: var(--pawn-cap-sheen);
+  box-shadow: var(--pawn-cap-shadow);
+  transform: translateY(-6%);
+}
+
+.board-token--mine .board-token-piece {
+  border-color: var(--accent-gold);
+  box-shadow: var(--pawn-mine-ring), var(--pawn-base-shadow);
+}
+
+.board-token--active-turn .board-token-piece {
+  animation: activeTokenPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes activeTokenPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 2px var(--accent-gold),
+      0 0 12px var(--token-active-glow-gold),
+      var(--pawn-base-shadow);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 3.5px var(--accent-primary),
+      0 0 20px var(--token-active-glow-primary),
+      var(--pawn-base-shadow);
+  }
+}

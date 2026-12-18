@@ -148,51 +148,14 @@
   color: var(--accent-gold);
 }
 
-/* Tamaño único de referencia: coincide exactamente con la proporción y curvatura de la carta */
+/* Solo para huecos vacíos ("¿Quién fue?" / "¿Con qué lo hizo?") */
 .rinq-card-frame {
-  width: 9.2rem;
-  aspect-ratio: 0.68 / 1;
-  border-radius: var(--rcard-radius);
+  width: 8.5rem;
+  aspect-ratio: 2 / 3;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  border: none;
-  background: transparent;
-}
-
-.rinq-card-frame--fixed {
-  pointer-events: none;
-}
-
-.rinq-card-frame--picked {
-  border-radius: var(--rcard-radius);
-  box-shadow:
-    0 0 0 2px var(--accent-gold),
-    var(--shadow-card);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.rinq-card-frame--picked:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rinq-card-frame--picked:hover {
-    transform: translateY(-2px);
-  }
-}
-
-/* La carta ocupa exactamente el contorno sin desfasarse ni añadir doble borde */
-.rinq-card-frame .rcard {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border-radius: var(--rcard-radius);
 }
 
 .rinq-outline-slot {
@@ -327,15 +290,10 @@
 
 .rinq-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: 0.9rem;
   justify-items: center;
-}
-
-.rinq-picker-grid .rcard {
-  width: 9.2rem;
-  aspect-ratio: 0.68 / 1;
-  border-radius: var(--rcard-radius);
+  align-items: start;
 }
 
 @media (max-width: 640px) {
@@ -345,16 +303,12 @@
   }
 
   .rinq-card-frame {
-    width: 8.6rem;
+    width: 7.2rem;
   }
 
   .rinq-picker-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-  }
-
-  .rinq-picker-grid .rcard {
-    width: 8.2rem;
   }
 
   .rinq-submit-btn {

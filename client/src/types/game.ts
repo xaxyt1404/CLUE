@@ -214,7 +214,7 @@ export const INTRIGUE_ACTION_TEMPLATES: Omit<IntrigueCard, 'id'>[] = [
     type: 'ACTION',
     title: 'Puedes ver la carta',
     timing: 'Durante la resolución de un rumor ajeno',
-    description: 'Observa en secreto la carta que un jugador muestra a otro.',
+    description: 'Puedes ver la carta que un jugador muestra a otro.',
   },
   {
     type: 'ACTION',

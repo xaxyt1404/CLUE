@@ -5,7 +5,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 1rem;
+  border-radius: var(--rcard-radius);
   background: var(--rcard-frame);
   box-shadow: var(--shadow-card);
   color: var(--rcard-ink);
@@ -41,7 +41,7 @@
 /* Tamaños del frente vertical (2:3) */
 .rcard--front {
   aspect-ratio: 2 / 3;
-  border-radius: 1rem;
+  border-radius: var(--rcard-radius);
 }
 
 .rcard--front.rcard--xs {
@@ -60,7 +60,7 @@
   width: 8.5rem;
   max-width: 100%;
   flex: 0 0 auto;
-  border-radius: 1rem;
+  border-radius: var(--rcard-radius);
 }
 
 @media (max-width: 640px) {
@@ -73,17 +73,16 @@
 .rcard--front.rcard--lg {
   width: min(100%, 12rem);
   flex: 0 0 auto;
-  border-radius: 1rem;
+  border-radius: var(--rcard-radius);
 }
 
 /* Hoja interior (deja el borde blanco de la carta con radio concéntrico) */
 .rcard-sheet {
   position: absolute;
   inset: 2.2cqw;
-  border-radius: max(0.25rem, calc(1rem - 2.2cqw));
+  border-radius: max(0.25rem, calc(var(--rcard-radius) - 2.2cqw));
   background: var(--rcard-paper);
   overflow: hidden;
-  /* Fuerza aislamiento de capa limpia sin re-muestrear la foto */
   isolation: isolate;
 }
 
@@ -291,8 +290,6 @@
 
 /* ==========================================================
    DORSO (HORIZONTAL)
-   Collage gris a la izquierda, franja negra con la
-   interrogación blanca a la derecha y "RUMOR" abajo.
    ========================================================== */
 
 .rcard--back {
@@ -379,7 +376,6 @@
   transform: translateY(-48%) rotate(-2deg);
 }
 
-/* Interrogación y "RUMOR" apilados: la palabra va debajo del signo */
 .rcard-back-mark {
   position: absolute;
   top: 3cqw;
