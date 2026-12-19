@@ -21,8 +21,7 @@ export function RoomChatDrawer({
   onChatInputChange,
   onSendChat,
   onClose,
-  isClosing = false,
-  playerLabel
+  isClosing = false
 }: RoomChatDrawerProps) {
   const [activeTab, setActiveTab] = useState<ChatTab>('chat');
   const [lastSeenEventCount, setLastSeenEventCount] = useState(0);
@@ -140,7 +139,7 @@ export function RoomChatDrawer({
             type="text"
             value={chatInput}
             onChange={(e) => onChatInputChange(e.target.value)}
-            placeholder={`Escribir como ${playerLabel}...`}
+            placeholder={`Escribir mensaje...`}
             className="chat-input"
             maxLength={140}
           />

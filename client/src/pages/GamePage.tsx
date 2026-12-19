@@ -6,15 +6,13 @@ import {
   useSearchParams
 } from 'react-router-dom';
 import {
-  ZoomIn,
-  ZoomOut,
-  ArrowLeft,
+  Search,
   X,
   Footprints,
-  Search,
   DoorOpen,
   FlagOff,
-  Timer
+  Timer,
+  MessageSquare
 } from 'lucide-react';
 import { getBoardByMapId } from '../data/boards';
 import { usePlayerIdentity } from '../hooks/usePlayerIdentity';
@@ -23,13 +21,15 @@ import {
   formatRoomName,
   type ChatMessage
 } from '../hooks/useGameEngine';
-import { type IntrigueCard as IntrigueCardData } from '../types/game';
+import { CHARACTERS, type IntrigueCard as IntrigueCardData } from '../types/game';
 import { GameBoard } from '../components/GameBoard';
 import { Dice3D } from '../components/Dice3D';
 import { IntrigueCard } from '../components/IntrigueCard';
 import { IntrigueDrawOverlay } from '../components/IntrigueDrawOverlay';
 import { RumorCard } from '../components/RumorCard';
 import { RumorInquiryModal } from '../components/RumorInquiryModal';
+import { SuspectCard } from '../components/SuspectCard';
+import { CharacterBioModal } from '../components/CharacterBioModal';
 import { DetectiveNotepad, type NotepadMarks } from '../components/DetectiveNotepad';
 import { buildRumorDeck, type RumorCardData } from '../types/rumorCards';
 import { RoomChatDrawer } from '../components/RoomChatDrawer';
@@ -39,15 +39,20 @@ type DrawerType = 'none' | 'notes' | 'rumors' | 'intrigue' | 'chat';
 
 const DRAWER_CLOSE_MS = 200;
 
+interface TurnOrderEntry {
+  playerId: string;
+  name: string;
+  characterId: string | null;
+  total: number;
+  isBot?: boolean;
+  isHost: boolean;
+}
+
 interface GameLocationState {
   mapId?: string;
   myCharacterId?: string;
-  players?: {
-    id: string;
-    name: string;
-    characterId: string | null;
-    total?: number;
-  }[];
+  players?: TurnOrderEntry[];
+  turnOrder?: TurnOrderEntry[];
 }
 
 function createMessageId(): string {
@@ -64,10 +69,27 @@ export function GamePage() {
   const navigate = useNavigate();
   const { identity } = usePlayerIdentity();
 
-  const navState = (location.state as GameLocationState | null) ?? {};
-  const mapId = searchParams.get('map') ?? navState.mapId ?? 'mansion';
+  const handoffState = useMemo<GameLocationState>(() => {
+    const fromNav = (location.state as GameLocationState | null) ?? null;
+    if (fromNav?.myCharacterId || fromNav?.turnOrder?.length) {
+      return fromNav;
+    }
+    try {
+      const raw = sessionStorage.getItem(`clue:game-handoff:${roomCode.toUpperCase()}`);
+      if (!raw) return {};
+      return JSON.parse(raw) as GameLocationState;
+    } catch {
+      return {};
+    }
+  }, [location.state, roomCode]);
+
+  const mapId = searchParams.get('map') ?? handoffState.mapId ?? 'mansion';
   const board = useMemo(() => getBoardByMapId(mapId), [mapId]);
-  const myCharId = navState.myCharacterId ?? 'scarlett';
+  const myCharId = handoffState.myCharacterId ?? 'scarlett';
+  const turnOrder = useMemo<TurnOrderEntry[]>(
+    () => handoffState.turnOrder ?? handoffState.players ?? [],
+    [handoffState.turnOrder, handoffState.players]
+  );
 
   const roomNames = useMemo(
     () => (board.rooms ?? []).map((r) => formatRoomName(r)),
@@ -92,6 +114,12 @@ export function GamePage() {
   }, [rumorDeck]);
 
   const [zoom, setZoom] = useState<number>(1);
+  const [zoomOpen, setZoomOpen] = useState<boolean>(false);
+  const [suspectModalOpen, setSuspectModalOpen] = useState<boolean>(false);
+  const [suspectCardFlipped, setSuspectCardFlipped] = useState<boolean>(false);
+  const [bioModalOpen, setBioModalOpen] = useState<boolean>(false);
+  const zoomPopoverRef = useRef<HTMLDivElement | null>(null);
+
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
   const [closingDrawer, setClosingDrawer] = useState<DrawerType>('none');
   const drawerTimerRef = useRef<number | null>(null);
@@ -102,14 +130,20 @@ export function GamePage() {
   const [plusOneTarget, setPlusOneTarget] = useState<'TIME' | 'ACTION' | null>(null);
   const plusOneTimerRef = useRef<number | null>(null);
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: 'm1',
-      sender: 'Mesa',
-      text: `Partida iniciada en ${board.name}. Toca los dados para comenzar tu turno.`,
-      system: true
-    }
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const orderSummary =
+      turnOrder.length > 0
+        ? ` Orden: ${turnOrder.map((p, i) => `${i + 1}. ${p.name}`).join(' → ')}.`
+        : '';
+    return [
+      {
+        id: 'm1',
+        sender: 'Mesa',
+        text: `Partida iniciada en ${board.name}.${orderSummary} Toca los dados para comenzar tu turno.`,
+        system: true
+      }
+    ];
+  });
   const [chatInput, setChatInput] = useState('');
 
   const appendMessage = useCallback((msg: ChatMessage) => {
@@ -171,14 +205,56 @@ export function GamePage() {
     };
   }, [clearDrawerTimer]);
 
+  useEffect(() => {
+    if (!zoomOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        zoomPopoverRef.current &&
+        !zoomPopoverRef.current.contains(e.target as Node)
+      ) {
+        setZoomOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomOpen(false);
+      }
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [zoomOpen]);
+
   const engine = useGameEngine({
     board,
     rumorDeck,
     myCharId,
     playerLabel: identity?.name ?? 'Jugador',
-    onBeforeRoll: closeDrawerImmediate,
+    onBeforeRoll: () => {
+      closeDrawerImmediate();
+      setZoomOpen(false);
+    },
     onAppendMessage: appendMessage
   });
+
+  const myCharacterInfo = useMemo(
+    () => CHARACTERS.find((c) => c.id === engine.myChar.id) ?? CHARACTERS[0],
+    [engine.myChar.id]
+  );
+
+  const chatAuthorLabel = useMemo(() => {
+    const playerName = identity?.name?.trim();
+    if (playerName && playerName.toLowerCase() !== engine.myChar.name.toLowerCase()) {
+      return `${engine.myChar.name} (${playerName})`;
+    }
+    return engine.myChar.name;
+  }, [identity?.name, engine.myChar.name]);
 
   const handleLandDrawnCard = useCallback(
     (card: IntrigueCardData) => {
@@ -206,7 +282,7 @@ export function GamePage() {
     if (!clean) return;
     appendMessage({
       id: createMessageId(),
-      sender: identity?.name ?? engine.myChar.name,
+      sender: chatAuthorLabel,
       text: clean
     });
     setChatInput('');
@@ -222,25 +298,28 @@ export function GamePage() {
     engine.canShowPassageBtn ||
     engine.canShowEndTurnBtn;
 
+  void navigate;
+  void roomCode;
+
   return (
     <main className="game-page" translate="no">
       <header className="game-topbar">
         <button
           type="button"
-          className="game-exit-btn"
-          onClick={() => navigate(`/lobby/${roomCode}`)}
-          title="Volver al Lobby"
+          className="game-char-btn"
+          onClick={() => setSuspectModalOpen(true)}
+          title="Ver tarjeta y poder de tu sospechoso"
+          aria-label={`Ver tarjeta de ${engine.myChar.name}`}
         >
-          <ArrowLeft size={16} />
-          <span>Sala {roomCode}</span>
+          <span className={`game-char-dot char-bg--${engine.myChar.id}`} />
+          <span className="game-char-name">{engine.myChar.name}</span>
         </button>
 
         <div className="game-status-pill">
-          <span className={`game-status-dot char-bg--${engine.myChar.id}`} />
           <span className="game-status-text">
             {engine.isEliminated && <span>Eliminado • Respondiendo rumores</span>}
             {!engine.isEliminated && engine.turnPhase === 'READY_TO_ROLL' && (
-              <span>Tu turno ({engine.myChar.name}) • Toca los dados</span>
+              <span>Tu turno • Toca los dados</span>
             )}
             {!engine.isEliminated && engine.turnPhase === 'ROLLING' && (
               <span>Lanzando dados...</span>
@@ -263,28 +342,43 @@ export function GamePage() {
           </span>
         </div>
 
-        <div className="game-zoom-controls">
+        <div ref={zoomPopoverRef} className="game-zoom-wrap">
           <button
             type="button"
-            className="game-zoom-btn"
-            onClick={() =>
-              setZoom((z) => Math.max(0.35, +(z - 0.15).toFixed(2)))
-            }
-            aria-label="Alejar tablero"
+            className={`game-zoom-trigger ${zoomOpen ? 'game-zoom-trigger--open' : ''}`}
+            onClick={() => setZoomOpen((prev) => !prev)}
+            aria-expanded={zoomOpen}
+            aria-label="Ajustar zoom del tablero"
+            title="Ajustar zoom"
           >
-            <ZoomOut size={15} />
+            <Search size={15} />
+            <span className="game-zoom-label">{Math.round(zoom * 100)}%</span>
           </button>
-          <span className="game-zoom-label">{Math.round(zoom * 100)}%</span>
-          <button
-            type="button"
-            className="game-zoom-btn"
-            onClick={() =>
-              setZoom((z) => Math.min(2.4, +(z + 0.15).toFixed(2)))
-            }
-            aria-label="Acercar tablero"
-          >
-            <ZoomIn size={15} />
-          </button>
+
+          {zoomOpen && (
+            <div className="game-zoom-popover" role="dialog" aria-label="Control de zoom">
+              <div className="game-zoom-popover-head">
+                <span>Zoom</span>
+                <strong>{Math.round(zoom * 100)}%</strong>
+              </div>
+              <input
+                type="range"
+                className="game-zoom-slider"
+                min={0.35}
+                max={2.4}
+                step={0.05}
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+              />
+              <button
+                type="button"
+                className="game-zoom-preset-btn"
+                onClick={() => setZoom(1)}
+              >
+                100%
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -304,14 +398,13 @@ export function GamePage() {
       </aside>
 
       <div
-        className={`hud-dice-dock ${isDiceCentered ? 'hud-dice-dock--center' : 'hud-dice-dock--corner'
-          }`}
+        className={`hud-dice-dock ${isDiceCentered ? 'hud-dice-dock--center' : 'hud-dice-dock--corner'}`}
       >
         <button
           type="button"
           className={`hud-dice-trigger ${engine.turnPhase === 'READY_TO_ROLL' && !engine.isEliminated
-              ? 'hud-dice-trigger--active'
-              : ''
+            ? 'hud-dice-trigger--active'
+            : ''
             }`}
           onClick={engine.handleRollTurnDice}
           disabled={engine.turnPhase !== 'READY_TO_ROLL' || engine.isEliminated}
@@ -404,8 +497,7 @@ export function GamePage() {
       <footer className="hud-bottom-dock">
         <button
           type="button"
-          className={`hud-notepad-card-btn ${activeDrawer === 'notes' ? 'hud-notepad-card-btn--active' : ''
-            }`}
+          className={`hud-notepad-card-btn ${activeDrawer === 'notes' ? 'hud-notepad-card-btn--active' : ''}`}
           onClick={() => handleDrawerToggle('notes')}
           aria-label="Abrir Bloc de Notas"
           title="Bloc de Notas"
@@ -445,8 +537,7 @@ export function GamePage() {
         </div>
 
         <div
-          className={`hud-rumors-dock ${activeDrawer === 'rumors' ? 'hud-rumors-dock--open' : ''
-            }`}
+          className={`hud-rumors-dock ${activeDrawer === 'rumors' ? 'hud-rumors-dock--open' : ''}`}
         >
           <RumorCard
             variant="back"
@@ -459,20 +550,75 @@ export function GamePage() {
 
         <button
           type="button"
-          className={`hud-side-btn hud-side-btn--icon ${activeDrawer === 'chat' ? 'hud-side-btn--active' : ''
-            }`}
+          className={`hud-side-btn hud-side-btn--icon ${activeDrawer === 'chat' ? 'hud-side-btn--active' : ''}`}
           onClick={() => handleDrawerToggle('chat')}
           aria-label="Abrir Chat"
           title="Chat"
         >
-          <span aria-hidden="true">💬</span>
+          <MessageSquare size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
       </footer>
 
+      {suspectModalOpen && (
+        <div
+          className="game-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Tarjeta de ${myCharacterInfo.name}`}
+          onClick={() => {
+            setSuspectModalOpen(false);
+            setSuspectCardFlipped(false);
+          }}
+        >
+          <div
+            className="game-modal-card game-suspect-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="game-suspect-modal-header">
+              <h3 className="game-modal-title">{myCharacterInfo.name}</h3>
+              <button
+                type="button"
+                className="game-drawer-close"
+                onClick={() => {
+                  setSuspectModalOpen(false);
+                  setSuspectCardFlipped(false);
+                }}
+                aria-label="Cerrar tarjeta de personaje"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <SuspectCard
+              character={myCharacterInfo}
+              isMine
+              ownerName={identity?.name ?? 'Tú'}
+              isFlipped={suspectCardFlipped}
+              isReadyLocked
+              hideSelectButton
+              hideSelectionGlow
+              onSelect={() => { }}
+              onToggleFlip={() => setSuspectCardFlipped((prev) => !prev)}
+              onOpenBio={() => {
+                setSuspectModalOpen(false);
+                setSuspectCardFlipped(false);
+                setBioModalOpen(true);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <CharacterBioModal
+        character={bioModalOpen ? myCharacterInfo : null}
+        ownerName={identity?.name ?? 'Tú'}
+        isMine
+        onClose={() => setBioModalOpen(false)}
+      />
+
       {(activeDrawer === 'notes' || closingDrawer === 'notes') && (
         <div
-          className={`game-drawer game-drawer--notepad ${closingDrawer === 'notes' ? 'game-drawer--closing' : ''
-            }`}
+          className={`game-drawer game-drawer--notepad ${closingDrawer === 'notes' ? 'game-drawer--closing' : ''}`}
         >
           <div className="game-drawer-header">
             <div>
@@ -501,8 +647,7 @@ export function GamePage() {
 
       {(activeDrawer === 'rumors' || closingDrawer === 'rumors') && (
         <div
-          className={`game-drawer ${closingDrawer === 'rumors' ? 'game-drawer--closing' : ''
-            }`}
+          className={`game-drawer ${closingDrawer === 'rumors' ? 'game-drawer--closing' : ''}`}
         >
           <div className="game-drawer-header">
             <div>
@@ -534,8 +679,7 @@ export function GamePage() {
 
       {(activeDrawer === 'intrigue' || closingDrawer === 'intrigue') && (
         <div
-          className={`game-drawer ${closingDrawer === 'intrigue' ? 'game-drawer--closing' : ''
-            }`}
+          className={`game-drawer ${closingDrawer === 'intrigue' ? 'game-drawer--closing' : ''}`}
         >
           <div className="game-drawer-header">
             <h2 className="game-drawer-title">Cartas de Intriga</h2>
@@ -571,7 +715,7 @@ export function GamePage() {
           onSendChat={handleSendChat}
           onClose={closeDrawerAnimated}
           isClosing={closingDrawer === 'chat'}
-          playerLabel={identity?.name ?? engine.myChar.name}
+          playerLabel={chatAuthorLabel}
         />
       )}
 

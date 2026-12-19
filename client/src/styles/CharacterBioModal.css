@@ -55,7 +55,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.95rem;
 }
 
@@ -94,6 +94,7 @@
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .bio-modal-badge {
@@ -143,7 +144,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.65rem;
-  margin-top: 0.25rem;
+  padding-top: 0.25rem;
 }
 
 .bio-modal-btn {

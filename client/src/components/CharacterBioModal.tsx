@@ -7,6 +7,7 @@ interface CharacterBioModalProps {
   character: CharacterInfo | null;
   ownerName: string | null;
   isMine: boolean;
+  hideBadge?: boolean;
   onClose: () => void;
   onSelectCharacter?: (charId: string) => void;
 }
@@ -40,6 +41,7 @@ export function CharacterBioModal({
   character,
   ownerName,
   isMine,
+  hideBadge = false,
   onClose,
   onSelectCharacter
 }: CharacterBioModalProps) {
@@ -98,17 +100,19 @@ export function CharacterBioModal({
             </div>
 
             <div className="bio-modal-header-right">
-              <span
-                className={[
-                  'bio-modal-badge',
-                  isMine ? 'bio-modal-badge--mine' : '',
-                  isTakenByOther ? 'bio-modal-badge--taken' : ''
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                {statusText}
-              </span>
+              {!hideBadge && (
+                <span
+                  className={[
+                    'bio-modal-badge',
+                    isMine ? 'bio-modal-badge--mine' : '',
+                    isTakenByOther ? 'bio-modal-badge--taken' : ''
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {statusText}
+                </span>
+              )}
 
               <button
                 type="button"

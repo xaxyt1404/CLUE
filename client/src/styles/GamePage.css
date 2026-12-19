@@ -16,7 +16,7 @@
    ========================================= */
 .game-topbar {
   position: relative;
-  z-index: 20;
+  z-index: 30;
   height: 3.1rem;
   padding: 0 1rem;
   display: flex;
@@ -28,12 +28,12 @@
   backdrop-filter: blur(8px);
 }
 
-.game-exit-btn {
+.game-char-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-sm);
+  gap: 0.5rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: var(--radius-full);
   border: 1px solid var(--accent-gold-border);
   background: var(--hud-btn-bg);
   color: var(--text-primary);
@@ -42,16 +42,35 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     border-color var(--transition-fast),
-    background-color var(--transition-fast);
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.game-char-btn:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .game-exit-btn:hover {
+  .game-char-btn:hover {
     border-color: var(--accent-gold);
     background: var(--hud-btn-hover-bg);
   }
+}
+
+.game-char-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--hud-dot-border);
+  flex-shrink: 0;
+}
+
+.game-char-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .game-status-pill {
@@ -64,14 +83,7 @@
   background: var(--hud-pill-bg);
   box-shadow: var(--hud-pill-shadow);
   font-size: 0.82rem;
-}
-
-.game-status-dot {
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--hud-dot-border);
-  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .game-status-text {
@@ -82,42 +94,99 @@
   font-weight: 500;
 }
 
-.game-zoom-controls {
+.game-zoom-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.5rem;
+}
+
+.game-zoom-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.68rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-gold-border);
   background: var(--hud-pill-bg);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.game-zoom-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
+.game-zoom-trigger--open {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .game-zoom-btn:hover {
-    border-color: var(--accent-gold-border);
+  .game-zoom-trigger:hover {
+    border-color: var(--accent-gold);
     background: var(--accent-gold-soft);
   }
 }
 
 .game-zoom-label {
-  min-width: 2.6rem;
+  min-width: 2.35rem;
   text-align: center;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+.game-zoom-popover {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 50;
+  width: 12.5rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-gold);
+  background: var(--drawer-bg);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.game-zoom-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  color: var(--accent-gold);
+}
+
+.game-zoom-slider {
+  width: 100%;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
+.game-zoom-preset-btn {
+  width: 100%;
+  padding: 0.32rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-gold-border);
+  background: var(--hud-btn-bg);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-zoom-preset-btn:hover {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+  }
 }
 
 /* =========================================
@@ -542,7 +611,6 @@
   bottom: auto;
 }
 
-/* Badge +1 al aterrizar carta de intriga o tiempo */
 .hud-plus-one {
   position: absolute;
   top: -0.55rem;
@@ -711,6 +779,17 @@
   animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.game-suspect-modal-card {
+  max-width: 27rem;
+}
+
+.game-suspect-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 @keyframes modalPopIn {
   from {
     opacity: 0;
@@ -756,6 +835,22 @@
 }
 
 @media (max-width: 640px) {
+  .game-topbar {
+    padding: 0 0.55rem;
+    gap: 0.4rem;
+  }
+
+  .game-char-btn {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.72rem;
+    max-width: 7.5rem;
+  }
+
+  .game-status-pill {
+    padding: 0.3rem 0.62rem;
+    font-size: 0.72rem;
+  }
+
   .hud-action-dock {
     bottom: 4.85rem;
   }

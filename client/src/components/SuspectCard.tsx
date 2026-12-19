@@ -9,6 +9,8 @@ interface SuspectCardProps {
   ownerName: string | null;
   isFlipped: boolean;
   isReadyLocked?: boolean;
+  hideSelectButton?: boolean;
+  hideSelectionGlow?: boolean;
   onSelect: () => void;
   onToggleFlip: () => void;
   onOpenBio: () => void;
@@ -521,6 +523,8 @@ export function SuspectCard({
   ownerName,
   isFlipped,
   isReadyLocked = false,
+  hideSelectButton = false,
+  hideSelectionGlow = false,
   onSelect,
   onToggleFlip,
   onOpenBio
@@ -532,7 +536,8 @@ export function SuspectCard({
     <article
       className={[
         'pcard-slot',
-        isMine ? 'pcard-slot--selected' : '',
+        isMine && !hideSelectionGlow ? 'pcard-slot--selected' : '',
+        hideSelectionGlow ? 'pcard-slot--no-glow' : '',
         isTakenByOther ? 'pcard-slot--taken' : ''
       ]
         .filter(Boolean)
@@ -588,29 +593,30 @@ export function SuspectCard({
             <div className="pcard-power-slip">
               <p className="pcard-power-text">{character.powerDescription}</p>
             </div>
-            <div className="pcard-reminder-slip">
-              <span>Voltea esta carta después de usar tu poder</span>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Dos botones inferiores: Elegir + Ver Biografía */}
-      <div className="pcard-bottom-actions">
-        <button
-          type="button"
-          disabled={isChooseDisabled}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect();
-          }}
-          className={`pcard-choose-btn ${isMine ? 'pcard-choose-btn--mine' : ''}`}
-        >
-          {isTakenByOther ? <Lock size={13} /> : <Check size={13} />}
-          <span>
-            {isMine ? 'Elegido' : ownerName ? `De ${ownerName}` : 'Elegir'}
-          </span>
-        </button>
+      {/* Acciones inferiores: Elegir + Ver Biografía (o solo Ver Biografía) */}
+      <div
+        className={`pcard-bottom-actions ${hideSelectButton ? 'pcard-bottom-actions--single' : ''}`}
+      >
+        {!hideSelectButton && (
+          <button
+            type="button"
+            disabled={isChooseDisabled}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect();
+            }}
+            className={`pcard-choose-btn ${isMine ? 'pcard-choose-btn--mine' : ''}`}
+          >
+            {isTakenByOther ? <Lock size={13} /> : <Check size={13} />}
+            <span>
+              {isMine ? 'Elegido' : ownerName ? `De ${ownerName}` : 'Elegir'}
+            </span>
+          </button>
+        )}
 
         <button
           type="button"

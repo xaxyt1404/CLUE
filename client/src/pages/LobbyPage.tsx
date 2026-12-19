@@ -40,6 +40,29 @@ interface LobbyPlayer {
   isRollingDice?: boolean;
 }
 
+export interface TurnOrderEntry {
+  playerId: string;
+  name: string;
+  characterId: string | null;
+  total: number;
+  isBot?: boolean;
+  isHost: boolean;
+}
+
+export interface GameHandoffState {
+  mapId: string;
+  myCharacterId: string;
+  players: {
+    id: string;
+    name: string;
+    isHost: boolean;
+    isBot?: boolean;
+    characterId: string | null;
+    total: number;
+  }[];
+  turnOrder: TurnOrderEntry[];
+}
+
 const BOT_NAMES = ['Camila', 'Mateo', 'Valeria', 'Sebastián', 'Sofía', 'Andrés', 'Lucía'];
 const DICE_ROLL_DURATION_MS = 2000;
 
@@ -289,6 +312,42 @@ export function LobbyPage() {
     );
   }, [players]);
 
+  const handleEnterGame = () => {
+    const turnOrder: TurnOrderEntry[] = sortedByRoll.map((p) => ({
+      playerId: p.id,
+      name: p.name,
+      characterId: p.characterId,
+      total: p.diceRoll ? p.diceRoll[0] + p.diceRoll[1] : 0,
+      isBot: p.isBot,
+      isHost: p.isHost
+    }));
+
+    const payload: GameHandoffState = {
+      mapId: winningMap.id,
+      myCharacterId: me?.characterId ?? 'scarlett',
+      players: turnOrder.map((entry) => ({
+        id: entry.playerId,
+        name: entry.name,
+        isHost: entry.isHost,
+        isBot: entry.isBot,
+        characterId: entry.characterId,
+        total: entry.total
+      })),
+      turnOrder
+    };
+
+    try {
+      sessionStorage.setItem(
+        `clue:game-handoff:${roomCode.toUpperCase()}`,
+        JSON.stringify(payload)
+      );
+    } catch {
+      // Ignorar errores de almacenamiento en modo privado
+    }
+
+    navigate(`/game/${roomCode}?map=${winningMap.id}`, { state: payload });
+  };
+
   let actionHint: ReactNode = null;
   if (!me?.isReady && !canToggleReady) {
     actionHint = 'Elige un sospechoso disponible y vota un escenario para marcarte como Listo.';
@@ -315,7 +374,6 @@ export function LobbyPage() {
     <div className="lobby-page">
       <div className="lobby-bg-glow" />
 
-      {/* Header */}
       <header className="lobby-header">
         <div className="lobby-header-left">
           <button
@@ -364,9 +422,7 @@ export function LobbyPage() {
         </div>
       </header>
 
-      {/* Contenido Principal */}
       <main className="lobby-main">
-        {/* Invitados */}
         <section className="lobby-panel lobby-panel--guests">
           <div className="lobby-panel-header">
             <h2 className="lobby-panel-title">
@@ -404,8 +460,8 @@ export function LobbyPage() {
 
                   <span
                     className={`lobby-player-badge ${player.isReady
-                      ? 'lobby-player-badge--ready'
-                      : 'lobby-player-badge--waiting'
+                        ? 'lobby-player-badge--ready'
+                        : 'lobby-player-badge--waiting'
                       }`}
                   >
                     {player.isReady ? 'Listo' : 'Pendiente'}
@@ -426,7 +482,6 @@ export function LobbyPage() {
           </button>
         </section>
 
-        {/* Cartas de Sospechosos */}
         <section className="lobby-panel lobby-panel--suspects">
           <div className="lobby-panel-header">
             <h2 className="lobby-panel-title">
@@ -465,7 +520,6 @@ export function LobbyPage() {
           </div>
         </section>
 
-        {/* Votación de escenario */}
         <section className="lobby-panel lobby-panel--scenarios">
           <div className="lobby-panel-header">
             <h2 className="lobby-panel-title">
@@ -525,7 +579,6 @@ export function LobbyPage() {
         </section>
       </main>
 
-      {/* Barra de acciones fija */}
       <footer className="lobby-actions">
         <div className="lobby-actions-inner">
           {actionHint && (
@@ -560,7 +613,6 @@ export function LobbyPage() {
         </div>
       </footer>
 
-      {/* Modal de Sorteo Simultáneo de Dados */}
       {isRollingOrder && (
         <div className="roll-backdrop">
           <div className="roll-modal">
@@ -643,7 +695,7 @@ export function LobbyPage() {
 
                   <button
                     type="button"
-                    onClick={() => navigate(`/game/${roomCode}?map=${winningMap.id}`)}
+                    onClick={handleEnterGame}
                     className="roll-continue-btn"
                   >
                     Entrar al Tablero ({winningMap.name})

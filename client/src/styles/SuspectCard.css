@@ -62,9 +62,11 @@
   box-shadow: var(--pcard-inspected-glow);
 }
 
+.pcard-slot--no-glow .pcard-face {
+  box-shadow: var(--pcard-physical-shadow);
+}
+
 /* ==================== CARA FRONTAL ==================== */
-/* El arte frontal pasa por encima del retrato con skewX para lograr
-   un corte diagonal perfectamente suavizado sin usar clip-path en la foto */
 .pcard-front-artwork {
   position: absolute;
   top: -4%;
@@ -105,45 +107,52 @@
   transform: skewX(12deg) rotate(-16deg);
 }
 
-/* Papelito inclinado con la frase y rasgo (compensa el skewX del padre) */
+/* Papelito inclinado con la frase y rasgo */
 .pcard-quote-slip {
   position: absolute;
-  left: 22%;
+  left: 19%;
   top: 50%;
-  width: 74%;
-  padding: 0.45rem 0.55rem;
+  width: 79%;
+  max-width: 79%;
+  box-sizing: border-box;
+  padding: max(0.36rem, 2cqi) max(0.48rem, 2.6cqi);
   background-color: var(--pcard-paper-slip);
   color: var(--pcard-paper-ink);
   box-shadow: var(--pcard-paper-shadow);
   transform: skewX(12deg) translateY(-50%) rotate(-12deg);
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: max(0.12rem, 0.8cqi);
   text-align: center;
   z-index: 2;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .pcard-quote-text {
+  margin: 0;
   font-family: var(--font-body);
   font-style: italic;
-  font-size: clamp(0.64rem, 2.2cqi, 0.92rem);
-  line-height: 1.18;
+  font-size: max(0.62rem, 3.3cqi);
+  line-height: 1.2;
+  text-wrap: balance;
   color: var(--pcard-paper-ink);
 }
 
 .pcard-quote-name {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: clamp(0.6rem, 2cqi, 0.84rem);
+  font-size: max(0.58rem, 2.9cqi);
   letter-spacing: 0.05em;
+  line-height: 1.14;
   color: var(--pcard-paper-ink);
 }
 
 .pcard-quote-trait {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: clamp(0.54rem, 1.8cqi, 0.76rem);
-  line-height: 1.14;
+  font-size: max(0.54rem, 2.5cqi);
+  line-height: 1.15;
   color: var(--pcard-paper-muted);
 }
 
@@ -186,54 +195,45 @@
 }
 
 /* ==================== CARA TRASERA (PODER) ==================== */
-/* Fondo inclinado en el reverso para mantener la diagonal limpia */
 .pcard-back-notes {
   position: absolute;
   top: -4%;
   bottom: -4%;
   right: -12%;
-  width: 78%;
-  padding: 8% 18% 8% 12%;
+  width: 80%;
+  box-sizing: border-box;
+  padding: 7% 15% 7% 6%;
   background-color: var(--pcard-stock-bg);
   transform: skewX(12deg);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.35rem;
   z-index: 2;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
 .pcard-power-slip {
-  width: 95%;
-  padding: 0.45rem 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: max(0.45rem, 2.4cqi) max(0.55rem, 3cqi);
   box-shadow: var(--pcard-paper-shadow);
-  transform: skewX(-12deg) rotate(4deg);
+  transform: skewX(-12deg) rotate(3deg);
   text-align: center;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .pcard-power-text {
+  margin: 0;
   font-family: var(--font-body);
   font-style: italic;
   font-weight: 600;
-  font-size: clamp(0.58rem, 2cqi, 0.84rem);
-  line-height: 1.18;
-}
-
-.pcard-reminder-slip {
-  width: 88%;
-  padding: 0.28rem 0.45rem;
-  background-color: var(--pcard-paper-slip);
-  color: var(--pcard-paper-muted);
-  box-shadow: var(--pcard-paper-shadow);
-  transform: skewX(-12deg) rotate(-3deg);
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: clamp(0.5rem, 1.5cqi, 0.68rem);
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: max(0.62rem, 3.7cqi);
+  line-height: 1.24;
+  text-wrap: balance;
 }
 
 /* ==================== PALETAS POR PERSONAJE ==================== */
@@ -350,7 +350,6 @@
 }
 
 /* ==================== ENCUADRE FINO POR PERSONAJE ==================== */
-/* Frente */
 .pcard-theme--scarlett .pcard-portrait-img {
   transform: scale(1.1) translateX(3%);
 }
@@ -376,7 +375,6 @@
   transform: scale(1.12) translateX(5%);
 }
 
-/* Reverso (espejo) */
 .pcard-theme--scarlett .pcard-portrait-wedge--left .pcard-portrait-img {
   transform: scaleX(-1) scale(1.1) translateX(3%);
 }
@@ -406,6 +404,10 @@
   gap: 0.4rem;
   width: 100%;
   margin-top: 0.1rem;
+}
+
+.pcard-bottom-actions--single {
+  grid-template-columns: 1fr;
 }
 
 .pcard-choose-btn,
