@@ -24,8 +24,12 @@ const MAP_FOLDER_BY_ID: Record<BoardMapKey, BoardMapKey> = {
   yacht: 'yacht'
 };
 
+export function isBoardMapKey(mapId?: string): mapId is BoardMapKey {
+  return mapId === 'mansion' || mapId === 'hotel' || mapId === 'yacht';
+}
+
 export function resolveBoardFolder(mapId?: string): BoardMapKey {
-  if (mapId === 'hotel' || mapId === 'yacht' || mapId === 'mansion') {
+  if (isBoardMapKey(mapId)) {
     return MAP_FOLDER_BY_ID[mapId];
   }
   return 'mansion';
@@ -40,7 +44,7 @@ export const MANSION_ROOMS: readonly RoomDefinition[] = [
   { id: 'sala', name: 'Sala de estar' },
   { id: 'spa', name: 'Spa' },
   { id: 'observatorio', name: 'Observatorio' },
-  { id: 'huespedes', name: 'Casa de huéspedes' },
+  { id: 'huespedes', name: 'Habitación de huéspedes' },
   { id: 'teatro', name: 'Teatro' }
 ] as const;
 
@@ -76,9 +80,12 @@ const ROOMS_BY_MAP: Record<BoardMapKey, readonly RoomDefinition[]> = {
   yacht: YACHT_ROOMS
 };
 
+/* Devuelve estrictamente las habitaciones del mapa solicitado (sin fallback a otro mapa) */
 export function getRoomsForMap(mapId?: string): readonly RoomDefinition[] {
-  const folder = resolveBoardFolder(mapId);
-  return ROOMS_BY_MAP[folder];
+  if (!isBoardMapKey(mapId)) {
+    return [];
+  }
+  return ROOMS_BY_MAP[mapId];
 }
 
 /* Obtiene la ruta de imagen según el mapa activo y el id de la habitación */
@@ -120,7 +127,7 @@ export const WEAPON_CARDS: RumorCardData[] = WEAPONS.map((weapon) => ({
   image: `/rumor/weapons/${WEAPON_IMAGE_IDS[weapon]}.png`
 }));
 
-/* Cartas de habitación tomando nombre e imagen de la lista del mapa activo */
+/* Cartas de habitación estrictamente del mapa activo */
 export function buildRoomCards(
   mapId?: string,
   roomsList?: readonly RoomDefinition[]

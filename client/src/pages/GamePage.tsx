@@ -31,7 +31,12 @@ import { RumorInquiryModal } from '../components/RumorInquiryModal';
 import { SuspectCard } from '../components/SuspectCard';
 import { CharacterBioModal } from '../components/CharacterBioModal';
 import { DetectiveNotepad, type NotepadMarks } from '../components/DetectiveNotepad';
-import { buildRumorDeck, type RumorCardData } from '../types/rumorCards';
+import {
+  buildRumorDeck,
+  getRoomsForMap,
+  type RoomDefinition,
+  type RumorCardData
+} from '../types/rumorCards';
 import { RoomChatDrawer } from '../components/RoomChatDrawer';
 import '../styles/GamePage.css';
 
@@ -91,18 +96,25 @@ export function GamePage() {
     [handoffState.turnOrder, handoffState.players]
   );
 
-  const roomNames = useMemo(
-    () => (board.rooms ?? []).map((r) => formatRoomName(r)),
-    [board.rooms]
-  );
-
-  const rumorDeck = useMemo(() => {
-    const activeRooms = (board.rooms ?? []).map((room) => ({
+  /* Fuente única de habitaciones del mapa activo (sin fallback a otro mapa) */
+  const activeRooms = useMemo<readonly RoomDefinition[]>(() => {
+    const catalogRooms = getRoomsForMap(mapId);
+    if (catalogRooms.length > 0) {
+      return catalogRooms.map((room) => ({
+        id: room.id,
+        name: room.name
+      }));
+    }
+    return (board.rooms ?? []).map((room) => ({
       id: room.id,
       name: formatRoomName(room)
     }));
-    return buildRumorDeck(mapId, activeRooms);
   }, [board.rooms, mapId]);
+
+  const rumorDeck = useMemo(
+    () => buildRumorDeck(mapId, activeRooms),
+    [mapId, activeRooms]
+  );
 
   const myRumorCards = useMemo<RumorCardData[]>(() => {
     const suspect =
@@ -123,7 +135,26 @@ export function GamePage() {
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
   const [closingDrawer, setClosingDrawer] = useState<DrawerType>('none');
   const drawerTimerRef = useRef<number | null>(null);
-  const [notesState, setNotesState] = useState<NotepadMarks>({});
+
+  /* Estado en memoria aislado por partida y mapa; se limpia al desmontar o cambiar de sesión */
+  const matchSessionKey = `${roomCode.toUpperCase()}:${mapId}`;
+  const [notesBySession, setNotesBySession] = useState<Record<string, NotepadMarks>>({});
+  const notesState = notesBySession[matchSessionKey] ?? {};
+
+  const handleNotesChange = useCallback(
+    (nextMarks: NotepadMarks) => {
+      setNotesBySession({
+        [matchSessionKey]: nextMarks
+      });
+    },
+    [matchSessionKey]
+  );
+
+  useEffect(() => {
+    return () => {
+      setNotesBySession({});
+    };
+  }, [matchSessionKey]);
 
   const timeDeckRef = useRef<HTMLElement | null>(null);
   const intrigueDeckRef = useRef<HTMLDivElement | null>(null);
@@ -638,9 +669,9 @@ export function GamePage() {
           </div>
 
           <DetectiveNotepad
-            rooms={roomNames}
+            rooms={activeRooms}
             marks={notesState}
-            onMarksChange={setNotesState}
+            onMarksChange={handleNotesChange}
           />
         </div>
       )}

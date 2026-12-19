@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react';
 import { CHARACTERS, WEAPONS } from '../types/game';
+import type { RoomDefinition } from '../types/rumorCards';
 import '../styles/DetectiveNotepad.css';
 
 /* Clave de cada anotación -> true si está tachada (descartada) */
 export type NotepadMarks = Record<string, boolean>;
 
+export type NotepadRoomInput = RoomDefinition | string;
+
 interface DetectiveNotepadProps {
-  /** Nombres de las habitaciones del mapa elegido */
-  rooms: readonly string[];
+  /** Habitaciones del mapa elegido (id + nombre o string por compatibilidad) */
+  rooms: readonly NotepadRoomInput[];
   /** Si lo pasas, el bloc es controlado (el estado vive en el padre) */
   marks?: NotepadMarks;
   onMarksChange?: (marks: NotepadMarks) => void;
@@ -26,7 +29,23 @@ interface NotepadSection {
   items: NotepadItem[];
 }
 
-function buildSections(rooms: readonly string[]): NotepadSection[] {
+function normalizeRoom(room: NotepadRoomInput): RoomDefinition {
+  if (typeof room === 'string') {
+    const slug = room
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return { id: slug || room, name: room };
+  }
+  return room;
+}
+
+function buildSections(rooms: readonly NotepadRoomInput[]): NotepadSection[] {
+  const normalizedRooms = rooms.map(normalizeRoom);
+
   return [
     {
       id: 'suspects',
@@ -48,9 +67,9 @@ function buildSections(rooms: readonly string[]): NotepadSection[] {
     {
       id: 'rooms',
       title: 'Habitaciones',
-      items: rooms.map((room) => ({
-        key: `room:${room}`,
-        label: room
+      items: normalizedRooms.map((room) => ({
+        key: `room:${room.id}`,
+        label: room.name
       }))
     }
   ];
